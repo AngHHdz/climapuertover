@@ -139,7 +139,7 @@
     const orb = document.querySelector(".status-orb");
     if (orb) orb.style.background = color;
   }
-  async function fetchJson(url) {
+  function renderOfficialAlerts(data) {\n    const host=$("official-alerts");\n    const tag=$("official-alert-status");\n    if(!host||!tag) return;\n    const items=Array.isArray(data.items)?data.items:[];\n    tag.textContent=data.status||"SIN DATOS";\n    tag.className="official-alert-tag "+(data.latest_alert?"is-alert":"");\n    host.replaceChildren();\n    if(!items.length){const p=document.createElement("p");p.className="empty-state";p.textContent="No se identificaron avisos recientes en el feed consultado. Verifica los canales oficiales.";host.append(p);return;}\n    items.slice(0,5).forEach(item=>{\n      const article=document.createElement("article");article.className="official-alert-item";\n      const title=document.createElement("h3");title.textContent=item.title||"Aviso meteorológico";\n      const meta=document.createElement("small");meta.textContent=item.published?new Date(item.published).toLocaleString("es-MX"):"Fecha no disponible";\n      const summary=document.createElement("p");summary.textContent=item.summary||"Consulta la publicación original para conocer los detalles.";\n      const link=document.createElement("a");link.href=item.url||data.source_url;link.target="_blank";link.rel="noopener";link.textContent="Leer publicación original ↗";\n      article.append(title,meta,summary,link);host.append(article);\n    });\n    const fetchedAt=document.createElement("p");fetchedAt.className="official-feed-updated";fetchedAt.textContent="Consulta del feed: "+(data.fetched_at?new Date(data.fetched_at).toLocaleString("es-MX"):"--");host.append(fetchedAt);\n  }\n  async function fetchJson(url) {
     const response = await fetch(url, {cache:"no-store"});
     if (!response.ok) throw new Error("HTTP " + response.status);
     return response.json();
@@ -153,7 +153,7 @@
       set("connection-label","DATOS NO DISPONIBLES");
       console.error("Weather API:",error);
     }
-    if (config.portStatusApiUrl) {
+    if (config.officialAlertsApiUrl) {\n      try { renderOfficialAlerts(await fetchJson(config.officialAlertsApiUrl)); }\n      catch (error) { set("official-alert-status","FUENTE NO DISPONIBLE"); console.error("Official PC alerts:",error); }\n    }\n    if (config.portStatusApiUrl) {
       try { renderPort(await fetchJson(config.portStatusApiUrl)); }
       catch (error) { console.error("Port status:", error); }
     }
