@@ -85,3 +85,17 @@ El endpoint opcional `portStatusApiUrl` debe devolver:
 ## Localidades futuras
 
 La estructura permite incorporar otras localidades ampliando la configuración de ubicaciones y pasando el identificador de localidad al proxy, sin exponer credenciales al navegador.
+
+
+## Avisos de Protección Civil de Veracruz
+
+La sección de avisos consume el feed público del blog de Meteorología SPCVer mediante el Cloudflare Worker `climapuerto-alertas-veracruz`:
+
+- Endpoint: `https://climapuerto-alertas-veracruz.angel-hernandezzh.workers.dev/alerts`
+- Fuente: `https://meteorologiaspcver.blogspot.com/`
+- Cuenta X: `https://x.com/spcver_met`
+- El Worker consulta el feed de publicaciones, identifica entradas sobre Alerta Gris, Aviso Especial, SIAT-VER y eventos de Norte, y devuelve enlaces a la publicación original.
+- La etiqueta de aviso reciente considera publicaciones de hasta cinco días; no equivale a una confirmación de vigencia oficial. Revisar siempre el comunicado original y su fecha/fase.
+- El endpoint aplica CORS para el sitio estático y caché de cinco minutos.
+
+La cuenta de Protección Civil Estatal también se enlaza desde la interfaz: `https://x.com/PCEstatalVer`. La extracción automatizada se limita al feed público de Meteorología SPCVer; no se interpreta el silencio del feed como ausencia de riesgo.
