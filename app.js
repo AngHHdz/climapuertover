@@ -75,6 +75,28 @@
     };
     return {current,hourly,daily,updated_at:c.time||new Date().toISOString(),source:"Open-Meteo",rawHourly:h};
   }
+  function applyWeatherTheme(current, description) {
+    const board=$("weather-board");
+    if(!board) return;
+    const code=Number(current.weather_code);
+    const isDay=Number(current.is_day)!==0;
+    const wind=Number(current.wind_kmh??current.wind_speed)||0;
+    const gust=Number(current.gust_kmh??current.wind_gust)||0;
+    const deg=Number(current.wind_direction_deg);
+    const northerly=Number.isFinite(deg)&&(deg>=315||deg<=45);
+    let theme;
+    if(northerly&&(wind>=39||gust>=55)) theme=isDay?"norte-day":"norte-night";
+    else if([95,96,99].includes(code)||/torment|eléctric/.test(String(description).toLowerCase())) theme=isDay?"storm-day":"storm-night";
+    else if([51,53,55,61,63,65,80,81,82].includes(code)||/lluvia|llovizna|chubasc/.test(String(description).toLowerCase())) theme=isDay?"rain-day":"rain-night";
+    else if([45,48].includes(code)||/niebla|neblina/.test(String(description).toLowerCase())) theme="fog-day";
+    else if(code===3||/nublado|cubierto/.test(String(description).toLowerCase())) theme=isDay?"cloudy-day":"cloudy-night";
+    else if(code===2||/nubes y claros|parcialmente nuboso/.test(String(description).toLowerCase())) theme=isDay?"partly-cloudy-day":"cloudy-night";
+    else theme=isDay?"clear-day":"clear-night";
+    board.dataset.weather=theme;
+    document.body.dataset.weather=theme;
+    const meta=document.querySelector('meta[name="theme-color"]');
+    if(meta) meta.content=theme.includes("night")?"#091525":theme.includes("storm")?"#101b2a":theme.includes("rain")?"#1b2a3b":"#203d53";
+  }
   function renderWeather(data){
     const current=data.current||data;
     const description=current.description||current.condition||current.weather_description||"Condición no especificada";
