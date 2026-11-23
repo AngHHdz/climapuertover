@@ -94,6 +94,9 @@
     else theme=isDay?"clear-day":"clear-night";
     board.dataset.weather=theme;
     document.body.dataset.weather=theme;
+    const photo={"clear-day":"https://images.unsplash.com/photo-1594809766683-0bae7390b256?auto=format&fit=crop&w=2200&q=85","partly-cloudy-day":"https://images.unsplash.com/photo-1614660209763-35370fb3467d?auto=format&fit=crop&w=2200&q=85","cloudy-day":"https://images.unsplash.com/photo-1614660209763-35370fb3467d?auto=format&fit=crop&w=2200&q=85","rain-day":"https://images.unsplash.com/photo-1617344317507-2c1c53b29337?auto=format&fit=crop&w=2200&q=85","storm-day":"https://images.unsplash.com/photo-1617344317507-2c1c53b29337?auto=format&fit=crop&w=2200&q=85","fog-day":"https://images.unsplash.com/photo-1614660209763-35370fb3467d?auto=format&fit=crop&w=2200&q=85","clear-night":"https://images.unsplash.com/photo-1475274047050-1d0c0975c63e?auto=format&fit=crop&w=2200&q=85","cloudy-night":"https://images.unsplash.com/photo-1614660209763-35370fb3467d?auto=format&fit=crop&w=2200&q=85","rain-night":"https://images.unsplash.com/photo-1617344317507-2c1c53b29337?auto=format&fit=crop&w=2200&q=85","storm-night":"https://images.unsplash.com/photo-1617344317507-2c1c53b29337?auto=format&fit=crop&w=2200&q=85","norte-day":"https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=2200&q=85","norte-night":"https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=2200&q=85"}[theme]||"https://images.unsplash.com/photo-1594809766683-0bae7390b256?auto=format&fit=crop&w=2200&q=85";
+    document.documentElement.style.setProperty("--weather-photo",'url("'+photo+'")');
+    board.style.setProperty("--weather-photo",'url("'+photo+'")');
     const meta=document.querySelector('meta[name="theme-color"]');
     if(meta) meta.content=theme.includes("night")?"#091525":theme.includes("storm")?"#101b2a":theme.includes("rain")?"#1b2a3b":"#203d53";
   }
