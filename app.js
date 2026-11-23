@@ -14,7 +14,14 @@
   const weatherCodes = {0:"Despejado",1:"Principalmente despejado",2:"Nubes y claros",3:"Nublado",45:"Niebla",48:"Niebla",51:"Llovizna ligera",53:"Llovizna",55:"Llovizna intensa",61:"Lluvia ligera",63:"Lluvia",65:"Lluvia intensa",71:"Nieve",80:"Chubascos",81:"Chubascos",82:"Chubascos intensos",95:"Tormenta eléctrica",96:"Tormenta con granizo",99:"Tormenta intensa"};
   function weatherImage(description, windKmh=0, isDay=true) {
     const text = String(description || "").toLowerCase();
-    if (!isDay) {\n      if (/torment|eléctric|electrica/.test(text)) return "CLIMA/04_tormenta_nocturna.png";\n      if (/lluvia|precipit|chubasc/.test(text)) return "CLIMA/03_lluvia_nocturna.png";\n      if (/niebla|neblina/.test(text)) return "CLIMA/06_niebla_nocturna.png";\n      if (/frío|frio|nieve/.test(text)) return "CLIMA/05_madrugada_fria.png";\n      if (/nubes y claros|intervalos nubosos|parcialmente nuboso|nublado|cubierto/.test(text)) return "CLIMA/02_nubes_y_claros_nocturno.png";\n      return "CLIMA/01_noche_despejada.png";\n    }\n    const match = imageMap.find(item => item.keys.some(key => text.includes(key)));
+    if (!isDay) {
+      if (/torment|eléctric|electrica/.test(text)) return "CLIMA/04_tormenta_nocturna.png";
+      if (/lluvia|precipit|chubasc/.test(text)) return "CLIMA/03_lluvia_nocturna.png";
+      if (/niebla|neblina/.test(text)) return "CLIMA/06_niebla_nocturna.png";
+      if (/frío|frio|nieve/.test(text)) return "CLIMA/05_madrugada_fria.png";
+      if (/nubes y claros|intervalos nubosos|parcialmente nuboso|nublado|cubierto/.test(text)) return "CLIMA/02_nubes_y_claros_nocturno.png";
+      return "CLIMA/01_noche_despejada.png";
+    }\n    const match = imageMap.find(item => item.keys.some(key => text.includes(key)));
     let file = match ? match.file : "NUBES Y CLAROS.png";
     if (windKmh >= 25 && /soleado|despejado/.test(text)) file = "SOLEADO CON AIRE.png";
     else if (windKmh >= 25 && /nublado|cubierto|nubes/.test(text)) file = "NUBLADO CON AIRE.png";
@@ -29,7 +36,7 @@
   function describe(code) { return weatherCodes[code] || "Condición variable"; }
   function fromOpenMeteo(raw) {
     const c = raw.current || {}, h = raw.hourly || {}, d = raw.daily || {};
-    const hourly = (h.time || []).slice(0,24).map((time,i) => ({
+    const nowTime = c.time || new Date().toISOString();\n    const hourly = (h.time || []).map((time,i) => ({
       time_label:new Date(time).toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"}),
       temperature_c:h.temperature_2m?.[i], wind_kmh:h.wind_speed_10m?.[i],
       gust_kmh:h.wind_gusts_10m?.[i], is_day:h.is_day?.[i] ?? 1, description:describe(h.weather_code?.[i])
@@ -48,7 +55,7 @@
       precipitation_mm:c.precipitation, description:describe(c.weather_code),
       weather_code:c.weather_code
     };
-    return {current:now,hourly,daily,updated_at:c.time || new Date().toISOString(),source:"Open-Meteo",rawHourly:h};
+    return {current:now,hourly:nextHours,daily,updated_at:c.time || new Date().toISOString(),source:"Open-Meteo",rawHourly:h};
   }
   function renderWeather(data) {
     const current = data.current || data;
@@ -60,7 +67,8 @@
     set("weather-updated", data.updated_at ? "Actualizado: " + new Date(data.updated_at).toLocaleString("es-MX") : "Datos meteorológicos recibidos");
     set("wind", fmt(wind, " km/h"));
     set("wind-dir", "Dirección " + (current.wind_direction || direction(current.wind_direction_deg)));
-    set("gust", fmt(current.gust_kmh ?? current.wind_gust, " km/h"));\n    set("gust-inline", fmt(current.gust_kmh ?? current.wind_gust, " km/h"));
+    set("gust", fmt(current.gust_kmh ?? current.wind_gust, " km/h"));
+    set("gust-inline", fmt(current.gust_kmh ?? current.wind_gust, " km/h"));
     set("humidity", fmt(current.humidity, "%"));
     set("pressure", fmt(current.pressure_hpa ?? current.pressure, " hPa"));
     set("visibility", fmt(current.visibility_km ?? current.visibility, " km"));
@@ -126,7 +134,7 @@
     const alerts = [];
     if (wind >= 40 || gust >= 60) alerts.push("Viento significativo: revisar rachas y avisos oficiales antes de las maniobras.");
     if (rain >= 60) alerts.push("Probabilidad elevada de precipitación: considerar condiciones de visibilidad y superficie.");
-    $("alerts").innerHTML = alerts.length
+    const alertHost = $("alerts");\n    if (!alertHost) return;\n    alertHost.innerHTML = alerts.length
       ? '<span class="alert-icon">⚠</span><div><b>Condiciones para seguimiento</b><p>'+alerts.join(" ")+'</p></div>'
       : '<span class="alert-icon">✓</span><div><b>Sin umbrales meteorológicos internos activados</b><p>Esto no representa una autorización operativa ni sustituye avisos oficiales.</p></div>';
   }
