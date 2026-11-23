@@ -93,7 +93,7 @@
     const isNortherly = Number.isFinite(deg) && (deg >= 315 || deg <= 45);
     const speed = Number(current.wind_kmh) || 0;
     const gustNow = Number(current.gust_kmh) || 0;
-    const todayMax = (hourly?.time || []).slice(0,24).reduce((max,_,i)=>Math.max(max,Number(hourly.wind_gusts_10m?.[i])||0),gustNow);
+    const times = hourly?.time || [];\n    const startIndex = times.findIndex(t => t >= (current.time || new Date().toISOString()).slice(0,16));\n    const first = startIndex < 0 ? 0 : startIndex;\n    const next24 = times.slice(first,first+24);\n    const todayMax = next24.reduce((max,t,i)=>Math.max(max,Number(hourly.wind_gusts_10m?.[first+i])||0),gustNow);
     const levels = [
       {min:118,label:"SEVERO",className:"danger",detail:"Viento sostenido superior a 118 km/h"},
       {min:89,label:"INTENSO",className:"danger",detail:"Viento sostenido de 89 a 117 km/h"},
