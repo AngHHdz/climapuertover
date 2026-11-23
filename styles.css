@@ -67,3 +67,26 @@ body{background:#070a0f;transition:background-color 1.4s ease}
 @media(prefers-reduced-motion:reduce){.scene-clouds,.scene-rain,.scene-stars,.scene-lightning{animation:none!important}.weather-board,.scene-sky,.scene-clouds,.scene-rain{transition:none!important}}
 @media(max-width:850px){.weather-board{padding:30px 26px 22px;min-height:auto}}
 @media(max-width:560px){.weather-board{padding:24px 18px 18px}.weather-board .brand-title{font-size:11px}}
+
+/* CLIMAPUERTO 2.1 — photographic atmosphere + blurred ambient canvas */
+:root{--weather-photo:url("https://images.unsplash.com/photo-1594809766683-0bae7390b256?auto=format&fit=crop&w=2200&q=85")}
+html{min-height:100%;background:#070b11}
+body{position:relative;isolation:isolate;min-height:100vh;background:#070b11;overflow-x:hidden}
+body::before{content:"";position:fixed;z-index:-2;inset:-34px;background-image:var(--weather-photo);background-position:center;background-size:cover;filter:blur(30px) saturate(1.15) brightness(.62);transform:scale(1.08);transition:background-image 1s ease,filter 1.2s ease}
+body::after{content:"";position:fixed;z-index:-1;inset:0;background:linear-gradient(115deg,rgba(4,9,16,.54),rgba(5,10,18,.22) 48%,rgba(4,8,14,.56)),linear-gradient(0deg,rgba(3,6,11,.5),transparent 60%);pointer-events:none}
+.weather-board{background:rgba(10,18,29,.22)!important;backdrop-filter:blur(1px);border-color:rgba(255,255,255,.16);box-shadow:0 28px 90px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.13)}
+.weather-board::before{content:"";position:absolute;inset:0;z-index:0;background-image:var(--weather-photo);background-position:center 46%;background-size:cover;transform:scale(1.025);filter:saturate(.9) contrast(1.02);transition:opacity 1.4s ease,filter 1.4s ease}
+.weather-board::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(100deg,rgba(7,15,26,.54) 0%,rgba(9,19,31,.27) 48%,rgba(5,13,24,.5) 100%),linear-gradient(0deg,rgba(4,10,18,.56),transparent 54%,rgba(5,11,18,.22));pointer-events:none}
+.weather-board>*:not(.scene-sky):not(.scene-clouds):not(.scene-rain):not(.scene-stars):not(.scene-lightning){position:relative;z-index:3}
+.weather-board .scene-sky{display:none}
+.weather-board .scene-clouds{z-index:2;opacity:.16;filter:blur(30px)}
+.weather-board .scene-rain{z-index:2}
+.weather-board .scene-stars{z-index:2}
+.weather-board .scene-lightning{z-index:2}
+.week-forecast{background:rgba(7,14,24,.36)!important;border-color:rgba(255,255,255,.24)!important;box-shadow:0 10px 36px rgba(0,0,0,.12)}
+.hourly-section{border-color:rgba(255,255,255,.22)!important}
+.detail-card{background:rgba(9,15,23,.48)!important;border-color:rgba(255,255,255,.15)!important;box-shadow:0 18px 55px rgba(0,0,0,.2);backdrop-filter:blur(18px)}
+footer{color:rgba(230,238,246,.58)}
+footer a{color:rgba(245,249,255,.82)}
+@media(max-width:850px){body::before{filter:blur(24px) saturate(1.1) brightness(.52)}}
+@media(prefers-reduced-motion:reduce){body::before,.weather-board::before{transition:none}}
