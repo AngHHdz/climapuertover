@@ -1,1 +1,6 @@
-/* CLIMAPUERTO configuration. Public endpoints only; never place API credentials here. */\nwindow.CLIMAPUERTO_CONFIG = {\n  weatherApiUrl: "",\n  portStatusApiUrl: "",\n  officialAlertsApiUrl: "https://climapuerto-alertas-veracruz.angel-hernandezzh.workers.dev/alerts"\n};\n
+/* CLIMAPUERTO configuration. Public endpoints only; never place API credentials here. */
+window.CLIMAPUERTO_CONFIG = {
+  weatherApiUrl: "",
+  portStatusApiUrl: "",
+  officialAlertsApiUrl: "https://climapuerto-alertas-veracruz.angel-hernandezzh.workers.dev/alerts"
+};
