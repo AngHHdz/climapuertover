@@ -1,75 +1,18 @@
 <!doctype html>
-<html lang="es">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#071525">
-  <meta name="description" content="CLIMAPUERTO — monitoreo meteorológico y condiciones operativas del puerto de Veracruz.">
-  <title>CLIMAPUERTO | Veracruz</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
-  <header class="topbar">
-    <a class="brand" href="#" aria-label="CLIMAPUERTO inicio"><span class="brand-mark">CP</span><span>CLIMA<span class="brand-accent">PUERTO</span><small>VERACRUZ · GOLFO DE MÉXICO</small></span></a>
-    <nav><span class="live-dot"></span><span id="connection-label">CONECTANDO</span><span class="nav-divider"></span><span id="clock">--:--:--</span></nav>
-  </header>
-  <main class="shell">
-    <section class="intro">
-      <div><p class="eyebrow">CENTRO DE MONITOREO METEOROLÓGICO</p><h1>EL CLIMA <span>NO SE DETIENE.</span></h1><p class="intro-copy">Condiciones del tiempo y entorno operativo en el Puerto de Veracruz.</p></div>
-      <div class="location-chip"><span class="pin">⌖</span><span><b>VERACRUZ</b><small>VERACRUZ, MÉXICO</small></span><span class="chevron">⌄</span></div>
-    </section>
-    <section class="hero-grid">
-      <article class="panel weather-panel">
-        <div class="panel-head"><div><span class="section-kicker">CONDICIÓN ACTUAL</span><h2>TIEMPO EN VERACRUZ</h2></div><span class="source-tag">OPEN-METEO API</span></div>
-        <div class="weather-main">
-          <div class="weather-copy"><div class="temperature" id="temperature">--<span>°</span></div><h3 id="condition">Esperando información meteorológica</h3><p id="feels">Sensación térmica: --</p><p class="updated" id="weather-updated">Sin datos recibidos</p></div>
-          <div class="weather-art"><img id="weather-image" src="CLIMA/NUBES%20Y%20CLAROS.png" alt="Ilustración de condición meteorológica"></div>
-        </div>
-        <div class="metrics">
-          <div class="metric"><span class="metric-icon">↗</span><span class="metric-label">VIENTO</span><b id="wind">--</b><small id="wind-dir">Dirección --</small></div>
-          <div class="metric"><span class="metric-icon">≋</span><span class="metric-label">RACHAS</span><b id="gust">--</b><small>Velocidad máxima actual</small></div>
-          <div class="metric"><span class="metric-icon">◌</span><span class="metric-label">HUMEDAD</span><b id="humidity">--</b><small>Humedad relativa</small></div>
-          <div class="metric"><span class="metric-icon">⌁</span><span class="metric-label">PRESIÓN</span><b id="pressure">--</b><small>Presión atmosférica</small></div>
-          <div class="metric"><span class="metric-icon">◉</span><span class="metric-label">VISIBILIDAD</span><b id="visibility">--</b><small>Visibilidad horizontal</small></div>
-          <div class="metric"><span class="metric-icon">☂</span><span class="metric-label">PRECIPITACIÓN</span><b id="rain">--</b><small>Acumulación actual</small></div>
-        </div>
-      </article>
-      <article class="panel port-panel">
-        <div class="panel-head"><div><span class="section-kicker">MONITOREO OPERATIVO</span><h2>ESTADO DEL PUERTO</h2></div><span class="port-symbol">⚓</span></div>
-        <div class="port-status"><span class="status-orb"></span><div><span class="status-label">ESTATUS OFICIAL</span><h3 id="port-status">SIN CONFIRMACIÓN</h3></div></div>
-        <p class="port-description" id="port-description">El estado operativo se mostrará cuando exista una fuente oficial conectada. Las condiciones meteorológicas no determinan por sí solas el estatus del puerto.</p>
-        <div class="port-facts">
-          <div><span>CONDICIÓN METEOROLÓGICA</span><b id="port-weather">Pendiente de datos</b></div>
-          <div><span>AVISO / RESTRICCIÓN</span><b id="port-notice">Sin información oficial</b></div>
-          <div><span>ÚLTIMA ACTUALIZACIÓN</span><b id="port-updated">--</b></div>
-        </div>
-        <div class="official-note">⚑ Verificar avisos de Capitanía de Puerto y autoridad portuaria antes de tomar decisiones operativas.</div>
-      </article>
-    </section>
-    <section id="norte-panel" class="panel norte-panel inactive">
-      <div class="norte-heading"><div><span class="section-kicker">MONITOREO ESPECIAL · GOLFO DE MÉXICO</span><h2>EVENTO DE NORTE</h2><p id="norte-status">ESPERANDO DATOS</p></div><div class="norte-compass">N</div></div>
-      <div class="norte-grid">
-        <div><span>VIENTO SOSTENIDO</span><b id="norte-speed">--</b></div>
-        <div><span>RACHAS MÁXIMAS</span><b id="norte-gust">--</b><small id="norte-window">Pronóstico próximas 24 h</small></div>
-        <div><span>DIRECCIÓN</span><b id="norte-direction">--</b></div>
-        <div><span>NIVEL DE ATENCIÓN</span><b id="norte-level">--</b><small id="norte-detail">Calculando nivel orientativo</small></div>
-      </div>
-      <p class="norte-footnote" id="norte-footnote">Nivel orientativo; no sustituye alertas oficiales ni determina restricciones portuarias.</p>
-    </section>
-    <section class="panel official-alerts-panel">\n      <div class="panel-head"><div><span class="section-kicker">FUENTE OFICIAL · SPC VERACRUZ</span><h2>AVISOS DE PROTECCIÓN CIVIL</h2></div><span id="official-alert-status" class="official-alert-tag">CONSULTANDO</span></div>\n      <div id="official-alerts"><div class="empty-state">Consultando avisos oficiales de Protección Civil de Veracruz…</div></div>\n      <div class="official-alert-links"><a href="https://meteorologiaspcver.blogspot.com/" target="_blank" rel="noopener">Boletines meteorológicos SPCVer ↗</a><a href="https://x.com/spcver_met" target="_blank" rel="noopener">Cuenta Meteorología SPCVer ↗</a><a href="https://x.com/PCEstatalVer" target="_blank" rel="noopener">Protección Civil Estatal ↗</a></div>\n      <p class="norte-footnote">Avisos reproducidos desde los canales de Meteorología SPCVer. Consulta siempre la publicación original para confirmar vigencia, fase y zona de cobertura.</p>\n    </section>\n    <section class="panel forecast-panel">
-      <div class="panel-head"><div><span class="section-kicker">PRÓXIMAS HORAS</span><h2>PRONÓSTICO HORARIO</h2></div><span class="forecast-caption">Pronóstico Open-Meteo</span></div>
-      <div class="forecast-strip" id="hourly"><div class="empty-state">Cargando pronóstico horario…</div></div>
-    </section>
-    <section class="bottom-grid">
-      <article class="panel outlook-panel"><div class="panel-head"><div><span class="section-kicker">TENDENCIA</span><h2>PRÓXIMOS DÍAS</h2></div></div><div id="daily" class="daily-list"><div class="empty-state">Cargando pronóstico extendido…</div></div></article>
-      <article class="panel alert-panel"><div class="panel-head"><div><span class="section-kicker">SEGUIMIENTO METEOROLÓGICO</span><h2>ATENCIÓN A CONDICIONES</h2></div></div><div id="alerts" class="alert-content"><span class="alert-icon">⌁</span><div><b>Calculando condiciones</b><p>Las alertas internas no sustituyen avisos oficiales.</p></div></div><a class="source-link" href="https://www.meteored.mx/clima_Veracruz-America+Norte-Mexico-Veracruz-MMVR-1-22291.html" target="_blank" rel="noopener">Consultar Meteored ↗</a></article>
-    </section>
-    <footer><span>CLIMAPUERTO <i>·</i> INFORMACIÓN METEOROLÓGICA</span><span>FUENTE: <a href="https://open-meteo.com/" target="_blank" rel="noopener">OPEN-METEO</a> · ESTATUS OPERATIVO: FUENTE OFICIAL PENDIENTE</span></footer>
-  </main>
-  <script src="config.js"></script><script src="app.js"></script>
-</body>
-</html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090909"><title>CLIMAPUERTO | Veracruz</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"></head>
+<body><main class="page">
+<section class="weather-board">
+<header class="board-top"><div class="place"><span class="pin">⌖</span><span>Veracruz, Veracruz, México</span></div><div id="date-line" class="date-line">Puerto de Veracruz</div><div class="live-state"><i></i><span id="connection-label">CONECTANDO</span></div></header>
+<div class="board-main">
+<div class="current-weather"><div class="temperature" id="temperature">--<sup>°C</sup></div><h1 id="condition">Consultando condiciones</h1><p id="feels">Sensación térmica: --</p><div class="quick-stats"><div><span class="mini-icon">⌁</span><span>Viento</span><b id="wind">--</b><small id="wind-dir">Dirección --</small></div><div><span class="mini-icon">◌</span><span>Humedad</span><b id="humidity">--</b><small>Humedad relativa</small></div></div><p class="updated" id="weather-updated">Actualizando datos…</p></div>
+<div class="weather-visual"><img id="weather-image" src="CLIMA/NUBES%20Y%20CLAROS.png" alt="Condición meteorológica actual"></div>
+<aside class="week-forecast"><div class="week-title">PRÓXIMOS DÍAS</div><div id="daily" class="daily-list"><div class="empty-state">Cargando pronóstico…</div></div></aside>
+</div>
+<div class="hourly-section"><div class="hourly-head"><span>PRONÓSTICO POR HORA</span><span>VERACRUZ · MÉXICO</span></div><div class="forecast-strip" id="hourly"><div class="empty-state">Cargando pronóstico horario…</div></div></div>
+</section>
+<section class="detail-grid">
+<article class="detail-card"><div class="card-heading"><span>CONDICIONES ACTUALES</span><span class="subtle">DATOS METEOROLÓGICOS</span></div><div class="metrics-grid"><div class="metric"><span>Rachas máximas</span><b id="gust">--</b></div><div class="metric"><span>Presión</span><b id="pressure">--</b></div><div class="metric"><span>Visibilidad</span><b id="visibility">--</b></div><div class="metric"><span>Precipitación</span><b id="rain">--</b></div></div></article>
+<article class="detail-card port-card"><div class="card-heading"><span>ESTADO DEL PUERTO</span><span class="subtle">MONITOREO OPERATIVO</span></div><div class="port-status"><i class="status-orb"></i><h2 id="port-status">SIN CONFIRMACIÓN</h2></div><p id="port-description">El estado operativo requiere confirmación de una fuente oficial.</p><div class="port-facts"><div><span>Condición meteorológica</span><b id="port-weather">Pendiente de datos</b></div><div><span>Aviso / restricción</span><b id="port-notice">Sin información oficial</b></div><div><span>Última actualización</span><b id="port-updated">--</b></div></div><p class="caution">Verifica los avisos de Capitanía de Puerto y autoridad portuaria antes de tomar decisiones operativas.</p></article>
+<article id="norte-panel" class="detail-card norte-panel inactive"><div class="card-heading"><span>EVENTO DE NORTE</span><span id="norte-status" class="norte-status">ESPERANDO DATOS</span></div><div class="norte-grid"><div><span>Viento sostenido</span><b id="norte-speed">--</b></div><div><span>Rachas máximas · 24 h</span><b id="norte-gust">--</b></div><div><span>Dirección</span><b id="norte-direction">--</b></div><div><span>Nivel de atención</span><b id="norte-level">--</b><small id="norte-detail">Calculando…</small></div></div><p class="caution" id="norte-footnote">Nivel orientativo. No sustituye alertas oficiales ni determina restricciones portuarias.</p><span id="norte-window" class="visually-hidden">Próximas 24 horas</span></article>
+<article class="detail-card civil-card"><div class="card-heading"><span>AVISOS DE PROTECCIÓN CIVIL</span><span id="official-alert-status" class="official-alert-tag">CONSULTANDO</span></div><div id="official-alerts"><div class="empty-state">Consultando avisos oficiales…</div></div><div class="official-links"><a href="https://meteorologiaspcver.blogspot.com/" target="_blank" rel="noopener">Boletines SPCVer ↗</a><a href="https://x.com/spcver_met" target="_blank" rel="noopener">Meteorología SPCVer ↗</a><a href="https://x.com/PCEstatalVer" target="_blank" rel="noopener">Protección Civil Estatal ↗</a></div><p class="caution">Consulta la publicación original para confirmar vigencia, fase y zona de cobertura.</p></article>
+</section><footer><span>CLIMAPUERTO · PUERTO DE VERACRUZ</span><span>METEOROLOGÍA: <a href="https://open-meteo.com/" target="_blank" rel="noopener">OPEN-METEO</a> · ACTUALIZACIÓN AUTOMÁTICA</span></footer></main><script src="config.js"></script><script src="app.js"></script></body></html>
