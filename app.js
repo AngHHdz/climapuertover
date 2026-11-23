@@ -34,6 +34,9 @@
   function fmt(value,suffix=""){
     return value===null||value===undefined||value===""||!Number.isFinite(Number(value))?"--":(Math.round(Number(value)*10)/10)+suffix;
   }
+  function fmtWind(value,suffix=" km/h"){
+    return value===null||value===undefined||value===""||!Number.isFinite(Number(value))?"--":Math.round(Number(value))+suffix;
+  }
   function fmtTemp(value,suffix="°"){
     return value===null||value===undefined||value===""||!Number.isFinite(Number(value))?"--":Math.round(Number(value))+suffix;
   }
@@ -113,10 +116,10 @@
     set("condition",description);
     set("feels","Sensación térmica: "+fmtTemp(current.feels_like_c??current.feels_like));
     set("weather-updated",data.updated_at?"Actualizado: "+new Date(data.updated_at).toLocaleString("es-MX"):"Datos meteorológicos recibidos");
-    set("wind",fmt(wind," km/h"));
+    set("wind",fmtWind(wind));
     set("wind-dir","Dirección "+(current.wind_direction||direction(current.wind_direction_deg)));
-    set("gust",fmt(current.gust_kmh??current.wind_gust," km/h"));
-    set("gust-inline",fmt(current.gust_kmh??current.wind_gust," km/h"));
+    set("gust",fmtWind(current.gust_kmh??current.wind_gust));
+    set("gust-inline",fmtWind(current.gust_kmh??current.wind_gust));
     set("humidity",fmt(current.humidity,"%"));
     set("pressure",fmt(current.pressure_hpa??current.pressure," hPa"));
     set("visibility",fmt(current.visibility_km??current.visibility," km"));
@@ -135,7 +138,7 @@
     host.innerHTML=items.slice(0,12).map(item=>{
       const desc=item.description||item.condition||"";
       const icon=weatherImage(desc,Number(item.wind_kmh)||0,item.is_day!==0);
-      return '<div class="hour-card"><span>'+ (item.time_label||item.time||"--") +'</span><img src="'+icon+'" alt=""><b>'+fmtTemp(item.temperature_c??item.temperature)+'</b><small>'+fmt(item.wind_kmh," km/h")+'</small></div>';
+      return '<div class="hour-card"><span>'+ (item.time_label||item.time||"--") +'</span><img src="'+icon+'" alt=""><b>'+fmtTemp(item.temperature_c??item.temperature)+'</b><small>'+fmtWind(item.wind_kmh)+'</small></div>';
     }).join("");
   }
   function renderDaily(items){
@@ -165,8 +168,8 @@
     const level=levels.find(x=>speed>=x.min);
     const active=isNortherly&&speed>=20;
     set("norte-status",!isNortherly?"SIN EVENTO DE NORTE":level?"EVENTO DE NORTE":"VIENTO DEL NORTE");
-    set("norte-speed",fmt(speed," km/h"));
-    set("norte-gust",fmt(Math.max(gustNow,maxGust)," km/h"));
+    set("norte-speed",fmtWind(speed));
+    set("norte-gust",fmtWind(Math.max(gustNow,maxGust)));
     set("norte-direction",direction(deg));
     set("norte-level",active?level.label:isNortherly?"BAJO":"SIN ACTIVAR");
     set("norte-detail",active?level.detail:isNortherly?"Componente norte detectada; velocidad sostenida inferior a 20 km/h.":"La dirección actual no corresponde al sector norte (315°–45°).");
