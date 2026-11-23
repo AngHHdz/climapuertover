@@ -12,9 +12,9 @@
     {keys:["calor"],file:"CALOR.png"}
   ];
   const weatherCodes = {0:"Despejado",1:"Principalmente despejado",2:"Nubes y claros",3:"Nublado",45:"Niebla",48:"Niebla",51:"Llovizna ligera",53:"Llovizna",55:"Llovizna intensa",61:"Lluvia ligera",63:"Lluvia",65:"Lluvia intensa",71:"Nieve",80:"Chubascos",81:"Chubascos",82:"Chubascos intensos",95:"Tormenta eléctrica",96:"Tormenta con granizo",99:"Tormenta intensa"};
-  function weatherImage(description, windKmh=0) {
+  function weatherImage(description, windKmh=0, isDay=true) {
     const text = String(description || "").toLowerCase();
-    const match = imageMap.find(item => item.keys.some(key => text.includes(key)));
+    if (!isDay) {\n      if (/torment|eléctric|electrica/.test(text)) return "CLIMA/04_tormenta_nocturna.png";\n      if (/lluvia|precipit|chubasc/.test(text)) return "CLIMA/03_lluvia_nocturna.png";\n      if (/niebla|neblina/.test(text)) return "CLIMA/06_niebla_nocturna.png";\n      if (/frío|frio|nieve/.test(text)) return "CLIMA/05_madrugada_fria.png";\n      if (/nubes y claros|intervalos nubosos|parcialmente nuboso|nublado|cubierto/.test(text)) return "CLIMA/02_nubes_y_claros_nocturno.png";\n      return "CLIMA/01_noche_despejada.png";\n    }\n    const match = imageMap.find(item => item.keys.some(key => text.includes(key)));
     let file = match ? match.file : "NUBES Y CLAROS.png";
     if (windKmh >= 25 && /soleado|despejado/.test(text)) file = "SOLEADO CON AIRE.png";
     else if (windKmh >= 25 && /nublado|cubierto|nubes/.test(text)) file = "NUBLADO CON AIRE.png";
@@ -32,7 +32,7 @@
     const hourly = (h.time || []).slice(0,24).map((time,i) => ({
       time_label:new Date(time).toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"}),
       temperature_c:h.temperature_2m?.[i], wind_kmh:h.wind_speed_10m?.[i],
-      gust_kmh:h.wind_gusts_10m?.[i], description:describe(h.weather_code?.[i])
+      gust_kmh:h.wind_gusts_10m?.[i], is_day:h.is_day?.[i] ?? 1, description:describe(h.weather_code?.[i])
     }));
     const daily = (d.time || []).map((date,i) => ({
       day:new Date(date+"T12:00:00").toLocaleDateString("es-MX",{weekday:"short",day:"numeric"}),
@@ -54,18 +54,18 @@
     const current = data.current || data;
     const description = current.description || current.condition || current.weather_description || "Condición no especificada";
     const wind = current.wind_kmh ?? current.wind_speed ?? null;
-    set("temperature", fmt(current.temperature_c ?? current.temperature, "°C"));
+    set("temperature", current.temperature_c != null || current.temperature != null ? Math.round(Number(current.temperature_c ?? current.temperature)) + "°C" : "--");
     set("condition", description);
     set("feels", "Sensación térmica: " + fmt(current.feels_like_c ?? current.feels_like, "°"));
     set("weather-updated", data.updated_at ? "Actualizado: " + new Date(data.updated_at).toLocaleString("es-MX") : "Datos meteorológicos recibidos");
     set("wind", fmt(wind, " km/h"));
     set("wind-dir", "Dirección " + (current.wind_direction || direction(current.wind_direction_deg)));
-    set("gust", fmt(current.gust_kmh ?? current.wind_gust, " km/h"));
+    set("gust", fmt(current.gust_kmh ?? current.wind_gust, " km/h"));\n    set("gust-inline", fmt(current.gust_kmh ?? current.wind_gust, " km/h"));
     set("humidity", fmt(current.humidity, "%"));
     set("pressure", fmt(current.pressure_hpa ?? current.pressure, " hPa"));
     set("visibility", fmt(current.visibility_km ?? current.visibility, " km"));
     set("rain", current.precipitation_probability != null ? current.precipitation_probability + "%" : fmt(current.precipitation_mm, " mm"));
-    $("weather-image").src = weatherImage(description, Number(wind) || 0);
+    $("weather-image").src = weatherImage(description, Number(wind) || 0, current.is_day !== 0);
     renderHourly(data.hourly || []);
     renderDaily(data.daily || []);
     renderAlerts(current);
@@ -77,7 +77,7 @@
     if (!items.length) return;
     $("hourly").innerHTML = items.slice(0,12).map(item => {
       const desc = item.description || item.condition || "";
-      const img = weatherImage(desc, Number(item.wind_kmh)||0);
+      const img = weatherImage(desc, Number(item.wind_kmh)||0, item.is_day !== 0);
       return '<div class="hour-card"><span>'+ (item.time_label || item.time || "--") +'</span><img src="'+img+'" alt=""><b>'+fmt(item.temperature_c ?? item.temperature,"°")+'</b><small>'+fmt(item.wind_kmh," km/h")+'</small></div>';
     }).join("");
   }
@@ -168,7 +168,7 @@
     return response.json();
   }
   async function refresh() {
-    const defaultUrl = "https://api.open-meteo.com/v1/forecast?latitude=19.1738&longitude=-96.1342&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility&hourly=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,wind_gusts_10m_max&forecast_days=7&timezone=America%2FMexico_City&wind_speed_unit=kmh";
+    const defaultUrl = "https://api.open-meteo.com/v1/forecast?latitude=19.1738&longitude=-96.1342&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility&hourly=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,wind_gusts_10m_max&forecast_days=7&timezone=America%2FMexico_City&wind_speed_unit=kmh";
     try {
       const raw = await fetchJson(config.weatherApiUrl || defaultUrl);
       renderWeather(config.weatherApiUrl ? raw : fromOpenMeteo(raw));
