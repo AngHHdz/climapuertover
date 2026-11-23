@@ -25,7 +25,7 @@
     const current = data.current || data;
     const description = current.description || current.condition || current.weather_description || "Condición no especificada";
     const wind = current.wind_kmh ?? current.wind_speed ?? null;
-    set("temperature", fmt(current.temperature_c ?? current.temperature, "°"));
+    set("temperature", fmt(current.temperature_c ?? current.temperature));
     set("condition", description);
     set("feels", "Sensación térmica: " + fmt(current.feels_like_c ?? current.feels_like, "°"));
     set("weather-updated", data.updated_at ? "Actualizado: " + new Date(data.updated_at).toLocaleString("es-MX") : "Datos meteorológicos recibidos");
@@ -79,7 +79,8 @@
     const status = String(data.status || "").toLowerCase();
     const color = status.includes("cerr") || status.includes("restr") ? "var(--red)" : status.includes("abier") || status.includes("normal") ? "var(--aqua)" : "var(--gold)";
     $("port-status").style.color = color;
-    $("port-status").previousElementSibling.style.background = color;
+    const orb = document.querySelector(".status-orb");
+    if (orb) orb.style.background = color;
   }
   async function fetchJson(url) {
     const response = await fetch(url, {cache:"no-store"});
