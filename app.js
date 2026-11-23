@@ -34,6 +34,9 @@
   function fmt(value,suffix=""){
     return value===null||value===undefined||value===""||!Number.isFinite(Number(value))?"--":(Math.round(Number(value)*10)/10)+suffix;
   }
+  function fmtTemp(value,suffix="°"){
+    return value===null||value===undefined||value===""||!Number.isFinite(Number(value))?"--":Math.round(Number(value))+suffix;
+  }
   function direction(degrees){
     if(degrees===null||degrees===undefined||!Number.isFinite(Number(degrees))) return "--";
     return ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSO","SO","OSO","O","ONO","NO","NNO"][Math.round(Number(degrees)/22.5)%16];
@@ -108,7 +111,7 @@
     const temp=current.temperature_c??current.temperature;
     set("temperature",temp==null?"--":Math.round(Number(temp))+"°C");
     set("condition",description);
-    set("feels","Sensación térmica: "+fmt(current.feels_like_c??current.feels_like,"°"));
+    set("feels","Sensación térmica: "+fmtTemp(current.feels_like_c??current.feels_like));
     set("weather-updated",data.updated_at?"Actualizado: "+new Date(data.updated_at).toLocaleString("es-MX"):"Datos meteorológicos recibidos");
     set("wind",fmt(wind," km/h"));
     set("wind-dir","Dirección "+(current.wind_direction||direction(current.wind_direction_deg)));
@@ -132,7 +135,7 @@
     host.innerHTML=items.slice(0,12).map(item=>{
       const desc=item.description||item.condition||"";
       const icon=weatherImage(desc,Number(item.wind_kmh)||0,item.is_day!==0);
-      return '<div class="hour-card"><span>'+ (item.time_label||item.time||"--") +'</span><img src="'+icon+'" alt=""><b>'+fmt(item.temperature_c??item.temperature,"°")+'</b><small>'+fmt(item.wind_kmh," km/h")+'</small></div>';
+      return '<div class="hour-card"><span>'+ (item.time_label||item.time||"--") +'</span><img src="'+icon+'" alt=""><b>'+fmtTemp(item.temperature_c??item.temperature)+'</b><small>'+fmt(item.wind_kmh," km/h")+'</small></div>';
     }).join("");
   }
   function renderDaily(items){
@@ -140,7 +143,7 @@
     if(!items.length){host.innerHTML='<div class="empty-state">Pronóstico diario no disponible.</div>';return;}
     host.innerHTML=items.slice(0,7).map(item=>{
       const desc=item.description||item.condition||"";
-      return '<div class="day-row"><b>'+ (item.day||item.date||"Día") +'</b><img src="'+weatherImage(desc,0,true)+'" alt=""><span>'+desc+'</span><b>'+fmt(item.max_c??item.max,"°")+' / '+fmt(item.min_c??item.min,"°")+'</b></div>';
+      return '<div class="day-row"><b>'+ (item.day||item.date||"Día") +'</b><img src="'+weatherImage(desc,0,true)+'" alt=""><span>'+desc+'</span><b>'+fmtTemp(item.max_c??item.max)+' / '+fmtTemp(item.min_c??item.min)+'</b></div>';
     }).join("");
   }
   function renderNorte(current,hourly){
