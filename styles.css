@@ -124,3 +124,21 @@ body::before{
 @media(prefers-reduced-motion:reduce){
   body::before,.weather-board::before,.weather-board::after{animation:none!important;will-change:auto}
 }
+
+/* Daily forecast: center each mascot in its own icon column */
+.weather-board .day-row{
+  grid-template-columns:34px minmax(0,1fr) auto;
+  column-gap:9px;
+}
+.weather-board .day-row img{
+  justify-self:center;
+  align-self:center;
+  display:block;
+  width:38px;
+  height:38px;
+  object-fit:contain;
+  margin-inline:auto;
+}
+@media(max-width:560px){
+  .weather-board .day-row img{width:36px;height:36px}
+}
