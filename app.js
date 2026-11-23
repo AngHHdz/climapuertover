@@ -54,7 +54,7 @@
     const current = data.current || data;
     const description = current.description || current.condition || current.weather_description || "Condición no especificada";
     const wind = current.wind_kmh ?? current.wind_speed ?? null;
-    set("temperature", fmt(current.temperature_c ?? current.temperature));
+    set("temperature", fmt(current.temperature_c ?? current.temperature, "°C"));
     set("condition", description);
     set("feels", "Sensación térmica: " + fmt(current.feels_like_c ?? current.feels_like, "°"));
     set("weather-updated", data.updated_at ? "Actualizado: " + new Date(data.updated_at).toLocaleString("es-MX") : "Datos meteorológicos recibidos");
@@ -93,7 +93,11 @@
     const isNortherly = Number.isFinite(deg) && (deg >= 315 || deg <= 45);
     const speed = Number(current.wind_kmh) || 0;
     const gustNow = Number(current.gust_kmh) || 0;
-    const times = hourly?.time || [];\n    const startIndex = times.findIndex(t => t >= (current.time || new Date().toISOString()).slice(0,16));\n    const first = startIndex < 0 ? 0 : startIndex;\n    const next24 = times.slice(first,first+24);\n    const todayMax = next24.reduce((max,t,i)=>Math.max(max,Number(hourly.wind_gusts_10m?.[first+i])||0),gustNow);
+    const times = hourly?.time || [];
+    const startIndex = times.findIndex(t => t >= (current.time || new Date().toISOString()).slice(0,16));
+    const first = startIndex < 0 ? 0 : startIndex;
+    const next24 = times.slice(first,first+24);
+    const todayMax = next24.reduce((max,t,i)=>Math.max(max,Number(hourly.wind_gusts_10m?.[first+i])||0),gustNow);
     const levels = [
       {min:118,label:"SEVERO",className:"danger",detail:"Viento sostenido superior a 118 km/h"},
       {min:89,label:"INTENSO",className:"danger",detail:"Viento sostenido de 89 a 117 km/h"},
@@ -139,7 +143,26 @@
     const orb = document.querySelector(".status-orb");
     if (orb) orb.style.background = color;
   }
-  function renderOfficialAlerts(data) {\n    const host=$("official-alerts");\n    const tag=$("official-alert-status");\n    if(!host||!tag) return;\n    const items=Array.isArray(data.items)?data.items:[];\n    tag.textContent=data.status||"SIN DATOS";\n    tag.className="official-alert-tag "+(data.latest_alert?"is-alert":"");\n    host.replaceChildren();\n    if(!items.length){const p=document.createElement("p");p.className="empty-state";p.textContent="No se identificaron avisos recientes en el feed consultado. Verifica los canales oficiales.";host.append(p);return;}\n    items.slice(0,5).forEach(item=>{\n      const article=document.createElement("article");article.className="official-alert-item";\n      const title=document.createElement("h3");title.textContent=item.title||"Aviso meteorológico";\n      const meta=document.createElement("small");meta.textContent=item.published?new Date(item.published).toLocaleString("es-MX"):"Fecha no disponible";\n      const summary=document.createElement("p");summary.textContent=item.summary||"Consulta la publicación original para conocer los detalles.";\n      const link=document.createElement("a");link.href=item.url||data.source_url;link.target="_blank";link.rel="noopener";link.textContent="Leer publicación original ↗";\n      article.append(title,meta,summary,link);host.append(article);\n    });\n    const fetchedAt=document.createElement("p");fetchedAt.className="official-feed-updated";fetchedAt.textContent="Consulta del feed: "+(data.fetched_at?new Date(data.fetched_at).toLocaleString("es-MX"):"--");host.append(fetchedAt);\n  }\n  async function fetchJson(url) {
+  function renderOfficialAlerts(data) {
+    const host=$("official-alerts");
+    const tag=$("official-alert-status");
+    if(!host||!tag) return;
+    const items=Array.isArray(data.items)?data.items:[];
+    tag.textContent=data.status||"SIN DATOS";
+    tag.className="official-alert-tag "+(data.latest_alert?"is-alert":"");
+    host.replaceChildren();
+    if(!items.length){const p=document.createElement("p");p.className="empty-state";p.textContent="No se identificaron avisos recientes en el feed consultado. Verifica los canales oficiales.";host.append(p);return;}
+    items.slice(0,5).forEach(item=>{
+      const article=document.createElement("article");article.className="official-alert-item";
+      const title=document.createElement("h3");title.textContent=item.title||"Aviso meteorológico";
+      const meta=document.createElement("small");meta.textContent=item.published?new Date(item.published).toLocaleString("es-MX"):"Fecha no disponible";
+      const summary=document.createElement("p");summary.textContent=item.summary||"Consulta la publicación original para conocer los detalles.";
+      const link=document.createElement("a");link.href=item.url||data.source_url;link.target="_blank";link.rel="noopener";link.textContent="Leer publicación original ↗";
+      article.append(title,meta,summary,link);host.append(article);
+    });
+    const fetchedAt=document.createElement("p");fetchedAt.className="official-feed-updated";fetchedAt.textContent="Consulta del feed: "+(data.fetched_at?new Date(data.fetched_at).toLocaleString("es-MX"):"--");host.append(fetchedAt);
+  }
+  async function fetchJson(url) {
     const response = await fetch(url, {cache:"no-store"});
     if (!response.ok) throw new Error("HTTP " + response.status);
     return response.json();
@@ -153,13 +176,18 @@
       set("connection-label","DATOS NO DISPONIBLES");
       console.error("Weather API:",error);
     }
-    if (config.officialAlertsApiUrl) {\n      try { renderOfficialAlerts(await fetchJson(config.officialAlertsApiUrl)); }\n      catch (error) { set("official-alert-status","FUENTE NO DISPONIBLE"); console.error("Official PC alerts:",error); }\n    }\n    if (config.portStatusApiUrl) {
+    if (config.officialAlertsApiUrl) {
+      try { renderOfficialAlerts(await fetchJson(config.officialAlertsApiUrl)); }
+      catch (error) { set("official-alert-status","FUENTE NO DISPONIBLE"); console.error("Official PC alerts:",error); }
+    }
+    if (config.portStatusApiUrl) {
       try { renderPort(await fetchJson(config.portStatusApiUrl)); }
       catch (error) { console.error("Port status:", error); }
     }
   }
   function tick() {
-    $("clock").textContent = new Intl.DateTimeFormat("es-MX",{timeZone:"America/Mexico_City",hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(new Date());
+    const date=$("date-line");
+    if(date) date.textContent=new Intl.DateTimeFormat("es-MX",{timeZone:"America/Mexico_City",weekday:"long",day:"numeric",month:"long"}).format(new Date());
   }
   tick(); setInterval(tick,1000); refresh(); setInterval(refresh,10*60*1000);
 })();
