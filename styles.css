@@ -93,3 +93,34 @@ footer a{color:rgba(245,249,255,.82)}
 
 /* Fine alignment: bring the mascot toward the visual center of the hero */
 @media(min-width:851px){.weather-visual{transform:translateX(-76px)}}
+
+/* CLIMAPUERTO 2.2 — subtle cinematic motion on the photographic layers */
+body::before{
+  background-size:112% 112%;
+  animation:ambient-photo-drift 58s ease-in-out infinite alternate;
+  will-change:transform,background-position;
+}
+.weather-board::before{
+  background-size:108% 108%;
+  animation:hero-photo-drift 48s ease-in-out infinite alternate;
+  will-change:transform,background-position;
+}
+.weather-board::after{
+  background-size:160% 160%,100% 100%;
+  animation:soft-light-drift 34s ease-in-out infinite alternate;
+}
+@keyframes ambient-photo-drift{
+  0%{transform:scale(1.08) translate3d(-.5%,0,0);background-position:48% 48%}
+  100%{transform:scale(1.17) translate3d(.7%,-.5%,0);background-position:54% 53%}
+}
+@keyframes hero-photo-drift{
+  0%{transform:scale(1.025) translate3d(-.35%,0,0);background-position:47% 46%}
+  100%{transform:scale(1.12) translate3d(.45%,-.35%,0);background-position:53% 51%}
+}
+@keyframes soft-light-drift{
+  0%{background-position:0% 50%,center}
+  100%{background-position:100% 50%,center}
+}
+@media(prefers-reduced-motion:reduce){
+  body::before,.weather-board::before,.weather-board::after{animation:none!important;will-change:auto}
+}
