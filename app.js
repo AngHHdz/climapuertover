@@ -52,6 +52,11 @@
       timestamp:time,
       time_label:new Date(time).toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"}),
       temperature_c:h.temperature_2m?.[i],
+      feels_like_c:h.apparent_temperature?.[i],
+      humidity:h.relative_humidity_2m?.[i],
+      precipitation_probability:h.precipitation_probability?.[i],
+      visibility_km:h.visibility?.[i]==null?null:h.visibility[i]/1000,
+      wind_direction:direction(h.wind_direction_10m?.[i]),
       wind_kmh:h.wind_speed_10m?.[i],
       gust_kmh:h.wind_gusts_10m?.[i],
       is_day:h.is_day?.[i]??1,
@@ -63,6 +68,8 @@
       min_c:d.temperature_2m_min?.[i],
       description:describe(d.weather_code?.[i])
     }));
+    const nearestIndex=(h.time||[]).findIndex(t=>t>=c.time);
+    const hi=nearestIndex>=0?nearestIndex:0;
     const current={
       temperature_c:c.temperature_2m,
       feels_like_c:c.apparent_temperature,
@@ -74,8 +81,9 @@
       gust_kmh:c.wind_gusts_10m,
       humidity:c.relative_humidity_2m,
       pressure_hpa:c.pressure_msl,
-      visibility_km:c.visibility==null?null:c.visibility/1000,
+      visibility_km:h.visibility?.[hi]==null?null:h.visibility[hi]/1000,
       precipitation_mm:c.precipitation,
+      precipitation_probability:h.precipitation_probability?.[hi],
       description:describe(c.weather_code),
       weather_code:c.weather_code
     };
