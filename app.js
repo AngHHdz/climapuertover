@@ -333,13 +333,71 @@
   }
 
   function initShareWeather(){
-    const modal=$("share-weather-modal"),open=$("open-share-weather"),close=$("close-share-weather"),print=$("print-share-weather");
+    const modal=$("share-weather-modal"),open=$("open-share-weather"),close=$("close-share-weather"),download=$("download-share-png");
     if(!modal||!open)return;
     const hide=()=>{modal.hidden=true;document.body.classList.remove("share-modal-open");open.focus();};
     open.addEventListener("click",()=>{modal.hidden=false;document.body.classList.add("share-modal-open");close?.focus();});
     close?.addEventListener("click",hide);
     modal.querySelectorAll("[data-close-share]").forEach(el=>el.addEventListener("click",hide));
-    print?.addEventListener("click",()=>window.print());
+
+    download?.addEventListener("click",async()=>{
+      const button=download;
+      const original=button.textContent;
+      button.disabled=true;button.textContent="Generando PNG…";
+      try{
+        await document.fonts.ready;
+        const W=760,H=420,canvas=document.createElement("canvas");
+        canvas.width=W;canvas.height=H;
+        const ctx=canvas.getContext("2d");
+        const round=(x,y,w,h,r)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);};
+        const text=(value,x,y,size,color="#fff",weight=500,font="Manrope,Arial,sans-serif")=>{
+          ctx.fillStyle=color;ctx.font=weight+" "+size+"px "+font;ctx.fillText(value||"--",x,y);
+        };
+        const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#102d40");bg.addColorStop(.55,"#315d73");bg.addColorStop(1,"#294d60");
+        ctx.fillStyle=bg;round(0,0,W,H,22);ctx.fill();
+        const glow=ctx.createRadialGradient(620,60,10,620,60,360);glow.addColorStop(0,"rgba(122,190,218,.5)");glow.addColorStop(1,"rgba(122,190,218,0)");
+        ctx.fillStyle=glow;round(0,0,W,H,22);ctx.fill();
+        text("CLIMAPUERTO",32,38,14,"#fff",800);
+        text("⌖ Veracruz, Veracruz, México · Puerto de Veracruz",32,61,10,"rgba(240,249,255,.78)",500);
+        const date=$("share-date")?.textContent||"";
+        ctx.textAlign="right";text(date,W-30,38,10,"rgba(240,249,255,.75)",500);ctx.textAlign="left";
+        text(($("share-temp-value")?.textContent||"--").trim(),32,183,112,"#fff",600,'"Barlow Condensed",Arial Narrow,Arial');
+        text("°C",32+ctx.measureText(($("share-temp-value")?.textContent||"--").trim()).width+3,143,32,"#fff",500);
+        text($("share-title")?.textContent||"Condiciones actuales",34,225,26,"#fff",800,'"Barlow Condensed",Arial Narrow,Arial');
+        text($("share-feels")?.textContent||"",34,251,12,"rgba(245,251,255,.88)",500);
+        text($("share-range")?.textContent||"",34,276,10,"rgba(230,244,251,.72)",500);
+        const mascot=$("share-mascot");
+        if(mascot?.complete&&mascot.naturalWidth){
+          const maxW=190,maxH=205,ratio=Math.min(maxW/mascot.naturalWidth,maxH/mascot.naturalHeight);
+          const mw=mascot.naturalWidth*ratio,mh=mascot.naturalHeight*ratio;
+          ctx.drawImage(mascot,W-30-mw,68+(205-mh)/2,mw,mh);
+        }
+        const metrics=[
+          ["VIENTO",$("share-wind")?.textContent,$("share-direction")?.textContent],
+          ["HUMEDAD",$("share-humidity")?.textContent,"Humedad relativa"],
+          ["RACHAS MÁX.",$("share-gust")?.textContent,"Racha registrada"]
+        ];
+        const gap=9,boxW=(W-64-gap*2)/3,boxY=292,boxH=76;
+        metrics.forEach((m,i)=>{
+          const x=32+i*(boxW+gap);
+          ctx.fillStyle="rgba(5,23,36,.34)";ctx.strokeStyle="rgba(255,255,255,.22)";ctx.lineWidth=1;
+          round(x,boxY,boxW,boxH,12);ctx.fill();ctx.stroke();
+          text(m[0],x+13,boxY+18,8,"rgba(232,246,253,.72)",800);
+          text(m[1]||"--",x+13,boxY+43,19,"#fff",700);
+          text(m[2]||"",x+13,boxY+61,8,"rgba(232,246,253,.72)",500);
+        });
+        text($("share-fetched")?.textContent||"",32,391,8,"rgba(236,247,252,.78)",500);
+        text($("share-observed")?.textContent||"",390,391,8,"rgba(236,247,252,.78)",500);
+        ctx.strokeStyle="rgba(255,255,255,.18)";ctx.beginPath();ctx.moveTo(32,400);ctx.lineTo(W-32,400);ctx.stroke();
+        text("FUENTE: OPEN-METEO · CLIMAPUERTO",32,413,7,"rgba(236,247,252,.62)",700);
+        const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+        if(!blob)throw new Error("No se pudo generar la imagen");
+        const url=URL.createObjectURL(blob),link=document.createElement("a");
+        link.href=url;link.download="CLIMAPUERTO-resumen-"+new Date().toISOString().slice(0,10)+".png";
+        document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+      }catch(error){console.error("PNG:",error);alert("No se pudo generar la imagen PNG. Inténtalo de nuevo.");}
+      finally{button.disabled=false;button.textContent=original;}
+    });
     document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!modal.hidden)hide();});
   }
 
