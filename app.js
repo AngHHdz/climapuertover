@@ -107,14 +107,17 @@
     if(meta) meta.content=theme.includes("night")?"#091525":theme.includes("storm")?"#101b2a":theme.includes("rain")?"#1b2a3b":"#203d53";
   }
 
-  const symbolDescriptions = {
-    1:"Despejado",2:"Parcialmente nuboso",3:"Nublado",4:"Cubierto",
-    5:"Intervalos nubosos con lluvia débil",6:"Nublado con lluvia débil",7:"Cubierto con lluvia débil",
-    8:"Intervalos nubosos con lluvia moderada",9:"Nublado con lluvia moderada",10:"Cubierto con lluvia moderada",
-    11:"Intervalos nubosos con tormenta",12:"Nublado con tormenta",13:"Cubierto con tormenta",
-    14:"Intervalos nubosos con tormenta y granizo",15:"Nublado con tormenta y granizo",16:"Cubierto con tormenta y granizo",
-    17:"Intervalos nubosos con nieve",18:"Nublado con nieve",19:"Cubierto con nieve",
-    20:"Intervalos nubosos con aguanieve",21:"Nublado con aguanieve",22:"Cubierto con aguanieve"
+  // Descripciones oficiales que devuelve el catálogo de símbolos de Meteored.
+  // Se carga desde /api/doc/v1/forecast/symbol a través del Worker.
+  let meteoredSymbols = {};
+  const fallbackSymbolDescriptions = {
+    1:"Cielos despejados",2:"Intervalos nubosos",3:"Cielos nubosos",4:"Cielos cubiertos",
+    5:"Intervalos nubosos con lluvias débiles",6:"Cielos nubosos con lluvias débiles",7:"Cielos cubiertos con lluvias débiles",
+    8:"Intervalos nubosos con lluvias moderadas",9:"Cielos nubosos con lluvias moderadas",10:"Cielos cubiertos con lluvias moderadas",
+    11:"Intervalos nubosos con chubascos tormentosos",12:"Cielos nubosos con chubascos tormentosos",13:"Cielos cubiertos con chubascos tormentosos",
+    14:"Intervalos nubosos con chubascos tormentosos y granizo",15:"Cielos nubosos con chubascos tormentosos y granizo",16:"Cielos cubiertos con chubascos tormentosos y granizo",
+    17:"Intervalos nubosos con nevadas",18:"Cielos nubosos con nevadas",19:"Cielos cubiertos con nevadas",
+    20:"Intervalos nubosos con aguanieve",21:"Cielos nubosos con aguanieve",22:"Cielos cubiertos con aguanieve"
   };
   const pickNumber = (...values) => {
     for (const value of values) {
@@ -126,7 +129,10 @@
   const symbolText = symbol => {
     if (typeof symbol === "string") return symbol;
     const value = pickNumber(symbol?.value, symbol?.id, symbol?.code);
-    return symbolDescriptions[value] || "Condición variable";
+    const catalog = meteoredSymbols[String(value)] || meteoredSymbols[value];
+    const isNight = Boolean(symbol?.night);
+    const exact = isNight ? (catalog?.night?.long || catalog?.night?.short) : (catalog?.day?.long || catalog?.day?.short);
+    return exact || fallbackSymbolDescriptions[value] || "Condición variable";
   };
   const epochDate = value => {
     if (value === null || value === undefined) return null;
@@ -197,6 +203,10 @@
     return {current,hourly,daily,updated_at:new Date().toISOString(),source:"Meteored",rawHourly:{time:hourItems.map(x=>x.timestamp),wind_gusts_10m:hourItems.map(x=>x.gust_kmh)}};
   }
   function renderWeather(data){
+    if(data.symbols) {
+      const list=data.symbols.data?.symbols||data.symbols.symbols||data.symbols.data||[];
+      if(Array.isArray(list)) meteoredSymbols=Object.fromEntries(list.map(item=>[String(item.id??item.value),item]));
+    }
     const current=data.current||data;
     const description=current.description||current.condition||current.weather_description||"Condición no especificada";
     const wind=current.wind_kmh??current.wind_speed;
@@ -230,7 +240,7 @@
     const gusts=nextHours.map(item=>Number(item.gust_kmh??item.wind_gust)).filter(value=>Number.isFinite(value)&&value>0);
     if(!gusts.length){card.hidden=true;return;}
     const peak=Math.round(Math.max(...gusts));
-    label.textContent="Rachas de hasta "+peak+" km/h en las próximas horas";
+    label.textContent="Rachas de hasta "+peak+" km/h";
     card.hidden=false;
   }
   function renderHourly(items){
@@ -345,8 +355,11 @@
     }
   }
   function tick(){
+    const now=new Date();
     const date=$("date-line");
-    if(date)date.textContent=new Intl.DateTimeFormat("es-MX",{timeZone:"America/Mexico_City",weekday:"long",day:"numeric",month:"long"}).format(new Date());
+    const clock=$("veracruz-clock");
+    if(date)date.textContent=new Intl.DateTimeFormat("es-MX",{timeZone:"America/Mexico_City",weekday:"long",day:"numeric",month:"long"}).format(now);
+    if(clock)clock.textContent=new Intl.DateTimeFormat("es-MX",{timeZone:"America/Mexico_City",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true}).format(now).replace(/\\s/g," ").toLowerCase();
   }
-  tick();setInterval(tick,60000);refresh();setInterval(refresh,10*60*1000);
+  tick();setInterval(tick,1000);refresh();setInterval(refresh,10*60*1000);
 })();
