@@ -88,7 +88,7 @@
       description:describe(c.weather_code),
       weather_code:c.weather_code
     };
-    return {current,hourly,daily,updated_at:c.time||new Date().toISOString(),source:"Open-Meteo",rawHourly:h};
+    return {current,hourly,daily,updated_at:new Date().toISOString(),observation_at:c.time||null,source:"Open-Meteo",rawHourly:h};
   }
   function applyWeatherTheme(current, description) {
     const board=$("weather-board");
@@ -141,7 +141,9 @@
     set("condition",description);
     set("feels","Sensación térmica: "+fmtTemp(current.feels_like_c??current.feels_like));
     renderGustNotice(data.hourly||[]);
-    set("weather-updated",data.updated_at?"Actualizado: "+new Date(data.updated_at).toLocaleString("es-MX",{timeZone:"America/Mexico_City"}):"Datos meteorológicos recibidos");
+    const timeFmt=value=>value?new Date(value).toLocaleString("es-MX",{timeZone:"America/Mexico_City",dateStyle:"short",timeStyle:"medium"}):"Sin dato";
+    set("weather-fetched","Consulta realizada: "+timeFmt(data.updated_at));
+    set("weather-observed","Observación meteorológica: "+timeFmt(data.observation_at||current.time));
     set("wind",fmtWind(wind));
     set("wind-dir","Dirección "+(current.wind_direction||direction(current.wind_direction_deg)));
     set("gust",fmtWind(current.gust_kmh??current.wind_gust));
