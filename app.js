@@ -130,13 +130,37 @@
     const list = raw?.data?.symbols || raw?.symbols || raw?.data || [];
     if (Array.isArray(list)) meteoredSymbols = Object.fromEntries(list.map(item => [String(item.id ?? item.value), item]));
   };
+  function toSpanishCondition(value) {
+    let text=String(value||"Condición variable").trim();
+    const rules=[
+      [/\\bpartly cloudy\\b/gi,"Parcialmente nuboso"],
+      [/\\bmostly cloudy\\b|\\bconsiderable cloudiness\\b/gi,"Mayormente nuboso"],
+      [/\\bcloudy\\b|\\bovercast\\b/gi,"Nublado"],
+      [/\\bmainly clear\\b|\\bmostly clear\\b/gi,"Mayormente despejado"],
+      [/\\bclear sky\\b|\\bclear\\b/gi,"Despejado"],
+      [/\\bsunny\\b/gi,"Soleado"],
+      [/\\blight rain\\b/gi,"Lluvia débil"],
+      [/\\bmoderate rain\\b/gi,"Lluvia moderada"],
+      [/\\bheavy rain\\b/gi,"Lluvia fuerte"],
+      [/\\blight showers?\\b/gi,"Chubascos débiles"],
+      [/\\bshowers?\\b/gi,"Chubascos"],
+      [/\\bthunderstorms?\\b|\\bthunderstorm showers?\\b/gi,"Tormentas eléctricas"],
+      [/\\bdrizzle\\b/gi,"Llovizna"],
+      [/\\bfog\\b|\\bmist\\b/gi,"Niebla"],
+      [/\\bsnow\\b/gi,"Nieve"],
+      [/\\bwith\\b/gi,"con"],
+      [/\\band\\b/gi,"y"]
+    ];
+    for(const [pattern,replacement] of rules) text=text.replace(pattern,replacement);
+    return text.charAt(0).toLocaleUpperCase("es-MX")+text.slice(1);
+  }
   const symbolText = symbol => {
     if (typeof symbol === "string") return symbol;
     const value = pickNumber(symbol?.value, symbol?.id, symbol?.code);
     const catalog = meteoredSymbols[String(value)] || meteoredSymbols[value];
     const isNight = Boolean(symbol?.night);
     const exact = isNight ? (catalog?.night?.long || catalog?.night?.short) : (catalog?.day?.long || catalog?.day?.short);
-    return exact || fallbackSymbolDescriptions[value] || "Condición variable";
+    return toSpanishCondition(exact || fallbackSymbolDescriptions[value] || "Condición variable");
   };
   const epochDate = value => {
     if (value === null || value === undefined) return null;
@@ -208,7 +232,7 @@
   }
   function renderWeather(data){
     const current=data.current||data;
-    const description=current.description||current.condition||current.weather_description||"Condición no especificada";
+    const description=toSpanishCondition(current.description||current.condition||current.weather_description||"Condición no especificada");
     const wind=current.wind_kmh??current.wind_speed;
     const isDay=Number(current.is_day)!==0;
     const temp=current.temperature_c??current.temperature;
@@ -247,7 +271,7 @@
     const host=$("hourly");if(!host)return;
     if(!items.length){host.innerHTML='<div class="empty-state">Pronóstico horario no disponible.</div>';return;}
     host.innerHTML=items.slice(0,12).map(item=>{
-      const desc=item.description||item.condition||"";
+      const desc=toSpanishCondition(item.description||item.condition||"");
       const icon=weatherImage(desc,Number(item.wind_kmh)||0,item.is_day!==0);
       return '<div class="hour-card"><span>'+ (item.time_label||item.time||"--") +'</span><img src="'+icon+'" alt=""><b>'+fmtTemp(item.temperature_c??item.temperature)+'</b><small>'+fmtWind(item.wind_kmh)+'</small></div>';
     }).join("");
