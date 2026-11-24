@@ -162,3 +162,38 @@ body::before{
   .hourly-gust-notice{width:100%;margin-top:14px;padding:9px 10px}
   .hourly-gust-notice div span{font-size:10px}
 }
+
+
+/* CLIMAPUERTO 2.3 — hora local y tarjeta de viento integrada */
+.board-top{gap:14px;flex-wrap:wrap}
+.clock-chip{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:rgba(5,14,24,.3);color:#f4f8fc;box-shadow:inset 0 1px 0 rgba(255,255,255,.08);font-variant-numeric:tabular-nums}
+.clock-glyph{font-size:14px;color:#67d2f4;line-height:1}
+.clock-chip time{font-size:10px;font-weight:700;letter-spacing:.35px;white-space:nowrap}
+.clock-zone{font-size:7px;letter-spacing:1.1px;color:#a9bdca}
+.hourly-gust-notice{
+  position:relative;display:flex;align-items:center;gap:13px;width:min(100%,410px);
+  margin-top:19px;padding:13px 15px;border:1px solid rgba(126,211,239,.32);
+  border-left:3px solid #38c5ed;border-radius:13px;
+  background:linear-gradient(110deg,rgba(7,24,39,.82),rgba(16,37,53,.48));
+  backdrop-filter:blur(16px);color:#f5f9fc;
+  box-shadow:0 10px 28px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.08);
+  transition:transform .25s ease,border-color .25s ease,background .25s ease
+}
+.hourly-gust-notice:hover{transform:translateY(-2px);border-color:rgba(126,211,239,.58);background:linear-gradient(110deg,rgba(7,29,46,.9),rgba(16,46,65,.62))}
+.hourly-gust-notice[hidden]{display:none}
+.gust-notice-icon{display:grid;place-items:center;flex:0 0 35px;width:35px;height:35px;border:1px solid rgba(92,207,241,.28);border-radius:11px;background:rgba(48,183,224,.12);color:#72d8f5}
+.gust-notice-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gust-notice-copy{display:flex;flex:1;flex-direction:column;gap:4px;min-width:0}
+.hourly-gust-notice .gust-notice-copy b{font-size:8px;letter-spacing:1.25px;font-weight:800;color:#8bdcf4}
+.hourly-gust-notice .gust-notice-copy span{font-size:12px;line-height:1.35;font-weight:600;color:#f2f7fb}
+.hourly-gust-notice .gust-notice-copy small{font-size:7px;letter-spacing:1.1px;color:#9baebc}
+.gust-notice-chevron{margin-left:auto;color:#74d9f4;font-size:22px;line-height:1}
+@media(max-width:850px){.board-top{justify-content:center}.clock-chip{margin-left:0}}
+@media(max-width:560px){
+  .board-top{justify-content:flex-start;gap:8px}
+  .clock-chip{padding:5px 8px;gap:5px}
+  .clock-chip time{font-size:9px}
+  .clock-zone{font-size:6px}
+  .hourly-gust-notice{width:100%;margin-top:14px;padding:11px 12px;border-radius:12px}
+  .hourly-gust-notice .gust-notice-copy span{font-size:11px}
+}
