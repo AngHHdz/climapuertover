@@ -346,51 +346,64 @@
       button.disabled=true;button.textContent="Generando PNG…";
       try{
         await document.fonts.ready;
-        const W=760,H=420,canvas=document.createElement("canvas");
-        canvas.width=680;canvas.height=375;
+        const W=680,H=529,canvas=document.createElement("canvas");
+        canvas.width=W;canvas.height=H;
         const ctx=canvas.getContext("2d");
-        ctx.scale(canvas.width/W,canvas.height/H);
         const round=(x,y,w,h,r)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);};
-        const text=(value,x,y,size,color="#fff",weight=500,font="Manrope,Arial,sans-serif")=>{
-          ctx.fillStyle=color;ctx.font=weight+" "+size+"px "+font;ctx.fillText(value||"--",x,y);
+        const text=(value,x,y,size,color="#fff",weight=500,font="Manrope,Arial,sans-serif",align="left")=>{
+          ctx.fillStyle=color;ctx.font=weight+" "+size+"px "+font;ctx.textAlign=align;ctx.fillText(value||"--",x,y);
         };
-        const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#102d40");bg.addColorStop(.55,"#315d73");bg.addColorStop(1,"#294d60");
-        ctx.fillStyle=bg;round(0,0,W,H,22);ctx.fill();
-        const glow=ctx.createRadialGradient(620,60,10,620,60,360);glow.addColorStop(0,"rgba(122,190,218,.5)");glow.addColorStop(1,"rgba(122,190,218,0)");
-        ctx.fillStyle=glow;round(0,0,W,H,22);ctx.fill();
-        text("CLIMAPUERTO",32,38,14,"#fff",800);
-        text("⌖ Veracruz, Veracruz, México · Puerto de Veracruz",32,61,10,"rgba(240,249,255,.78)",500);
+        ctx.save();round(0,0,W,H,24);ctx.clip();
+        const bg=ctx.createLinearGradient(0,0,W,H);
+        bg.addColorStop(0,"#102b3b");bg.addColorStop(.48,"#24536a");bg.addColorStop(1,"#315d70");
+        ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+        const glow=ctx.createRadialGradient(545,65,8,545,65,390);
+        glow.addColorStop(0,"rgba(126,190,216,.58)");glow.addColorStop(1,"rgba(126,190,216,0)");
+        ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
+        const shade=ctx.createLinearGradient(0,0,0,H);
+        shade.addColorStop(0,"rgba(4,20,31,.05)");shade.addColorStop(1,"rgba(3,18,28,.30)");
+        ctx.fillStyle=shade;ctx.fillRect(0,0,W,H);
+        ctx.restore();
+        ctx.strokeStyle="rgba(220,243,252,.38)";ctx.lineWidth=1;round(.5,.5,W-1,H-1,24);ctx.stroke();
+
+        text("CLIMAPUERTO",40,50,14,"#fff",800);
+        text("⌖ Veracruz, Veracruz, México · Puerto de Veracruz",40,77,12,"rgba(240,249,255,.82)",500);
         const date=$("share-date")?.textContent||"";
-        ctx.textAlign="right";text(date,W-30,38,10,"rgba(240,249,255,.75)",500);ctx.textAlign="left";
-        text(($("share-temp-value")?.textContent||"--").trim(),32,183,112,"#fff",600,'"Barlow Condensed",Arial Narrow,Arial');
-        text("°C",32+ctx.measureText(($("share-temp-value")?.textContent||"--").trim()).width+3,143,32,"#fff",500);
-        text($("share-title")?.textContent||"Condiciones actuales",34,225,26,"#fff",800,'"Barlow Condensed",Arial Narrow,Arial');
-        text($("share-feels")?.textContent||"",34,251,12,"rgba(245,251,255,.88)",500);
-        text($("share-range")?.textContent||"",34,276,10,"rgba(230,244,251,.72)",500);
+        text(date,W-40,49,11,"rgba(240,249,255,.78)",500,"Manrope,Arial,sans-serif","right");
+
+        const temp=($("share-temp-value")?.textContent||"--").trim();
+        text(temp,40,210,126,"#fff",600,'"Barlow Condensed", "Arial Narrow", Arial');
+        const tempWidth=ctx.measureText(temp).width;
+        text("°C",40+tempWidth+4,146,39,"#fff",400,"Manrope,Arial,sans-serif");
+        text($("share-title")?.textContent||"Condiciones actuales",40,273,31,"#fff",800,'"Barlow Condensed", "Arial Narrow", Arial');
+        text($("share-feels")?.textContent||"",40,301,14,"rgba(245,251,255,.9)",500);
+        text($("share-range")?.textContent||"",40,330,12,"rgba(230,244,251,.72)",500);
+
         const mascot=$("share-mascot");
         if(mascot?.complete&&mascot.naturalWidth){
-          const maxW=190,maxH=205,ratio=Math.min(maxW/mascot.naturalWidth,maxH/mascot.naturalHeight);
+          const maxW=235,maxH=245,ratio=Math.min(maxW/mascot.naturalWidth,maxH/mascot.naturalHeight);
           const mw=mascot.naturalWidth*ratio,mh=mascot.naturalHeight*ratio;
-          ctx.drawImage(mascot,W-30-mw,68+(205-mh)/2,mw,mh);
+          ctx.drawImage(mascot,W-40-mw,91+(245-mh)/2,mw,mh);
         }
+
         const metrics=[
           ["VIENTO",$("share-wind")?.textContent,$("share-direction")?.textContent],
           ["HUMEDAD",$("share-humidity")?.textContent,"Humedad relativa"],
           ["RACHAS MÁX.",$("share-gust")?.textContent,"Racha registrada"]
         ];
-        const gap=9,boxW=(W-64-gap*2)/3,boxY=292,boxH=76;
+        const gap=10,margin=40,boxW=(W-margin*2-gap*2)/3,boxY=352,boxH=96;
         metrics.forEach((m,i)=>{
-          const x=32+i*(boxW+gap);
-          ctx.fillStyle="rgba(5,23,36,.34)";ctx.strokeStyle="rgba(255,255,255,.22)";ctx.lineWidth=1;
-          round(x,boxY,boxW,boxH,12);ctx.fill();ctx.stroke();
-          text(m[0],x+13,boxY+18,8,"rgba(232,246,253,.72)",800);
-          text(m[1]||"--",x+13,boxY+43,19,"#fff",700);
-          text(m[2]||"",x+13,boxY+61,8,"rgba(232,246,253,.72)",500);
+          const x=margin+i*(boxW+gap);
+          ctx.fillStyle="rgba(5,23,36,.34)";ctx.strokeStyle="rgba(220,240,250,.27)";ctx.lineWidth=1;
+          round(x,boxY,boxW,boxH,14);ctx.fill();ctx.stroke();
+          text(m[0],x+16,boxY+24,9,"rgba(232,246,253,.72)",800);
+          text(m[1]||"--",x+16,boxY+57,23,"#fff",700);
+          text(m[2]||"",x+16,boxY+80,10,"rgba(232,246,253,.76)",500);
         });
-        text($("share-fetched")?.textContent||"",32,391,8,"rgba(236,247,252,.78)",500);
-        text($("share-observed")?.textContent||"",390,391,8,"rgba(236,247,252,.78)",500);
-        ctx.strokeStyle="rgba(255,255,255,.18)";ctx.beginPath();ctx.moveTo(32,400);ctx.lineTo(W-32,400);ctx.stroke();
-        text("FUENTE: OPEN-METEO · CLIMAPUERTO",32,413,7,"rgba(236,247,252,.62)",700);
+        text($("share-fetched")?.textContent||"",40,477,10,"rgba(236,247,252,.82)",500);
+        text($("share-observed")?.textContent||"",303,477,10,"rgba(236,247,252,.82)",500);
+        ctx.strokeStyle="rgba(255,255,255,.22)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(40,493);ctx.lineTo(W-40,493);ctx.stroke();
+        text("Fuente: OPEN-METEO · CLIMAPUERTO",40,514,10,"rgba(236,247,252,.62)",700);
         const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
         if(!blob)throw new Error("No se pudo generar la imagen");
         const url=URL.createObjectURL(blob),link=document.createElement("a");
