@@ -10,22 +10,45 @@
 .map-shell{position:fixed;inset:0;display:flex;flex-direction:column;background:#071521}
 .topbar{z-index:5;display:flex;align-items:center;gap:14px;padding:12px 18px;background:rgba(5,16,27,.96);border-bottom:1px solid rgba(255,255,255,.12)}
 .back{color:#eaf7ff;text-decoration:none;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:9px 13px;font-size:13px}
-.title{font-size:14px;font-weight:800;letter-spacing:.08em}.subtitle{font-size:11px;color:#9db3c3;margin-top:3px}
+.map-heading{min-width:0}.title{font-size:14px;font-weight:800;letter-spacing:.08em}.subtitle{font-size:11px;color:#9db3c3;margin-top:3px}
+.layers{display:flex;gap:7px;margin-left:auto}
+.layer{border:1px solid rgba(197,224,240,.24);border-radius:10px;padding:9px 13px;background:rgba(255,255,255,.06);color:#d7e7f1;font:600 12px system-ui;cursor:pointer;white-space:nowrap}
+.layer.active{background:#17658a;border-color:#51b7e3;color:#fff;box-shadow:0 0 0 2px rgba(81,183,227,.12)}
+.layer:focus-visible{outline:2px solid #7dd3fc;outline-offset:2px}
 .map{position:relative;flex:1;min-height:0}.map iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .credit{position:absolute;z-index:4;bottom:10px;left:12px;padding:6px 9px;border-radius:8px;background:rgba(5,16,27,.72);color:#dcebf4;font-size:10px;pointer-events:none}
-@media(max-width:600px){.topbar{padding:10px}.title{font-size:12px}.subtitle{font-size:10px}}
+@media(max-width:760px){.topbar{flex-wrap:wrap;gap:9px;padding:10px}.map-heading{flex:1}.title{font-size:12px}.subtitle{font-size:10px}.layers{order:3;width:100%;margin-left:0}.layer{flex:1}}
+
 </style>
 </head>
 <body>
 <div class="map-shell">
 <header class="topbar">
 <a class="back" href="./index.html">← Volver</a>
-<div><div class="title">CLIMAPUERTO · MAPA DE VIENTO</div><div class="subtitle">Veracruz y Golfo de México · Modelo ECMWF · Viento en km/h</div></div>
+<div><div class="map-heading"><div class="title">CLIMAPUERTO · MAPA METEOROLÓGICO</div><div class="subtitle">Veracruz y Golfo de México · Modelo ECMWF</div></div>
+<nav class="layers" aria-label="Capas del mapa">
+<button type="button" class="layer active" data-overlay="wind">Viento</button>
+<button type="button" class="layer" data-overlay="gust">Rachas del viento</button>
+</nav></div>
 </header>
 <main class="map">
-<iframe title="Mapa meteorológico interactivo de viento" allowfullscreen loading="eager" src="https://embed.windy.com/embed2.html?lat=19.2&lon=-96.14&detailLat=19.2&detailLon=-96.14&width=100%25&height=100%25&zoom=7&level=surface&overlay=wind&product=ecmwf&menu=true&message=true&marker=true&calendar=now&pressure=true&type=map&location=coordinates&detail=&metricWind=km%2Fh&metricTemp=%C2%B0C"></iframe>
+<iframe id="windy-map" title="Mapa meteorológico interactivo de viento" allowfullscreen loading="eager" src="https://embed.windy.com/embed2.html?lat=19.2&lon=-96.14&detailLat=19.2&detailLon=-96.14&width=100%25&height=100%25&zoom=7&level=surface&overlay=wind&product=ecmwf&menu=true&message=true&marker=true&calendar=now&pressure=true&type=map&location=coordinates&detail=&metricWind=km%2Fh&metricTemp=%C2%B0C"></iframe>
 <div class="credit">Visualización meteorológica · Windy</div>
 </main>
 </div>
+<script>
+const frame=document.getElementById("windy-map");
+const buttons=[...document.querySelectorAll("[data-overlay]")];
+const base="https://embed.windy.com/embed2.html?lat=19.2&lon=-96.14&detailLat=19.2&detailLon=-96.14&width=100%25&height=100%25&zoom=7&level=surface&product=ecmwf&menu=true&message=true&marker=true&calendar=now&pressure=true&type=map&location=coordinates&detail=&metricWind=km%2Fh&metricTemp=%C2%B0C";
+function setLayer(layer){
+  const label=layer==="gust"?"Rachas del viento":"Viento";
+  frame.src=base+"&overlay="+encodeURIComponent(layer);
+  frame.title="Mapa interactivo: "+label+" en Veracruz";
+  buttons.forEach(b=>{const active=b.dataset.overlay===layer;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));});
+  document.title=label+" | CLIMAPUERTO";
+}
+buttons.forEach(b=>b.addEventListener("click",()=>setLayer(b.dataset.overlay)));
+setLayer(new URLSearchParams(location.search).get("overlay")==="gust"?"gust":"wind");
+</script>
 </body>
 </html>
