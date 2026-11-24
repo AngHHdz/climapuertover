@@ -309,7 +309,7 @@
     const frame=document.querySelector(".wind-map-preview iframe[data-src]");
     if(!frame)return;
     if(!window.matchMedia("(max-width: 680px)").matches){
-      const load=()=>{if(!frame.src)frame.src=frame.dataset.src;};
+      const load=()=>{if(!frame.hasAttribute("src"))frame.setAttribute("src",frame.dataset.src);};
       if("IntersectionObserver" in window){
         const observer=new IntersectionObserver(entries=>{
           if(entries.some(entry=>entry.isIntersecting)){load();observer.disconnect();}
