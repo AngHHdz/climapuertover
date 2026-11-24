@@ -324,7 +324,7 @@
       const parts=String(item.day||item.date||"Día").replace(/[.,]/g,"").split(/\s+/);
       const name=i===0?"Hoy":parts[0].charAt(0).toUpperCase()+parts[0].slice(1);
       const dn=i===0?"":(parts[1]||"");
-      return '<div class="day-row"><b class="d">'+name+(dn?'<small>'+dn+'</small>':'')+'</b><img src="'+weatherImage(desc,0,true)+'" alt="" title="'+desc+'" loading="lazy"><span class="lo">'+fmtTemp(mn)+'</span><div class="range"><i style="left:'+left.toFixed(1)+'%;width:'+width.toFixed(1)+'%"></i>'+dot+'</div><span class="hi">'+fmtTemp(mx)+'</span></div>';
+      return '<div class="day-row"><b class="d">'+name+(dn?'<small>'+dn+'</small>':'')+'</b><img src="'+weatherImage(desc,0,item.is_day!==false)+'" alt="" title="'+desc+'" loading="lazy"><span class="lo">'+fmtTemp(mn)+'</span><div class="range"><i style="left:'+left.toFixed(1)+'%;width:'+width.toFixed(1)+'%"></i>'+dot+'</div><span class="hi">'+fmtTemp(mx)+'</span></div>';
     }).join("");
   }
   function renderNorte(current,hourly){
