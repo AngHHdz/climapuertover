@@ -95,8 +95,8 @@
     else if([95,96,99].includes(code)||/torment|eléctric/.test(String(description).toLowerCase())) theme=isDay?"storm-day":"storm-night";
     else if([51,53,55,61,63,65,80,81,82].includes(code)||/lluvia|llovizna|chubasc/.test(String(description).toLowerCase())) theme=isDay?"rain-day":"rain-night";
     else if([45,48].includes(code)||/niebla|neblina/.test(String(description).toLowerCase())) theme="fog-day";
-    else if(code===3||/nublado|cubierto/.test(String(description).toLowerCase())) theme=isDay?"cloudy-day":"cloudy-night";
-    else if(code===2||/nubes y claros|parcialmente nuboso/.test(String(description).toLowerCase())) theme=isDay?"partly-cloudy-day":"cloudy-night";
+    else if(code===3||/nublado|cubierto|cielos nubosos/.test(String(description).toLowerCase())) theme=isDay?"cloudy-day":"cloudy-night";
+    else if(code===2||/nubes y claros|parcialmente nuboso|intervalos nubosos/.test(String(description).toLowerCase())) theme=isDay?"partly-cloudy-day":"cloudy-night";
     else theme=isDay?"clear-day":"clear-night";
     board.dataset.weather=theme;
     document.body.dataset.weather=theme;
