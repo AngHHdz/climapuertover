@@ -1,0 +1,213 @@
+/* CLIMAPUERTO — animaciones de fondo según el clima (canvas). Lee data-weather de #weather-board. */
+(() => {
+  "use strict";
+  const board = document.getElementById("weather-board"), cv = document.getElementById("fx");
+  if (!board || !cv || !cv.getContext) return;
+  const ctx = cv.getContext("2d"), R = Math.random, TAU = Math.PI * 2;
+  const reduce = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  // sun/moon: intensidad · clouds: cantidad · tone: color nube · ca: opacidad nube · sp: velocidad
+  const T = {
+    "clear-day":{sun:1,clouds:3,tone:"255,255,255",ca:.32,sp:.1},
+    "partly-cloudy-day":{sun:.75,clouds:7,tone:"255,255,255",ca:.5,sp:.16},
+    "cloudy-day":{clouds:10,tone:"214,222,232",ca:.55,sp:.18},
+    "rain-day":{clouds:10,tone:"150,164,180",ca:.55,sp:.22,rain:1,glass:1},
+    "storm-day":{clouds:11,tone:"92,104,122",ca:.7,sp:.34,rain:1.7,glass:1,storm:1},
+    "fog-day":{fog:1,clouds:2,tone:"220,228,232",ca:.25,sp:.1},
+    "clear-night":{stars:1.3,moon:1,clouds:3,tone:"120,140,185",ca:.2,sp:.08},
+    "cloudy-night":{stars:.5,moon:.5,clouds:8,tone:"105,124,162",ca:.42,sp:.13},
+    "rain-night":{clouds:10,tone:"80,98,130",ca:.5,sp:.22,rain:1,glass:1},
+    "storm-night":{clouds:11,tone:"62,76,104",ca:.65,sp:.34,rain:1.7,glass:1,storm:1},
+    "norte-day":{clouds:9,tone:"170,190,200",ca:.5,sp:.9,wind:1,rain:.35},
+    "norte-night":{clouds:9,tone:"96,118,140",ca:.45,sp:.8,wind:1,rain:.3,stars:.3}
+  };
+
+  let W = 0, H = 0, dpr = 1, cfg = T["clear-day"], name = "", raf = 0, prev = 0, t = 0;
+  let clouds = [], rain = [], glass = [], stars = [], streaks = [], fogs = [], shoot = null;
+  let cloudImg = null, flash = 0, bolt = null, boltLife = 0, nextBolt = 3;
+
+  const mk = (w, h, fn) => { const c = document.createElement("canvas"); c.width = w; c.height = h; fn(c.getContext("2d")); return c; };
+  const cloudSprite = rgb => mk(420, 190, g => {
+    [[90,105,62],[170,80,76],[255,88,72],[330,108,56],[210,112,78],[130,118,52],[290,118,62]].forEach(([x,y,r]) => {
+      const gr = g.createRadialGradient(x,y,r*.1,x,y,r);
+      gr.addColorStop(0,`rgba(${rgb},.9)`); gr.addColorStop(.6,`rgba(${rgb},.45)`); gr.addColorStop(1,`rgba(${rgb},0)`);
+      g.fillStyle = gr; g.beginPath(); g.arc(x,y,r,0,TAU); g.fill();
+    });
+  });
+  const fogImg = mk(600, 240, g => {
+    g.translate(300,120); g.scale(1,.4);
+    const gr = g.createRadialGradient(0,0,10,0,0,300);
+    gr.addColorStop(0,"rgba(236,243,246,.9)"); gr.addColorStop(.5,"rgba(236,243,246,.35)"); gr.addColorStop(1,"rgba(236,243,246,0)");
+    g.fillStyle = gr; g.fillRect(-300,-300,600,600);
+  });
+
+  const mkDrop = init => ({x:R()*(W+240)-120, y:init?R()*H:-30, l:12+R()*20, v:650+R()*600, z:R()<.4?1:0});
+  const mkGlass = init => ({x:R()*W, y:R()*H*.92, r:1.6+R()*4.2, fade:init?1:0, sl:0, vy:0, y0:0, wait:2+R()*16});
+  const mkStreak = init => ({x:init?R()*W:-220, y:R()*H, l:70+R()*180, v:380+R()*520, a:.08+R()*.2, ph:R()*TAU});
+
+  function setup() {
+    cloudImg = cloudSprite(cfg.tone || "255,255,255");
+    const k = Math.max(.55, Math.min(1.4, W / 1200));
+    clouds = []; for (let i = 0, n = Math.round((cfg.clouds||0)*k); i < n; i++) clouds.push({x:R()*(W+500)-250, y:(R()*.62-.08)*H, s:.7+R()*1.1, v:.35+R()*.9, a:.45+R()*.55});
+    stars = []; if (cfg.stars) for (let i = 0, n = Math.round(W*H/7500*cfg.stars); i < n; i++) stars.push({x:R()*W, y:R()*H*.8, r:.4+R()*1.2, ph:R()*TAU, sp:.6+R()*1.8});
+    rain = []; if (cfg.rain && !reduce) for (let i = 0, n = Math.min(560, Math.round(W*H/4200*cfg.rain)); i < n; i++) rain.push(mkDrop(true));
+    glass = []; if (cfg.glass && !reduce) for (let i = 0, n = Math.round(W*H/20000); i < n; i++) glass.push(mkGlass(true));
+    streaks = []; if (cfg.wind && !reduce) for (let i = 0, n = Math.round(W/28); i < n; i++) streaks.push(mkStreak(true));
+    fogs = []; if (cfg.fog) for (let i = 0; i < 6; i++) fogs.push({x:R()*W, y:H*(.2+R()*.75), s:.8+R()*.9, v:.3+R()*.8, a:.16+R()*.16});
+    shoot = null; flash = 0; bolt = null; boltLife = 0; nextBolt = 2 + R()*5;
+  }
+
+  const sky = () => W < 760 ? {x:W*.76, y:H*.09} : {x:W*.52, y:H*.2};
+
+  function drawSun() {
+    const {x,y} = sky(), s = cfg.sun, pulse = 1 + Math.sin(t*.8)*.04;
+    ctx.globalCompositeOperation = "lighter";
+    let g = ctx.createRadialGradient(x,y,0,x,y,Math.max(W,H)*.55);
+    g.addColorStop(0,`rgba(255,226,150,${.55*s})`); g.addColorStop(.15,`rgba(255,200,110,${.28*s})`); g.addColorStop(1,"rgba(255,180,90,0)");
+    ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+    ctx.save(); ctx.translate(x,y); ctx.rotate(t*.04);
+    const L = Math.max(W,H)*.45, lg = ctx.createLinearGradient(0,0,0,-L);
+    lg.addColorStop(0,`rgba(255,235,170,${.085*s})`); lg.addColorStop(1,"rgba(255,235,170,0)");
+    ctx.fillStyle = lg;
+    for (let i = 0; i < 14; i++) { ctx.rotate(TAU/14); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-16,-L); ctx.lineTo(16,-L); ctx.closePath(); ctx.fill(); }
+    ctx.restore(); ctx.globalCompositeOperation = "source-over";
+    g = ctx.createRadialGradient(x,y,0,x,y,44*pulse);
+    g.addColorStop(0,`rgba(255,250,225,${.95*s})`); g.addColorStop(.7,`rgba(255,226,150,${.8*s})`); g.addColorStop(1,"rgba(255,210,120,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x,y,44*pulse,0,TAU); ctx.fill();
+  }
+  function drawMoon() {
+    const {x,y} = sky(), s = cfg.moon;
+    let g = ctx.createRadialGradient(x,y,10,x,y,170);
+    g.addColorStop(0,`rgba(190,210,255,${.3*s})`); g.addColorStop(1,"rgba(190,210,255,0)");
+    ctx.fillStyle = g; ctx.fillRect(x-170,y-170,340,340);
+    g = ctx.createRadialGradient(x-8,y-8,2,x,y,32);
+    g.addColorStop(0,`rgba(255,255,248,${.95*s})`); g.addColorStop(1,`rgba(214,224,245,${.9*s})`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x,y,30,0,TAU); ctx.fill();
+    ctx.fillStyle = `rgba(160,175,205,${.22*s})`;
+    [[-9,-4,6],[8,7,4.5],[4,-12,3.5]].forEach(([dx,dy,r]) => { ctx.beginPath(); ctx.arc(x+dx,y+dy,r,0,TAU); ctx.fill(); });
+  }
+  function drawStars(dt) {
+    ctx.fillStyle = "#fff";
+    for (const s of stars) { ctx.globalAlpha = .3 + .7*(.5+.5*Math.sin(t*s.sp+s.ph)); ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,TAU); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    if (!reduce) {
+      if (!shoot && R() < dt*.08) shoot = {x:W*(.25+R()*.6), y:H*R()*.25, life:0};
+      if (shoot) {
+        shoot.life += dt; shoot.x -= 520*dt; shoot.y += 260*dt;
+        const a = Math.max(0, 1 - shoot.life/.9);
+        ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineWidth = 1.6; ctx.beginPath();
+        ctx.moveTo(shoot.x,shoot.y); ctx.lineTo(shoot.x+90,shoot.y-45); ctx.stroke();
+        if (a <= 0) shoot = null;
+      }
+    }
+  }
+  function drawClouds(dt) {
+    for (const c of clouds) {
+      c.x += c.v*cfg.sp*60*dt; if (c.x > W + 40) c.x = -420*c.s - 40;
+      ctx.globalAlpha = Math.min(1, cfg.ca*c.a); ctx.drawImage(cloudImg, c.x, c.y, 420*c.s, 190*c.s);
+    }
+    ctx.globalAlpha = 1;
+  }
+  function drawFog(dt) {
+    for (const f of fogs) {
+      f.x += f.v*18*dt; const w = W*.9*f.s; if (f.x > W) f.x = -w;
+      ctx.globalAlpha = f.a; ctx.drawImage(fogImg, f.x, f.y - H*.17, w, H*.34);
+    }
+    ctx.globalAlpha = 1;
+  }
+  function drawRain(dt) {
+    ctx.lineCap = "round";
+    for (const z of [0,1]) {
+      ctx.beginPath(); ctx.lineWidth = z ? 1.4 : .9;
+      ctx.strokeStyle = z ? "rgba(215,232,248,.5)" : "rgba(200,220,240,.25)";
+      for (const d of rain) if (d.z === z) { ctx.moveTo(d.x,d.y); ctx.lineTo(d.x + d.l*.2, d.y + d.l); }
+      ctx.stroke();
+    }
+    for (const d of rain) { d.y += d.v*dt; d.x += d.v*.2*dt; if (d.y > H + 30) Object.assign(d, mkDrop(false)); }
+  }
+  function drawGlass(dt) {
+    for (let i = 0; i < glass.length; i++) {
+      const d = glass[i]; d.fade = Math.min(1, d.fade + dt*.6);
+      if (!d.sl) {
+        d.wait -= dt;
+        if (d.wait <= 0) { if (d.r > 2.6) { d.sl = 1; d.vy = 22 + R()*40; d.y0 = d.y; } else { glass[i] = mkGlass(false); continue; } }
+      } else {
+        if (R() < dt*.9) d.vy = R() < .4 ? 5 : 30 + R()*50;
+        d.y += d.vy*dt; d.y0 = Math.max(d.y0, d.y - 120);
+        if (d.y > H + 10) { glass[i] = mkGlass(false); continue; }
+      }
+      ctx.globalAlpha = d.fade;
+      if (d.sl) { ctx.strokeStyle = "rgba(255,255,255,.07)"; ctx.lineWidth = d.r*.8; ctx.beginPath(); ctx.moveTo(d.x,d.y0); ctx.lineTo(d.x,d.y); ctx.stroke(); }
+      ctx.fillStyle = "rgba(255,255,255,.08)"; ctx.beginPath(); ctx.arc(d.x,d.y,d.r,0,TAU); ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.22)"; ctx.lineWidth = .8; ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.beginPath(); ctx.arc(d.x-d.r*.3, d.y-d.r*.35, d.r*.28, 0, TAU); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  function drawStreaks(dt) {
+    ctx.lineWidth = 1.2; ctx.lineCap = "round";
+    for (const s of streaks) {
+      s.x += s.v*dt; if (s.x > W) Object.assign(s, mkStreak(false));
+      ctx.strokeStyle = `rgba(235,245,255,${s.a})`; ctx.beginPath(); ctx.moveTo(s.x,s.y);
+      ctx.quadraticCurveTo(s.x + s.l*.5, s.y + Math.sin(t*3 + s.ph)*6, s.x + s.l, s.y); ctx.stroke();
+    }
+  }
+  function makeBolt() {
+    const path = (x, y, n, bias) => { const p = [[x,y]]; for (let i = 0; i < n; i++) { x += (R()-.5)*60 + bias; y += H*(.05 + R()*.05); p.push([x,y]); } return p; };
+    const main = path(W*(.15 + R()*.55), -10, 10, (R()-.5)*20);
+    bolt = [{p:main, w:2.6}];
+    for (let k = 0; k < 2; k++) { const [bx,by] = main[2 + Math.floor(R()*6)]; bolt.push({p:path(bx,by,3+Math.floor(R()*3),(R()<.5?-1:1)*25), w:1.3}); }
+    bolt.re = 0; boltLife = .24; flash = 1;
+  }
+  function drawLightning(dt) {
+    nextBolt -= dt; if (nextBolt <= 0) { makeBolt(); nextBolt = 4 + R()*9; }
+    if (boltLife > 0 && bolt) {
+      boltLife -= dt; const k = Math.max(0, boltLife/.24);
+      ctx.save(); ctx.lineJoin = "round"; ctx.shadowColor = "rgba(150,190,255,.95)"; ctx.shadowBlur = 22;
+      ctx.strokeStyle = `rgba(240,246,255,${.5 + .5*k})`;
+      for (const b of bolt) { ctx.lineWidth = b.w; ctx.beginPath(); b.p.forEach(([x,y],i) => i ? ctx.lineTo(x,y) : ctx.moveTo(x,y)); ctx.stroke(); }
+      ctx.restore();
+      if (boltLife < .12 && !bolt.re) { bolt.re = 1; flash = Math.max(flash, .55); }
+    }
+    if (flash > .01) { ctx.fillStyle = `rgba(185,208,255,${flash*.3})`; ctx.fillRect(0,0,W,H); flash *= Math.pow(.02, dt); }
+  }
+
+  function draw(dt) {
+    ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+    if (stars.length) drawStars(dt);
+    if (cfg.moon) drawMoon();
+    if (cfg.sun) drawSun();
+    drawClouds(dt);
+    if (cfg.fog) drawFog(dt);
+    if (rain.length) drawRain(dt);
+    if (glass.length) drawGlass(dt);
+    if (streaks.length) drawStreaks(dt);
+    if (cfg.storm && !reduce) drawLightning(dt);
+  }
+
+  function loop(ts) { raf = requestAnimationFrame(loop); const dt = Math.min(.05, Math.max(0, (ts - prev)/1000)); prev = ts; t += dt; draw(dt); }
+  const start = () => { if (reduce) { draw(0); return; } if (!raf) { prev = performance.now(); raf = requestAnimationFrame(loop); } };
+  const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+  document.addEventListener("visibilitychange", () => document.hidden ? stop() : start());
+
+  function resize() {
+    const r = board.getBoundingClientRect();
+    W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
+    setup(); if (reduce) draw(0);
+  }
+  function apply(n, instant) {
+    if (!n || n === name) return;
+    name = n; cfg = T[n] || T["clear-day"];
+    if (instant || reduce) { setup(); if (reduce) draw(0); return; }
+    cv.classList.add("swap");
+    setTimeout(() => { setup(); cv.classList.remove("swap"); }, 420);
+  }
+
+  apply(board.dataset.weather || "clear-day", true);
+  let rt = 0;
+  new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(resize, 120); }).observe(board);
+  new MutationObserver(() => apply(board.dataset.weather)).observe(board, {attributes:true, attributeFilter:["data-weather"]});
+  resize(); start();
+})();
