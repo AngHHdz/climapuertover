@@ -1,40 +1,42 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090909"><title>CLIMAPUERTO | Veracruz</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"></head>
-<body data-weather="clear-day"><main class="page">
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#203d53"><title>CLIMAPUERTO | Veracruz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-weather="clear-day">
+<main class="page">
 <section class="weather-board" id="weather-board" data-weather="clear-day">
 <div class="scene-sky"></div><div class="scene-photo"></div><canvas class="scene-fx" id="fx" aria-hidden="true"></canvas><div class="scene-vig"></div>
-
 <header class="board-top">
-  <div class="brand-title">CLIMAPUERTO</div>
-  <div class="place"><span class="pin">⌖</span><span>Veracruz, Veracruz, México</span></div>
-  <i class="grow"></i>
-  <div id="date-line" class="date-line">Puerto de Veracruz</div>
-  <div class="live-state"><i></i><span id="connection-label">CONECTANDO</span></div>
+  <div class="brand-title">CLIMAPUERTO</div><div class="place"><span class="pin">⌖</span><span>Veracruz, Veracruz, México</span></div>
+  <i class="grow"></i><div id="date-line" class="date-line">Veracruz</div><div class="live-state"><i></i><span id="connection-label">CONECTANDO CON METEORED</span></div>
 </header>
-
-<div class="current-weather">
-  <div class="hero-visual"><img id="weather-image" src="CLIMA/NUBES%20Y%20CLAROS.png" alt="Condición meteorológica actual"></div>
+<section class="current-weather" aria-label="Condiciones meteorológicas actuales">
   <div class="temperature" id="temperature">--<sup>°C</sup></div>
-  <h1 id="condition">Consultando condiciones</h1>
-  <p class="place-sub">Puerto de Veracruz</p>
-  <div class="hero-clock" aria-label="Hora local de Veracruz"><span class="clock-glyph" aria-hidden="true">◷</span><div class="clock-copy"><small>HORA LOCAL · VERACRUZ</small><time id="veracruz-clock">--:--:--</time></div></div><p class="meta"><span id="hl">Máx -- · Mín --</span></p><p class="feels-line" id="feels">Sensación térmica: --</p>
+  <h1 id="condition">Consultando condiciones</h1><p class="place-sub">Puerto de Veracruz</p>
+  <div class="hero-clock" aria-label="Hora local de Veracruz"><span class="clock-glyph" aria-hidden="true">◷</span><div class="clock-copy"><small>HORA LOCAL · VERACRUZ</small><time id="veracruz-clock">--:--:--</time></div></div>
+  <p class="meta"><span id="hl">Máx -- · Mín --</span></p><p class="feels-line" id="feels">Sensación térmica: --</p>
   <div class="quick-stats">
     <div class="stat-block"><svg class="stat-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 11h17c5 0 5-7 0-7-2 0-3 1-4 3M3 17h23c5 0 5 7 0 7-2 0-3-1-4-3M3 23h10"/></svg><span>Viento</span><b id="wind">--</b><small id="wind-dir">Dirección --</small></div>
-    <div class="stat-block"><svg class="stat-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C13 9 7 15 7 20a9 9 0 0 0 18 0c0-5-6-11-9-17Z"/><path d="M12 22c1 2 2 3 4 3"/></svg><span>Humedad</span><b id="humidity">--</b><small>Humedad relativa</small></div>
+    <div class="stat-block"><svg class="stat-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C13 9 7 15 7 20a9 9 0 0 0 18 0c0-5-6-11-9-17Z"/></svg><span>Humedad</span><b id="humidity">--</b><small>Humedad relativa</small></div>
     <div class="stat-block"><svg class="stat-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 11h17c5 0 5-7 0-7-2 0-3 1-4 3M3 17h23c5 0 5 7 0 7-2 0-3-1-4-3"/></svg><span>Rachas máx.</span><b id="gust-inline">--</b><small>Racha registrada</small></div>
   </div>
-  <p class="updated" id="weather-updated">Actualizando datos…</p>
-</div>
-
-<div class="side">
-  <div class="glass">
-    <div class="card-head" id="hourly-gust-notice"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg><div class="gust-copy"><small>PRONÓSTICO DE VIENTO</small><span id="gust-notice-text">Consultando pronóstico…</span><em>PRÓXIMAS HORAS</em></div><span class="gust-arrow" aria-hidden="true">↗</span></div>
-    <div class="forecast-strip" id="hourly"><div class="empty-state">Cargando pronóstico horario…</div></div>
-  </div>
-  <div class="glass">
-    <div class="card-head" id="daily-title">Pronóstico de 7 días</div>
-    <div id="daily" class="daily-list"><div class="empty-state">Cargando pronóstico…</div></div>
-  </div>
-</div>
+  <p class="updated" id="weather-updated">Actualizando datos de Meteored…</p>
 </section>
-<footer><span>CLIMAPUERTO · PUERTO DE VERACRUZ</span><span>METEOROLOGÍA: <a href="https://www.meteored.mx/" target="_blank" rel="noopener">METEORED</a> · ACTUALIZACIÓN AUTOMÁTICA</span></footer></main><script src="config.js"></script><script src="app.js"></script><script src="fx.js"></script></body></html>
+<div class="hero-visual"><img id="weather-image" src="CLIMA/NUBES%20Y%20CLAROS.png" alt="Ilustración de la condición meteorológica actual"></div>
+<aside class="side" aria-label="Pronósticos de Meteored">
+  <section class="glass">
+    <div class="card-head gust-head" id="hourly-gust-notice"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg><div class="gust-copy"><small>PRONÓSTICO DE VIENTO</small><span id="gust-notice-text">Consultando pronóstico…</span><em>PRÓXIMAS HORAS</em></div><span class="gust-arrow" aria-hidden="true">↗</span></div>
+    <div class="forecast-strip" id="hourly"><div class="empty-state">Cargando pronóstico horario de Meteored…</div></div>
+  </section>
+  <section class="glass"><div class="card-head" id="daily-title">Pronóstico de 5 días</div><div id="daily" class="daily-list"><div class="empty-state">Cargando pronóstico diario…</div></div></section>
+</aside>
+</section>
+<footer><span>CLIMAPUERTO · PUERTO DE VERACRUZ</span><span>DATOS METEOROLÓGICOS: <a href="https://www.meteored.mx/" target="_blank" rel="noopener">METEORED</a> · ACTUALIZACIÓN AUTOMÁTICA</span></footer>
+</main>
+<script src="config.js"></script><script src="app.js"></script><script src="fx.js"></script>
+</body></html>
