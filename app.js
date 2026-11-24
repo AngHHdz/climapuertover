@@ -120,130 +120,6 @@
     if(meta)meta.content=theme.includes("night")?"#091525":theme.includes("storm")?"#101b2a":theme.includes("rain")?"#1b2a3b":"#203d53";
   }
 
-  // Descripciones oficiales que devuelve el catálogo de símbolos de Meteored.
-  // Se carga desde /api/doc/v1/forecast/symbol a través del Worker.
-  let meteoredSymbols = {};
-  const fallbackSymbolDescriptions = {
-    1:"Cielos despejados",2:"Intervalos nubosos",3:"Cielos nubosos",4:"Cielos cubiertos",
-    5:"Intervalos nubosos con lluvias débiles",6:"Cielos nubosos con lluvias débiles",7:"Cielos cubiertos con lluvias débiles",
-    8:"Intervalos nubosos con lluvias moderadas",9:"Cielos nubosos con lluvias moderadas",10:"Cielos cubiertos con lluvias moderadas",
-    11:"Intervalos nubosos con chubascos tormentosos",12:"Cielos nubosos con chubascos tormentosos",13:"Cielos cubiertos con chubascos tormentosos",
-    14:"Intervalos nubosos con chubascos tormentosos y granizo",15:"Cielos nubosos con chubascos tormentosos y granizo",16:"Cielos cubiertos con chubascos tormentosos y granizo",
-    17:"Intervalos nubosos con nevadas",18:"Cielos nubosos con nevadas",19:"Cielos cubiertos con nevadas",
-    20:"Intervalos nubosos con aguanieve",21:"Cielos nubosos con aguanieve",22:"Cielos cubiertos con aguanieve"
-  };
-  const pickNumber = (...values) => {
-    for (const value of values) {
-      const n = Number(value);
-      if (value !== null && value !== undefined && value !== "" && Number.isFinite(n)) return n;
-    }
-    return null;
-  };
-  const setMeteoredSymbolCatalog = raw => {
-    const list = raw?.data?.symbols || raw?.symbols || raw?.data || [];
-    if (Array.isArray(list)) meteoredSymbols = Object.fromEntries(list.map(item => [String(item.id ?? item.value), item]));
-  };
-  function toSpanishCondition(value) {
-    let text=String(value||"Condición variable").trim();
-    const rules=[
-      [/\bpartly cloudy\b/gi,"Parcialmente nuboso"],
-      [/\bmostly cloudy\b|\bconsiderable cloudiness\b/gi,"Mayormente nuboso"],
-      [/\bcloudy\b|\bovercast\b/gi,"Nublado"],
-      [/\bmainly clear\b|\bmostly clear\b/gi,"Mayormente despejado"],
-      [/\bclear sky\b|\bclear\b/gi,"Despejado"],
-      [/\bsunny\b/gi,"Soleado"],
-      [/\blight rain\b/gi,"Lluvia débil"],
-      [/\bmoderate rain\b/gi,"Lluvia moderada"],
-      [/\bheavy rain\b/gi,"Lluvia fuerte"],
-      [/\blight showers?\b/gi,"Chubascos débiles"],
-      [/\bshowers?\b/gi,"Chubascos"],
-      [/\bthunderstorms?\b|\bthunderstorm showers?\b/gi,"Tormentas eléctricas"],
-      [/\bdrizzle\b/gi,"Llovizna"],
-      [/\bfog\b|\bmist\b/gi,"Niebla"],
-      [/\bsnow\b/gi,"Nieve"],
-      [/\bwith\b/gi,"con"],
-      [/\band\b/gi,"y"]
-    ];
-    for(const [pattern,replacement] of rules) text=text.replace(pattern,replacement);
-    return text.charAt(0).toLocaleUpperCase("es-MX")+text.slice(1);
-  }
-  const symbolText = symbol => {
-    if (typeof symbol === "string") return toSpanishCondition(symbol);
-    const value = pickNumber(symbol?.value, symbol?.id, symbol?.code);
-    const catalog = meteoredSymbols[String(value)] || meteoredSymbols[value];
-    const isNight = Boolean(symbol?.night);
-    const exact = isNight ? (catalog?.night?.long || catalog?.night?.short) : (catalog?.day?.long || catalog?.day?.short);
-    return toSpanishCondition(exact || fallbackSymbolDescriptions[value] || "Condición variable");
-  };
-  const epochDate = value => {
-    if (value === null || value === undefined) return null;
-    const n = Number(value);
-    const d = new Date(Number.isFinite(n) ? (n < 1e12 ? n * 1000 : n) : value);
-    return Number.isNaN(d.getTime()) ? null : d;
-  };
-  function fromMeteored(raw) {
-    const data = raw?.data || {};
-    const hours = Array.isArray(data.hours) ? data.hours : [];
-    const days = Array.isArray(data.days) ? data.days : [];
-    const hourItems = hours.map((item, index) => {
-      const date = epochDate(item.end ?? item.start ?? item.timestamp ?? item.time);
-      const symbol = item.symbol || {};
-      const wind = item.wind || {};
-      const temp = item.temperature || {};
-      const night = Boolean(symbol.night ?? item.night);
-      return {
-        timestamp: date ? date.toISOString() : null,
-        time_label: date ? date.toLocaleTimeString("es-MX",{timeZone:"America/Mexico_City",hour:"2-digit",minute:"2-digit"}) : "--",
-        temperature_c: pickNumber(temp.value, item.temperature_c, item.temp),
-        feels_like_c: pickNumber(temp.feels_like, temp.feelsLike, item.feels_like),
-        wind_kmh: pickNumber(wind.speed, item.wind_speed, item.wind_kmh),
-        gust_kmh: pickNumber(wind.gust, item.wind_gust, item.gust_kmh),
-        wind_direction: wind.direction || item.wind_direction || "--",
-        humidity: pickNumber(item.humidity),
-        pressure_hpa: pickNumber(item.pressure),
-        precipitation_mm: pickNumber(item.precipitation, item.rain),
-        description: symbolText(symbol),
-        is_day: night ? 0 : 1,
-        symbol_value: pickNumber(symbol.value, symbol.id)
-      };
-    });
-    const now = Date.now();
-    // Meteored etiqueta cada bloque horario con su hora de cierre (end).
-    // Para las condiciones actuales tomamos el primer bloque que aún no ha terminado,
-    // no el bloque de la hora anterior que todavía caería dentro de una ventana de 60 min.
-    const currentHour = hourItems.find(item => item.timestamp && new Date(item.timestamp).getTime() >= now) || hourItems[0] || {};
-    const currentDay = days[0] || {};
-    const dayTemp = currentDay.temperature || {};
-    const daySymbol = currentDay.symbol || {};
-    const current = {
-      temperature_c: currentHour.temperature_c ?? pickNumber(dayTemp.value, dayTemp.current),
-      feels_like_c: currentHour.feels_like_c,
-      is_day: currentHour.is_day ?? 1,
-      time: currentHour.timestamp || new Date().toISOString(),
-      wind_kmh: currentHour.wind_kmh,
-      wind_direction: currentHour.wind_direction,
-      gust_kmh: currentHour.gust_kmh,
-      humidity: currentHour.humidity ?? pickNumber(currentDay.humidity),
-      pressure_hpa: currentHour.pressure_hpa ?? pickNumber(currentDay.pressure),
-      visibility_km: currentHour.visibility_km,
-      precipitation_mm: currentHour.precipitation_mm,
-      description: currentHour.description || symbolText(daySymbol),
-      weather_code: currentHour.symbol_value
-    };
-    const daily = days.map((item, index) => {
-      const t = item.temperature || {};
-      const date = epochDate(item.start ?? item.date ?? item.timestamp);
-      return {
-        day: date ? date.toLocaleDateString("es-MX",{timeZone:"America/Mexico_City",weekday:"short",day:"numeric"}) : (index===0?"Hoy":"Día "+(index+1)),
-        max_c: pickNumber(t.max, t.maximum, t.max_value, item.temperature_max, item.max),
-        min_c: pickNumber(t.min, t.minimum, t.min_value, item.temperature_min, item.min),
-        description: symbolText(item.symbol || {}),
-        is_day: !Boolean(item.symbol?.night)
-      };
-    });
-    const hourly = hourItems.filter(item => !item.timestamp || new Date(item.timestamp).getTime() >= now).slice(0,24);
-    return {current,hourly,daily,updated_at:new Date().toISOString(),source:"Meteored",rawHourly:{time:hourItems.map(x=>x.timestamp),wind_gusts_10m:hourItems.map(x=>x.gust_kmh)}};
-  }
   function renderWeather(data){
     const current=data.current||data;
     const description=toSpanishCondition(current.description||current.condition||current.weather_description||"Condición no especificada");
@@ -270,7 +146,7 @@
     if(hero){const next=weatherImage(description,Number(wind)||0,isDay);hero.alt=description;if(hero.dataset.k!==next){hero.dataset.k=next;hero.classList.remove("pop");void hero.offsetWidth;hero.classList.add("pop");}hero.src=next;hero.onerror=()=>{hero.onerror=null;hero.src="CLIMA/NUBES%20Y%20CLAROS.png";};}
     renderHourly(data.hourly||[]);
     renderDaily(data.daily||[],temp);
-    set("connection-label","EN LÍNEA · METEORED");
+    set("connection-label","EN LÍNEA · OPEN-METEO");
     const label=$("connection-label");if(label)label.style.color="#9bd6b1";
   }
   const WET=/lluv|llovizna|chubasc|torment|aguanieve|nieve/;
@@ -390,28 +266,16 @@
     return response.json();
   }
   async function refresh(){
-        try{
-      if(!config.weatherApiUrl)throw new Error("No está configurado el endpoint de Meteored.");
+    try{
+      if(!config.weatherApiUrl) throw new Error("No está configurada la URL de Open-Meteo.");
       const raw=await fetchJson(config.weatherApiUrl);
-      if(config.weatherApiUrl){
-        if(raw?.ok===false) throw new Error(raw.error||"Meteored no devolvió datos");
-        if(raw?.hourly && raw?.daily){
-          setMeteoredSymbolCatalog(raw.symbols);
-          const normalized=fromMeteored(raw.hourly);
-          normalized.daily=fromMeteored(raw.daily).daily;
-          normalized.updated_at=raw.fetched_at||new Date().toISOString();
-          normalized.source="Meteored";
-          renderWeather(normalized);
-        }else{
-          renderWeather(fromMeteored(raw));
-        }
-      }else{
-        throw new Error("Respuesta de Meteored incompleta: faltan los pronósticos horario y diario.");
-      }
+      if(raw?.error) throw new Error(raw.reason||"Open-Meteo devolvió un error");
+      if(!raw?.current||!raw?.hourly||!raw?.daily) throw new Error("Respuesta incompleta de Open-Meteo.");
+      renderWeather(fromOpenMeteo(raw));
     }catch(error){
       set("connection-label","ERROR AL CARGAR CLIMA");
       const label=$("connection-label");if(label)label.style.color="#e47b75";
-      console.error("Weather API:",error);
+      console.error("Open-Meteo:",error);
     }
     if(config.officialAlertsApiUrl){
       try{renderOfficialAlerts(await fetchJson(config.officialAlertsApiUrl));}
