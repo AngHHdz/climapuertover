@@ -304,5 +304,21 @@
     if(date)date.textContent=new Intl.DateTimeFormat("es-MX",{timeZone:"America/Mexico_City",weekday:"long",day:"numeric",month:"long"}).format(now);
     if(clock)clock.textContent=new Intl.DateTimeFormat("es-MX",{timeZone:"America/Mexico_City",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true}).format(now).replace(/\s+/g," ").trim().toLowerCase();
   }
+
+  function initMobileMapLoading(){
+    const frame=document.querySelector(".wind-map-preview iframe[data-src]");
+    if(!frame)return;
+    if(!window.matchMedia("(max-width: 680px)").matches){
+      const load=()=>{if(!frame.src)frame.src=frame.dataset.src;};
+      if("IntersectionObserver" in window){
+        const observer=new IntersectionObserver(entries=>{
+          if(entries.some(entry=>entry.isIntersecting)){load();observer.disconnect();}
+        },{rootMargin:"180px"});
+        observer.observe(frame);
+      }else load();
+    }
+  }
+
+  initMobileMapLoading();
   tick();setInterval(tick,1000);refresh();setInterval(refresh,10*60*1000);
 })();
