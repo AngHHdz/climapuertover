@@ -108,7 +108,7 @@
   }
 
   const symbolDescriptions = {
-    1:"Despejado",2:"Nubes y claros",3:"Nublado",4:"Cubierto",
+    1:"Despejado",2:"Parcialmente nuboso",3:"Nublado",4:"Cubierto",
     5:"Intervalos nubosos con lluvia débil",6:"Nublado con lluvia débil",7:"Cubierto con lluvia débil",
     8:"Intervalos nubosos con lluvia moderada",9:"Nublado con lluvia moderada",10:"Cubierto con lluvia moderada",
     11:"Intervalos nubosos con tormenta",12:"Nublado con tormenta",13:"Cubierto con tormenta",
@@ -202,6 +202,7 @@
     set("temperature",temp==null?"--":Math.round(Number(temp))+"°C");
     set("condition",description);
     set("feels","Sensación térmica: "+fmtTemp(current.feels_like_c??current.feels_like));
+    renderGustNotice(data.hourly||[]);
     set("weather-updated",data.updated_at?"Actualizado: "+new Date(data.updated_at).toLocaleString("es-MX"):"Datos meteorológicos recibidos");
     set("wind",fmtWind(wind));
     set("wind-dir","Dirección "+(current.wind_direction||direction(current.wind_direction_deg)));
@@ -215,9 +216,19 @@
     if(hero){hero.src=weatherImage(description,Number(wind)||0,isDay);hero.onerror=()=>{hero.onerror=null;hero.src="CLIMA/NUBES%20Y%20CLAROS.png";};}
     renderHourly(data.hourly||[]);
     renderDaily(data.daily||[]);
-    renderNorte(current,data.rawHourly);
     set("connection-label","EN LÍNEA · METEORED");
     const label=$("connection-label");if(label)label.style.color="#9bd6b1";
+  }
+  function renderGustNotice(items){
+    const card=$("hourly-gust-notice");
+    const label=$("gust-notice-text");
+    if(!card||!label)return;
+    const nextHours=(items||[]).slice(0,12);
+    const gusts=nextHours.map(item=>Number(item.gust_kmh??item.wind_gust)).filter(value=>Number.isFinite(value)&&value>0);
+    if(!gusts.length){card.hidden=true;return;}
+    const peak=Math.round(Math.max(...gusts));
+    label.textContent="Rachas de hasta "+peak+" km/h en las próximas horas";
+    card.hidden=false;
   }
   function renderHourly(items){
     const host=$("hourly");if(!host)return;
