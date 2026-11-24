@@ -144,6 +144,19 @@
     const timeFmt=value=>value?new Date(value).toLocaleString("es-MX",{timeZone:"America/Mexico_City",dateStyle:"short",timeStyle:"medium"}):"Sin dato";
     set("weather-fetched","Consulta realizada: "+timeFmt(data.updated_at));
     set("weather-observed","Observación meteorológica: "+timeFmt(data.observation_at||current.time));
+    set("share-temp",fmtTemp(temp,"°C"));
+    set("share-title",description);
+    set("share-feels","Sensación térmica: "+fmtTemp(current.feels_like_c??current.feels_like));
+    set("share-range","Máx. "+fmtTemp(today.max_c??today.max)+" · Mín. "+fmtTemp(today.min_c??today.min));
+    set("share-wind",fmtWind(wind));
+    set("share-direction","Dirección "+(current.wind_direction||direction(current.wind_direction_deg)));
+    set("share-humidity",fmt(current.humidity,"%"));
+    set("share-gust",fmtWind(current.gust_kmh??current.wind_gust));
+    set("share-date",new Date().toLocaleDateString("es-MX",{timeZone:"America/Mexico_City",weekday:"long",day:"numeric",month:"long",year:"numeric"}));
+    set("share-fetched","Consulta realizada: "+timeFmt(data.updated_at));
+    set("share-observed","Observación meteorológica: "+timeFmt(data.observation_at||current.time));
+    const shareMascot=$("share-mascot"),mainMascot=$("weather-image");
+    if(shareMascot&&mainMascot)shareMascot.src=mainMascot.src;
     set("wind",fmtWind(wind));
     set("wind-dir","Dirección "+(current.wind_direction||direction(current.wind_direction_deg)));
     set("gust",fmtWind(current.gust_kmh??current.wind_gust));
@@ -319,6 +332,18 @@
     }
   }
 
+  function initShareWeather(){
+    const modal=$("share-weather-modal"),open=$("open-share-weather"),close=$("close-share-weather"),print=$("print-share-weather");
+    if(!modal||!open)return;
+    const hide=()=>{modal.hidden=true;document.body.classList.remove("share-modal-open");open.focus();};
+    open.addEventListener("click",()=>{modal.hidden=false;document.body.classList.add("share-modal-open");close?.focus();});
+    close?.addEventListener("click",hide);
+    modal.querySelectorAll("[data-close-share]").forEach(el=>el.addEventListener("click",hide));
+    print?.addEventListener("click",()=>window.print());
+    document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!modal.hidden)hide();});
+  }
+
+  initShareWeather();
   initMobileMapLoading();
   tick();setInterval(tick,1000);refresh();setInterval(refresh,10*60*1000);
 })();
