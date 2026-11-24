@@ -133,29 +133,29 @@
   function toSpanishCondition(value) {
     let text=String(value||"Condición variable").trim();
     const rules=[
-      [/\\bpartly cloudy\\b/gi,"Parcialmente nuboso"],
-      [/\\bmostly cloudy\\b|\\bconsiderable cloudiness\\b/gi,"Mayormente nuboso"],
-      [/\\bcloudy\\b|\\bovercast\\b/gi,"Nublado"],
-      [/\\bmainly clear\\b|\\bmostly clear\\b/gi,"Mayormente despejado"],
-      [/\\bclear sky\\b|\\bclear\\b/gi,"Despejado"],
-      [/\\bsunny\\b/gi,"Soleado"],
-      [/\\blight rain\\b/gi,"Lluvia débil"],
-      [/\\bmoderate rain\\b/gi,"Lluvia moderada"],
-      [/\\bheavy rain\\b/gi,"Lluvia fuerte"],
-      [/\\blight showers?\\b/gi,"Chubascos débiles"],
-      [/\\bshowers?\\b/gi,"Chubascos"],
-      [/\\bthunderstorms?\\b|\\bthunderstorm showers?\\b/gi,"Tormentas eléctricas"],
-      [/\\bdrizzle\\b/gi,"Llovizna"],
-      [/\\bfog\\b|\\bmist\\b/gi,"Niebla"],
-      [/\\bsnow\\b/gi,"Nieve"],
-      [/\\bwith\\b/gi,"con"],
-      [/\\band\\b/gi,"y"]
+      [/\bpartly cloudy\b/gi,"Parcialmente nuboso"],
+      [/\bmostly cloudy\b|\bconsiderable cloudiness\b/gi,"Mayormente nuboso"],
+      [/\bcloudy\b|\bovercast\b/gi,"Nublado"],
+      [/\bmainly clear\b|\bmostly clear\b/gi,"Mayormente despejado"],
+      [/\bclear sky\b|\bclear\b/gi,"Despejado"],
+      [/\bsunny\b/gi,"Soleado"],
+      [/\blight rain\b/gi,"Lluvia débil"],
+      [/\bmoderate rain\b/gi,"Lluvia moderada"],
+      [/\bheavy rain\b/gi,"Lluvia fuerte"],
+      [/\blight showers?\b/gi,"Chubascos débiles"],
+      [/\bshowers?\b/gi,"Chubascos"],
+      [/\bthunderstorms?\b|\bthunderstorm showers?\b/gi,"Tormentas eléctricas"],
+      [/\bdrizzle\b/gi,"Llovizna"],
+      [/\bfog\b|\bmist\b/gi,"Niebla"],
+      [/\bsnow\b/gi,"Nieve"],
+      [/\bwith\b/gi,"con"],
+      [/\band\b/gi,"y"]
     ];
     for(const [pattern,replacement] of rules) text=text.replace(pattern,replacement);
     return text.charAt(0).toLocaleUpperCase("es-MX")+text.slice(1);
   }
   const symbolText = symbol => {
-    if (typeof symbol === "string") return symbol;
+    if (typeof symbol === "string") return toSpanishCondition(symbol);
     const value = pickNumber(symbol?.value, symbol?.id, symbol?.code);
     const catalog = meteoredSymbols[String(value)] || meteoredSymbols[value];
     const isNight = Boolean(symbol?.night);
