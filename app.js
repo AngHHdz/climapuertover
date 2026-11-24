@@ -83,29 +83,41 @@
   }
   function applyWeatherTheme(current, description) {
     const board=$("weather-board");
-    if(!board) return;
-    const code=Number(current.weather_code);
+    if(!board)return;
+    const text=String(description||"").toLocaleLowerCase("es-MX");
     const isDay=Number(current.is_day)!==0;
     const wind=Number(current.wind_kmh??current.wind_speed)||0;
     const gust=Number(current.gust_kmh??current.wind_gust)||0;
-    const deg=Number(current.wind_direction_deg);
-    const dirTxt=String(current.wind_direction||"").trim().toUpperCase();
-    const northerly=Number.isFinite(deg)?(deg>=315||deg<=45):/^(N|NNE|NNO|NNW|NE|NO|NW|NORTE)$/.test(dirTxt);
+    const dir=String(current.wind_direction||"").trim().toUpperCase();
+    const northerly=/^(N|NNE|NNO|NNW|NE|NO|NW|NORTE|NORESTE|NOROESTE)$/.test(dir);
     let theme;
-    if(northerly&&(wind>=39||gust>=55)) theme=isDay?"norte-day":"norte-night";
-    else if([95,96,99].includes(code)||/torment|eléctric/.test(String(description).toLowerCase())) theme=isDay?"storm-day":"storm-night";
-    else if([51,53,55,61,63,65,80,81,82].includes(code)||/lluvia|llovizna|chubasc/.test(String(description).toLowerCase())) theme=isDay?"rain-day":"rain-night";
-    else if([45,48].includes(code)||/niebla|neblina/.test(String(description).toLowerCase())) theme="fog-day";
-    else if(code===3||/nublado|cubierto|cielos nubosos/.test(String(description).toLowerCase())) theme=isDay?"cloudy-day":"cloudy-night";
-    else if(code===2||/nubes y claros|parcialmente nuboso|intervalos nubosos/.test(String(description).toLowerCase())) theme=isDay?"partly-cloudy-day":"cloudy-night";
+    if(northerly&&(wind>=39||gust>=55))theme=isDay?"norte-day":"norte-night";
+    else if(/torment|eléctric|granizo/.test(text))theme=isDay?"storm-day":"storm-night";
+    else if(/lluv|llovizna|chubasc|precipit|aguanieve|nieve/.test(text))theme=isDay?"rain-day":"rain-night";
+    else if(/niebla|neblina/.test(text))theme="fog-day";
+    else if(/nublado|cubierto|cielos nubosos|mayormente nuboso/.test(text))theme=isDay?"cloudy-day":"cloudy-night";
+    else if(/nubes y claros|parcialmente nuboso|intervalos nubosos|parcialmente nublado/.test(text))theme=isDay?"partly-cloudy-day":"cloudy-night";
     else theme=isDay?"clear-day":"clear-night";
-    board.dataset.weather=theme;
-    document.body.dataset.weather=theme;
-    const photo={"clear-day":"https://images.unsplash.com/photo-1594809766683-0bae7390b256?auto=format&fit=crop&w=2200&q=85","partly-cloudy-day":"https://images.unsplash.com/photo-1614660209763-35370fb3467d?auto=format&fit=crop&w=2200&q=85","cloudy-day":"https://images.unsplash.com/photo-1614660209763-35370fb3467d?auto=format&fit=crop&w=2200&q=85","rain-day":"https://images.unsplash.com/photo-1617344317507-2c1c53b29337?auto=format&fit=crop&w=2200&q=85","storm-day":"https://images.unsplash.com/photo-1617344317507-2c1c53b29337?auto=format&fit=crop&w=2200&q=85","fog-day":"https://images.unsplash.com/photo-1614660209763-35370fb3467d?auto=format&fit=crop&w=2200&q=85","clear-night":"https://images.unsplash.com/photo-1475274047050-1d0c0975c63e?auto=format&fit=crop&w=2200&q=85","cloudy-night":"https://images.unsplash.com/photo-1614660209763-35370fb3467d?auto=format&fit=crop&w=2200&q=85","rain-night":"https://images.unsplash.com/photo-1617344317507-2c1c53b29337?auto=format&fit=crop&w=2200&q=85","storm-night":"https://images.unsplash.com/photo-1617344317507-2c1c53b29337?auto=format&fit=crop&w=2200&q=85","norte-day":"https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=2200&q=85","norte-night":"https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=2200&q=85"}[theme]||"https://images.unsplash.com/photo-1594809766683-0bae7390b256?auto=format&fit=crop&w=2200&q=85";
+    board.dataset.weather=theme;document.body.dataset.weather=theme;
+    const photos={
+      "clear-day":"https://images.unsplash.com/photo-1594809766683-0bae7390b256?auto=format&fit=crop&w=2200&q=85",
+      "partly-cloudy-day":"https://images.unsplash.com/photo-1614660209763-35370fb3467d?auto=format&fit=crop&w=2200&q=85",
+      "cloudy-day":"https://images.unsplash.com/photo-1614660209763-35370fb3467d?auto=format&fit=crop&w=2200&q=85",
+      "rain-day":"https://images.unsplash.com/photo-1617344317507-2c1c53b29337?auto=format&fit=crop&w=2200&q=85",
+      "storm-day":"https://images.unsplash.com/photo-1617344317507-2c1c53b29337?auto=format&fit=crop&w=2200&q=85",
+      "fog-day":"https://images.unsplash.com/photo-1614660209763-35370fb3467d?auto=format&fit=crop&w=2200&q=85",
+      "clear-night":"https://images.unsplash.com/photo-1475274047050-1d0c0975c63e?auto=format&fit=crop&w=2200&q=85",
+      "cloudy-night":"https://images.unsplash.com/photo-1614660209763-35370fb3467d?auto=format&fit=crop&w=2200&q=85",
+      "rain-night":"https://images.unsplash.com/photo-1617344317507-2c1c53b29337?auto=format&fit=crop&w=2200&q=85",
+      "storm-night":"https://images.unsplash.com/photo-1617344317507-2c1c53b29337?auto=format&fit=crop&w=2200&q=85",
+      "norte-day":"https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=2200&q=85",
+      "norte-night":"https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=2200&q=85"
+    };
+    const photo=photos[theme]||photos["clear-day"];
     document.documentElement.style.setProperty("--weather-photo",'url("'+photo+'")');
     board.style.setProperty("--weather-photo",'url("'+photo+'")');
     const meta=document.querySelector('meta[name="theme-color"]');
-    if(meta) meta.content=theme.includes("night")?"#091525":theme.includes("storm")?"#101b2a":theme.includes("rain")?"#1b2a3b":"#203d53";
+    if(meta)meta.content=theme.includes("night")?"#091525":theme.includes("storm")?"#101b2a":theme.includes("rain")?"#1b2a3b":"#203d53";
   }
 
   // Descripciones oficiales que devuelve el catálogo de símbolos de Meteored.
@@ -225,7 +237,8 @@
         day: date ? date.toLocaleDateString("es-MX",{timeZone:"America/Mexico_City",weekday:"short",day:"numeric"}) : (index===0?"Hoy":"Día "+(index+1)),
         max_c: pickNumber(t.max, t.maximum, t.max_value, item.temperature_max, item.max),
         min_c: pickNumber(t.min, t.minimum, t.min_value, item.temperature_min, item.min),
-        description: symbolText(item.symbol || {})
+        description: symbolText(item.symbol || {}),
+        is_day: !Boolean(item.symbol?.night)
       };
     });
     const hourly = hourItems.filter(item => !item.timestamp || new Date(item.timestamp).getTime() >= now).slice(0,24);
@@ -243,7 +256,7 @@
     set("condition",description);
     set("feels","Sensación térmica: "+fmtTemp(current.feels_like_c??current.feels_like));
     renderGustNotice(data.hourly||[]);
-    set("weather-updated",data.updated_at?"Actualizado: "+new Date(data.updated_at).toLocaleString("es-MX"):"Datos meteorológicos recibidos");
+    set("weather-updated",data.updated_at?"Actualizado: "+new Date(data.updated_at).toLocaleString("es-MX",{timeZone:"America/Mexico_City"}):"Datos meteorológicos recibidos");
     set("wind",fmtWind(wind));
     set("wind-dir","Dirección "+(current.wind_direction||direction(current.wind_direction_deg)));
     set("gust",fmtWind(current.gust_kmh??current.wind_gust));
@@ -377,9 +390,9 @@
     return response.json();
   }
   async function refresh(){
-    const defaultUrl="https://api.open-meteo.com/v1/forecast?latitude=19.1738&longitude=-96.1342&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility&hourly=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,wind_gusts_10m_max&forecast_days=7&timezone=America%2FMexico_City&wind_speed_unit=kmh";
-    try{
-      const raw=await fetchJson(config.weatherApiUrl||defaultUrl);
+        try{
+      if(!config.weatherApiUrl)throw new Error("No está configurado el endpoint de Meteored.");
+      const raw=await fetchJson(config.weatherApiUrl);
       if(config.weatherApiUrl){
         if(raw?.ok===false) throw new Error(raw.error||"Meteored no devolvió datos");
         if(raw?.hourly && raw?.daily){
@@ -393,7 +406,7 @@
           renderWeather(fromMeteored(raw));
         }
       }else{
-        renderWeather(fromOpenMeteo(raw));
+        throw new Error("Respuesta de Meteored incompleta: faltan los pronósticos horario y diario.");
       }
     }catch(error){
       set("connection-label","ERROR AL CARGAR CLIMA");
