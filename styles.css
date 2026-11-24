@@ -197,3 +197,8 @@ footer{font-size:9px}
 .wind-map-cta{position:absolute;right:14px;bottom:14px;padding:10px 14px;border-radius:10px;background:rgba(4,17,29,.86);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:11px;backdrop-filter:blur(12px)}
 .wind-map-cta b{margin-left:8px}
 @media(max-width:650px){.wind-map-section{padding:14px;border-radius:18px}.wind-map-heading{align-items:flex-start;flex-direction:column}.wind-map-heading h2{font-size:24px}.wind-map-open{width:100%;justify-content:space-between}.wind-map-preview{height:270px}}
+
+.wind-map-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.wind-map-layer{display:inline-flex;align-items:center;justify-content:center;padding:10px 13px;border:1px solid rgba(154,211,237,.28);border-radius:12px;color:#eaf8ff;text-decoration:none;font-size:12px;font-weight:700;background:rgba(93,173,211,.12);white-space:nowrap}
+.wind-map-layer:hover,.wind-map-open:hover{background:rgba(93,173,211,.24);border-color:rgba(154,211,237,.55)}
+@media(max-width:650px){.wind-map-actions{width:100%;justify-content:stretch}.wind-map-layer,.wind-map-open{flex:1}.wind-map-open{width:auto}}
