@@ -303,7 +303,8 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .share-date{font-size:11px;color:rgba(240,249,255,.72);text-align:right;text-transform:capitalize}
 .share-main{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:240px;padding:12px 0 4px}
 .share-condition{min-width:0}
-.share-temp{font:600 clamp(88px,12vw,132px)/.9 "Barlow Condensed",Manrope,sans-serif;letter-spacing:-.04em}
+.share-temp{display:flex;align-items:flex-start;font:600 clamp(88px,11vw,136px)/1 "Barlow Condensed",Manrope,sans-serif;letter-spacing:-.04em}
+.share-temp sup{font:400 .28em/1 Manrope,sans-serif;letter-spacing:0;position:relative;top:.3em;margin-left:.08em}
 .share-condition h2{margin:14px 0 4px;font:700 clamp(25px,4vw,36px)/1.05 "Barlow Condensed",Manrope,sans-serif;color:#fff}
 .share-condition p{margin:6px 0;color:rgba(245,251,255,.85);font-size:14px}
 .share-condition .share-range{margin-top:14px;font-size:12px;color:rgba(230,244,251,.7)}
