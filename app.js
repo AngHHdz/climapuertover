@@ -155,8 +155,6 @@
     set("share-date",new Date().toLocaleDateString("es-MX",{timeZone:"America/Mexico_City",weekday:"long",day:"numeric",month:"long",year:"numeric"}));
     set("share-fetched","Consulta realizada: "+timeFmt(data.updated_at));
     set("share-observed","Observación meteorológica: "+timeFmt(data.observation_at||current.time));
-    const shareMascot=$("share-mascot"),mainMascot=$("weather-image");
-    if(shareMascot&&mainMascot)shareMascot.src=mainMascot.src;
     set("wind",fmtWind(wind));
     set("wind-dir","Dirección "+(current.wind_direction||direction(current.wind_direction_deg)));
     set("gust",fmtWind(current.gust_kmh??current.wind_gust));
@@ -168,6 +166,8 @@
     applyWeatherTheme(current,description);
     const hero=$("weather-image");
     if(hero){const next=weatherImage(description,Number(wind)||0,isDay);hero.alt=description;if(hero.dataset.k!==next){hero.dataset.k=next;hero.classList.remove("pop");void hero.offsetWidth;hero.classList.add("pop");}hero.src=next;hero.onerror=()=>{hero.onerror=null;hero.src="CLIMA/NUBES%20Y%20CLAROS.png";};}
+    const shareMascot=$("share-mascot");
+    if(shareMascot&&hero)shareMascot.src=hero.src;
     renderHourly(data.hourly||[]);
     renderDaily(data.daily||[],temp);
     set("connection-label","EN LÍNEA · OPEN-METEO");
