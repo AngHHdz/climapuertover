@@ -161,7 +161,10 @@
       };
     });
     const now = Date.now();
-    const currentHour = hourItems.find(item => item.timestamp && new Date(item.timestamp).getTime() >= now - 60*60*1000) || hourItems[0] || {};
+    // Meteored etiqueta cada bloque horario con su hora de cierre (end).
+    // Para las condiciones actuales tomamos el primer bloque que aún no ha terminado,
+    // no el bloque de la hora anterior que todavía caería dentro de una ventana de 60 min.
+    const currentHour = hourItems.find(item => item.timestamp && new Date(item.timestamp).getTime() >= now) || hourItems[0] || {};
     const currentDay = days[0] || {};
     const dayTemp = currentDay.temperature || {};
     const daySymbol = currentDay.symbol || {};
@@ -190,7 +193,7 @@
         description: symbolText(item.symbol || {})
       };
     });
-    const hourly = hourItems.filter(item => !item.timestamp || new Date(item.timestamp).getTime() >= now - 30*60*1000).slice(0,24);
+    const hourly = hourItems.filter(item => !item.timestamp || new Date(item.timestamp).getTime() >= now).slice(0,24);
     return {current,hourly,daily,updated_at:new Date().toISOString(),source:"Meteored",rawHourly:{time:hourItems.map(x=>x.timestamp),wind_gusts_10m:hourItems.map(x=>x.gust_kmh)}};
   }
   function renderWeather(data){
