@@ -15,7 +15,7 @@ Los cambios enviados a `main` deben activar una nueva publicación automática e
 
 ## Fuente meteorológica
 
-**Open-Meteo** es la fuente meteorológica de CLIMAPUERTO. El navegador consulta directamente su API pública, sin API Key ni dependencia de Meteored.
+**Open-Meteo** es la fuente meteorológica de CLIMAPUERTO. El navegador consulta directamente su API pública, sin API Key ni intermediarios meteorológicos propietarios.
 
 Se solicitan datos para el Puerto de Veracruz mediante coordenadas aproximadas (19.2000, -96.1400), zona horaria `America/Mexico_City` y pronóstico de cinco días.
 
