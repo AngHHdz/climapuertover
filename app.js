@@ -106,6 +106,93 @@
     const meta=document.querySelector('meta[name="theme-color"]');
     if(meta) meta.content=theme.includes("night")?"#091525":theme.includes("storm")?"#101b2a":theme.includes("rain")?"#1b2a3b":"#203d53";
   }
+
+  const symbolDescriptions = {
+    1:"Despejado",2:"Nubes y claros",3:"Nublado",4:"Cubierto",
+    5:"Intervalos nubosos con lluvia débil",6:"Nublado con lluvia débil",7:"Cubierto con lluvia débil",
+    8:"Intervalos nubosos con lluvia moderada",9:"Nublado con lluvia moderada",10:"Cubierto con lluvia moderada",
+    11:"Intervalos nubosos con tormenta",12:"Nublado con tormenta",13:"Cubierto con tormenta",
+    14:"Intervalos nubosos con tormenta y granizo",15:"Nublado con tormenta y granizo",16:"Cubierto con tormenta y granizo",
+    17:"Intervalos nubosos con nieve",18:"Nublado con nieve",19:"Cubierto con nieve",
+    20:"Intervalos nubosos con aguanieve",21:"Nublado con aguanieve",22:"Cubierto con aguanieve"
+  };
+  const pickNumber = (...values) => {
+    for (const value of values) {
+      const n = Number(value);
+      if (value !== null && value !== undefined && value !== "" && Number.isFinite(n)) return n;
+    }
+    return null;
+  };
+  const symbolText = symbol => {
+    if (typeof symbol === "string") return symbol;
+    const value = pickNumber(symbol?.value, symbol?.id, symbol?.code);
+    return symbolDescriptions[value] || "Condición variable";
+  };
+  const epochDate = value => {
+    if (value === null || value === undefined) return null;
+    const n = Number(value);
+    const d = new Date(Number.isFinite(n) ? (n < 1e12 ? n * 1000 : n) : value);
+    return Number.isNaN(d.getTime()) ? null : d;
+  };
+  function fromMeteored(raw) {
+    const data = raw?.data || {};
+    const hours = Array.isArray(data.hours) ? data.hours : [];
+    const days = Array.isArray(data.days) ? data.days : [];
+    const hourItems = hours.map((item, index) => {
+      const date = epochDate(item.end ?? item.start ?? item.timestamp ?? item.time);
+      const symbol = item.symbol || {};
+      const wind = item.wind || {};
+      const temp = item.temperature || {};
+      const night = Boolean(symbol.night ?? item.night);
+      return {
+        timestamp: date ? date.toISOString() : null,
+        time_label: date ? date.toLocaleTimeString("es-MX",{timeZone:"America/Mexico_City",hour:"2-digit",minute:"2-digit"}) : "--",
+        temperature_c: pickNumber(temp.value, item.temperature_c, item.temp),
+        feels_like_c: pickNumber(temp.feels_like, temp.feelsLike, item.feels_like),
+        wind_kmh: pickNumber(wind.speed, item.wind_speed, item.wind_kmh),
+        gust_kmh: pickNumber(wind.gust, item.wind_gust, item.gust_kmh),
+        wind_direction: wind.direction || item.wind_direction || "--",
+        humidity: pickNumber(item.humidity),
+        pressure_hpa: pickNumber(item.pressure),
+        precipitation_mm: pickNumber(item.precipitation, item.rain),
+        description: symbolText(symbol),
+        is_day: night ? 0 : 1,
+        symbol_value: pickNumber(symbol.value, symbol.id)
+      };
+    });
+    const now = Date.now();
+    const currentHour = hourItems.find(item => item.timestamp && new Date(item.timestamp).getTime() >= now - 60*60*1000) || hourItems[0] || {};
+    const currentDay = days[0] || {};
+    const dayTemp = currentDay.temperature || {};
+    const daySymbol = currentDay.symbol || {};
+    const current = {
+      temperature_c: currentHour.temperature_c ?? pickNumber(dayTemp.value, dayTemp.current),
+      feels_like_c: currentHour.feels_like_c,
+      is_day: currentHour.is_day ?? 1,
+      time: currentHour.timestamp || new Date().toISOString(),
+      wind_kmh: currentHour.wind_kmh,
+      wind_direction: currentHour.wind_direction,
+      gust_kmh: currentHour.gust_kmh,
+      humidity: currentHour.humidity ?? pickNumber(currentDay.humidity),
+      pressure_hpa: currentHour.pressure_hpa ?? pickNumber(currentDay.pressure),
+      visibility_km: currentHour.visibility_km,
+      precipitation_mm: currentHour.precipitation_mm,
+      description: currentHour.description || symbolText(daySymbol),
+      weather_code: currentHour.symbol_value
+    };
+    const daily = days.map((item, index) => {
+      const t = item.temperature || {};
+      const date = epochDate(item.start ?? item.date ?? item.timestamp);
+      return {
+        day: date ? date.toLocaleDateString("es-MX",{timeZone:"America/Mexico_City",weekday:"short",day:"numeric"}) : (index===0?"Hoy":"Día "+(index+1)),
+        max_c: pickNumber(t.max, t.maximum, t.max_value, item.temperature_max, item.max),
+        min_c: pickNumber(t.min, t.minimum, t.min_value, item.temperature_min, item.min),
+        description: symbolText(item.symbol || {})
+      };
+    });
+    const hourly = hourItems.filter(item => !item.timestamp || new Date(item.timestamp).getTime() >= now - 30*60*1000).slice(0,24);
+    return {current,hourly,daily,updated_at:new Date().toISOString(),source:"Meteored",rawHourly:{time:hourItems.map(x=>x.timestamp),wind_gusts_10m:hourItems.map(x=>x.gust_kmh)}};
+  }
   function renderWeather(data){
     const current=data.current||data;
     const description=current.description||current.condition||current.weather_description||"Condición no especificada";
@@ -129,7 +216,7 @@
     renderHourly(data.hourly||[]);
     renderDaily(data.daily||[]);
     renderNorte(current,data.rawHourly);
-    set("connection-label","EN LÍNEA · OPEN-METEO");
+    set("connection-label","EN LÍNEA · METEORED");
     const label=$("connection-label");if(label)label.style.color="#9bd6b1";
   }
   function renderHourly(items){
