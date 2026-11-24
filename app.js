@@ -5,7 +5,7 @@
   const set = (id, value) => { const el=$(id); if(el) el.textContent=value ?? "--"; };
   const imageMap = [
     {keys:["torment","eléctric","electrica"],file:"LLUVIA CON TORMENTA ELECTRICA.png"},
-    {keys:["lluvia","precipit","chubasc"],file:"LLUVIA.png"},
+    {keys:["llovizna","lluvia","precipit","chubasc"],file:"LLUVIA.png"},
     {keys:["nubes y claros","intervalos nubosos","parcialmente nuboso"],file:"NUBES Y CLAROS.png"},
     {keys:["nublado","cubierto"],file:"NUBLADO.png"},
     {keys:["soleado","despejado","principalmente despejado"],file:"SOLEADO.png"},
@@ -28,7 +28,7 @@
     let file=match?match.file:"NUBES Y CLAROS.png";
     if(windKmh>=25 && /soleado|despejado/.test(text)) file="SOLEADO CON AIRE.png";
     else if(windKmh>=25 && /nublado|cubierto|nubes/.test(text)) file="NUBLADO CON AIRE.png";
-    else if(windKmh>=25 && /lluvia/.test(text)) file="AIRE Y LLUVIA.png";
+    else if(windKmh>=25 && /llovizna|lluvia|precipit|chubasc/.test(text)) file="AIRE Y LLUVIA.png";
     return "CLIMA/"+encodeURIComponent(file);
   }
   function fmt(value,suffix=""){
