@@ -126,6 +126,10 @@
     }
     return null;
   };
+  const setMeteoredSymbolCatalog = raw => {
+    const list = raw?.data?.symbols || raw?.symbols || raw?.data || [];
+    if (Array.isArray(list)) meteoredSymbols = Object.fromEntries(list.map(item => [String(item.id ?? item.value), item]));
+  };
   const symbolText = symbol => {
     if (typeof symbol === "string") return symbol;
     const value = pickNumber(symbol?.value, symbol?.id, symbol?.code);
@@ -203,10 +207,6 @@
     return {current,hourly,daily,updated_at:new Date().toISOString(),source:"Meteored",rawHourly:{time:hourItems.map(x=>x.timestamp),wind_gusts_10m:hourItems.map(x=>x.gust_kmh)}};
   }
   function renderWeather(data){
-    if(data.symbols) {
-      const list=data.symbols.data?.symbols||data.symbols.symbols||data.symbols.data||[];
-      if(Array.isArray(list)) meteoredSymbols=Object.fromEntries(list.map(item=>[String(item.id??item.value),item]));
-    }
     const current=data.current||data;
     const description=current.description||current.condition||current.weather_description||"Condición no especificada";
     const wind=current.wind_kmh??current.wind_speed;
@@ -329,6 +329,7 @@
       if(config.weatherApiUrl){
         if(raw?.ok===false) throw new Error(raw.error||"Meteored no devolvió datos");
         if(raw?.hourly && raw?.daily){
+          setMeteoredSymbolCatalog(raw.symbols);
           const normalized=fromMeteored(raw.hourly);
           normalized.daily=fromMeteored(raw.daily).daily;
           normalized.updated_at=raw.fetched_at||new Date().toISOString();
