@@ -104,3 +104,20 @@ footer a{color:rgba(245,249,255,.8);text-decoration:none}
   .day-row{grid-template-columns:50px 34px 28px minmax(40px,1fr) 28px;gap:6px;font-size:12px}.day-row img{width:32px;height:32px}
   footer{flex-direction:column}
 }
+
+/* Correcciones de interfaz: reloj local, sensación térmica y aviso de viento */
+.hero-clock{display:inline-flex;align-items:center;gap:10px;width:max-content;margin:0 0 13px;padding:8px 13px;border:1px solid rgba(255,255,255,.17);border-radius:13px;background:rgba(7,18,30,.32);backdrop-filter:blur(14px);box-shadow:0 8px 22px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.08);text-shadow:none}
+.clock-glyph{font-size:23px;line-height:1;color:#d8edf7}
+.clock-copy{display:flex;flex-direction:column;gap:2px}
+.clock-copy small{font-size:8px;letter-spacing:1.35px;font-weight:700;color:rgba(220,239,249,.72)}
+.clock-copy time{font-size:17px;font-weight:700;letter-spacing:.5px;color:#fff;font-variant-numeric:tabular-nums}
+.meta{margin-top:8px}
+.feels-line{margin:7px 0 0;font-size:17px;font-weight:600;line-height:1.35;color:#f4f8fb;text-shadow:0 2px 12px rgba(0,0,0,.4)}
+.card-head{align-items:center;gap:12px}
+.card-head .gust-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.card-head .gust-copy small{font-size:8px;letter-spacing:1.4px;font-weight:800;color:#b8d8e8}
+.card-head #gust-notice-text{font-size:13px;font-weight:600;line-height:1.35;color:#fff}
+.card-head .gust-copy em{font-size:8px;font-style:normal;letter-spacing:.8px;color:rgba(255,255,255,.58)}
+.card-head .gust-arrow{font-size:21px;color:rgba(255,255,255,.8);padding:0 3px}
+.card-head svg{width:25px;height:25px;flex-basis:25px;padding:4px;border:1px solid rgba(255,255,255,.15);border-radius:9px;background:rgba(255,255,255,.06)}
+@media(max-width:560px){.hero-clock{margin-bottom:10px;padding:7px 11px}.clock-copy time{font-size:15px}.feels-line{font-size:15px}}
