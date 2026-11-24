@@ -347,8 +347,9 @@
       try{
         await document.fonts.ready;
         const W=760,H=420,canvas=document.createElement("canvas");
-        canvas.width=W;canvas.height=H;
+        canvas.width=680;canvas.height=375;
         const ctx=canvas.getContext("2d");
+        ctx.scale(canvas.width/W,canvas.height/H);
         const round=(x,y,w,h,r)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);};
         const text=(value,x,y,size,color="#fff",weight=500,font="Manrope,Arial,sans-serif")=>{
           ctx.fillStyle=color;ctx.font=weight+" "+size+"px "+font;ctx.fillText(value||"--",x,y);
