@@ -121,3 +121,66 @@ footer a{color:rgba(245,249,255,.8);text-decoration:none}
 .card-head .gust-arrow{font-size:21px;color:rgba(255,255,255,.8);padding:0 3px}
 .card-head svg{width:25px;height:25px;flex-basis:25px;padding:4px;border:1px solid rgba(255,255,255,.15);border-radius:9px;background:rgba(255,255,255,.06)}
 @media(max-width:560px){.hero-clock{margin-bottom:10px;padding:7px 11px}.clock-copy time{font-size:15px}.feels-line{font-size:15px}}
+
+/* CLIMAPUERTO — distribución panorámica inspirada en la referencia */
+body{font-family:Manrope,system-ui,sans-serif;padding:16px 12px 26px}
+.page{width:min(1500px,100%)}
+.weather-board{min-height:690px;padding:24px 34px 32px;grid-template-columns:minmax(320px,.95fr) minmax(220px,.78fr) minmax(360px,1.08fr);grid-template-rows:auto 1fr;grid-template-areas:"top top top" "hero mascot side";gap:18px 22px;border-radius:30px}
+.board-top{grid-area:top;min-height:30px;padding-bottom:4px}
+.current-weather{grid-area:hero;align-self:center;padding:8px 0 10px;max-width:470px}
+.temperature{font-family:"Barlow Condensed",Manrope,sans-serif;font-size:clamp(100px,10.5vw,150px);font-weight:600;line-height:.88;letter-spacing:-.035em}
+.current-weather h1{font-family:"Barlow Condensed",Manrope,sans-serif;font-size:clamp(28px,3vw,42px);line-height:1.02;font-weight:700;margin:20px 0 6px}
+.place-sub{font-size:15px;margin-top:8px}
+.hero-clock{margin:8px 0 10px}
+.meta{margin-top:8px}
+.feels-line{font-size:18px;margin-top:10px}
+.quick-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:22px;width:100%}
+.stat-block{min-width:0;grid-template-columns:22px minmax(0,1fr);gap:2px 8px;padding:10px 9px;border-radius:15px}
+.stat-block b{font-size:clamp(14px,1.35vw,19px);white-space:nowrap}
+.stat-block span{font-size:10px;white-space:nowrap}
+.stat-block small{font-size:9px;white-space:nowrap}
+.hero-visual{grid-area:mascot;align-self:center;justify-self:center;width:clamp(205px,24vw,340px);aspect-ratio:1/1.18;margin:0;position:relative;z-index:3;animation:float 5.5s ease-in-out infinite}
+.hero-visual img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 18px 26px rgba(0,0,0,.4))}
+.side{grid-area:side;align-self:center;gap:14px}
+.glass{padding:16px 16px 13px;border-radius:19px;background:rgba(10,30,43,.43);border-color:rgba(255,255,255,.14);backdrop-filter:blur(18px) saturate(1.2)}
+.card-head{font-size:14px}
+.gust-head{min-height:58px}
+.forecast-strip{gap:2px;padding-top:12px;scrollbar-width:thin}
+.hour-card{flex:1 0 54px;min-width:54px}
+.hour-card img{width:42px;height:42px}
+.daily-list{padding-top:8px}
+.day-row{grid-template-columns:52px 36px 30px minmax(48px,1fr) 30px;gap:6px;padding:5px 0}
+.day-row img{width:34px;height:34px}
+footer{font-size:9px}
+@media(max-width:1100px){
+ .weather-board{grid-template-columns:minmax(280px,1fr) minmax(180px,.75fr);grid-template-areas:"top top" "hero mascot" "side side";gap:18px 20px}
+ .side{display:grid;grid-template-columns:1fr 1fr;align-self:stretch}
+ .hero-visual{width:clamp(190px,27vw,300px)}
+}
+@media(max-width:680px){
+ body{padding:8px}
+ .weather-board{grid-template-columns:1fr;grid-template-areas:"top" "hero" "mascot" "side";padding:18px 15px 20px;gap:12px;min-height:0;border-radius:22px}
+ .board-top{gap:7px 10px;font-size:10px}
+ .place{padding-left:10px}
+ .date-line{display:none}
+ .live-state{margin-left:auto;font-size:8px}
+ .current-weather{align-self:auto;max-width:none;padding:12px 2px 0}
+ .temperature{font-size:clamp(104px,27vw,138px)}
+ .current-weather h1{font-size:34px;margin-top:13px}
+ .hero-visual{width:min(66vw,255px);justify-self:center;margin:-4px auto 0;aspect-ratio:1/1.05}
+ .side{display:flex;gap:12px}
+ .glass{padding:14px 12px 12px}
+ .hour-card{flex:0 0 calc(100% / 6);min-width:48px}
+ .hour-card img{width:36px;height:36px}
+ .hour-card b{font-size:13px}
+ .hour-card small{font-size:9px}
+ .quick-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .stat-block{grid-template-columns:1fr;padding:9px 7px;text-align:center}
+ .stat-icon{display:none}
+ .stat-block b{font-size:14px}
+ .stat-block small{font-size:8px}
+ .feels-line{font-size:17px}
+ .day-row{grid-template-columns:48px 32px 28px minmax(40px,1fr) 28px;gap:5px}
+ .day-row img{width:30px;height:30px}
+ footer{flex-direction:column}
+}
