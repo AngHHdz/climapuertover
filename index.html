@@ -17,7 +17,7 @@
   <div class="temperature" id="temperature">--<sup>°C</sup></div>
   <h1 id="condition">Consultando condiciones</h1>
   <p class="place-sub">Puerto de Veracruz</p>
-  <p class="meta"><time id="veracruz-clock" aria-label="Hora local de Veracruz">--:--:--</time><span class="sep">|</span><span id="hl">Máx -- · Mín --</span><span class="sep">|</span><span id="feels">Sensación térmica: --</span></p>
+  <div class="hero-clock" aria-label="Hora local de Veracruz"><span class="clock-glyph" aria-hidden="true">◷</span><div class="clock-copy"><small>HORA LOCAL · VERACRUZ</small><time id="veracruz-clock">--:--:--</time></div></div><p class="meta"><span id="hl">Máx -- · Mín --</span></p><p class="feels-line" id="feels">Sensación térmica: --</p>
   <div class="quick-stats">
     <div class="stat-block"><svg class="stat-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 11h17c5 0 5-7 0-7-2 0-3 1-4 3M3 17h23c5 0 5 7 0 7-2 0-3-1-4-3M3 23h10"/></svg><span>Viento</span><b id="wind">--</b><small id="wind-dir">Dirección --</small></div>
     <div class="stat-block"><svg class="stat-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C13 9 7 15 7 20a9 9 0 0 0 18 0c0-5-6-11-9-17Z"/><path d="M12 22c1 2 2 3 4 3"/></svg><span>Humedad</span><b id="humidity">--</b><small>Humedad relativa</small></div>
@@ -28,7 +28,7 @@
 
 <div class="side">
   <div class="glass">
-    <div class="card-head" id="hourly-gust-notice"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg><span id="gust-notice-text">Consultando pronóstico…</span></div>
+    <div class="card-head" id="hourly-gust-notice"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg><div class="gust-copy"><small>PRONÓSTICO DE VIENTO</small><span id="gust-notice-text">Consultando pronóstico…</span><em>PRÓXIMAS HORAS</em></div><span class="gust-arrow" aria-hidden="true">↗</span></div>
     <div class="forecast-strip" id="hourly"><div class="empty-state">Cargando pronóstico horario…</div></div>
   </div>
   <div class="glass">
