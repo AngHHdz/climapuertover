@@ -289,7 +289,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .share-weather-modal[hidden]{display:none}
 .share-weather-modal{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:22px}
 .share-weather-backdrop{position:absolute;inset:0;background:rgba(2,9,16,.82);backdrop-filter:blur(9px)}
-.share-weather-dialog{position:relative;z-index:1;width:min(780px,100%);max-height:calc(100vh - 44px);overflow:auto}
+.share-weather-dialog{position:relative;z-index:1;width:min(680px,100%);max-height:calc(100vh - 44px);overflow:auto}
 .share-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;color:#b9d6e6;font-size:10px;font-weight:800;letter-spacing:.12em}
 .share-toolbar>div{display:flex;gap:8px}
 .share-action{border:1px solid rgba(201,229,242,.3);border-radius:9px;padding:9px 12px;background:#17364a;color:#f4fbff;font:700 11px Manrope,system-ui,sans-serif;cursor:pointer}
