@@ -1,102 +1,49 @@
 # CLIMAPUERTO
 
-Panel web responsive para monitoreo meteorológico de Veracruz y seguimiento del estado operativo portuario.
+Dashboard meteorológico de Veracruz, con interfaz adaptable y animaciones visuales por condición meteorológica.
 
-## Estructura
+## Fuente meteorológica
 
-- `index.html`: interfaz.
-- `styles.css`: diseño adaptable.
-- `fx.js`: animaciones de fondo (canvas) según el clima: sol, nubes, lluvia, gotas en el cristal, tormenta con relámpagos, niebla, estrellas, viento.
-- `app.js`: renderizado, selección de ilustraciones y consumo de endpoints.
-- `config.js`: URLs públicas de los servicios intermedios.
-- `CLIMA/`: ilustraciones meteorológicas del proyecto.
+**Meteored Business API** es la única fuente de datos meteorológicos de la interfaz. El navegador consulta el Cloudflare Worker configurado en `config.js`; la API Key de Meteored permanece como secreto en Cloudflare.
 
-## Publicación
+El Worker consulta:
 
-Este proyecto es estático y puede publicarse con GitHub Pages:
+- `/api/forecast/v2/hourly/{hash}`: pronóstico horario de Meteored.
+- `/api/forecast/v2/daily/{hash}`: pronóstico diario de Meteored.
+- `/api/doc/v1/forecast/symbol`: catálogo oficial de símbolos y descripciones.
 
-1. En GitHub abre **Settings → Pages**.
-2. En **Build and deployment**, selecciona **Deploy from a branch**.
-3. Selecciona la rama `main` y la carpeta `/ (root)`.
-4. Guarda y espera a que GitHub Pages publique el sitio.
+La aplicación toma las descripciones del catálogo de símbolos de Meteored para mostrar la condición en español y seleccionar las ilustraciones. Los fondos y efectos visuales se eligen a partir de esa misma descripción, el indicador día/noche y el viento. No se usan códigos de condición de Open-Meteo.
 
-## Integración Meteored
+## Archivos
 
-La documentación de Meteored indica que el acceso API requiere registro y proporciona rutas JSON/XML con predicción diaria y horaria. El identificador de afiliado y cualquier credencial deben permanecer en el servidor; nunca se deben incluir en `config.js` ni en JavaScript del navegador.
+- `index.html`: estructura del dashboard.
+- `styles.css`: diseño panorámico y responsive.
+- `app.js`: normalización y renderizado de respuestas Meteored.
+- `config.js`: endpoint público del Worker, sin credenciales.
+- `fx.js`: efectos ambientales de fondo.
+- `CLIMA/`: ilustraciones de las condiciones meteorológicas.
 
-Documentación: https://www.meteored.mx/documentacion_api/es/manual_latam.pdf
+## Configuración segura
 
-### Proxy requerido
+En `config.js` solo debe estar la URL pública del Worker. Nunca agregues la API Key de Meteored al repositorio ni al código del navegador.
 
-Configura un servicio backend (por ejemplo, Cloudflare Worker) que:
+Endpoint actual:
+`https://climapuerto-meteored-veracruz.angel-hernandezzh.workers.dev/weather`
 
-1. Guarde el identificador de afiliado/API como secreto.
-2. Consulte la URL JSON de predicción horaria de Veracruz generada desde el panel de usuario Meteored.
-3. Normalice la respuesta al contrato que consume este frontend.
-4. Permita CORS únicamente desde el dominio publicado.
-5. Actualice caché cada 10 minutos y devuelva `Cache-Control` apropiado.
+Comprobación del Worker:
+`https://climapuerto-meteored-veracruz.angel-hernandezzh.workers.dev/health`
 
-Contrato JSON esperado por `app.js`:
+## Publicación con GitHub Pages
 
-```json
-{
-  "updated_at": "2026-11-23T12:00:00-06:00",
-  "current": {
-    "temperature_c": 26,
-    "feels_like_c": 24,
-    "description": "Nubes y claros",
-    "wind_kmh": 18,
-    "wind_direction": "Norte",
-    "gust_kmh": 28,
-    "humidity": 78,
-    "pressure_hpa": 1014,
-    "visibility_km": 15,
-    "precipitation_probability": 20
-  },
-  "hourly": [
-    {"time_label":"13:00","temperature_c":26,"description":"Nubes y claros","wind_kmh":18}
-  ],
-  "daily": [
-    {"day":"Lun","description":"Nubes y claros","max_c":28,"min_c":22}
-  ]
-}
-```
+1. Abre **Settings → Pages** en el repositorio.
+2. Selecciona **Deploy from a branch**.
+3. Elige la rama `main` y la carpeta `/(root)`.
+4. Guarda y espera la publicación.
 
-El ejemplo es únicamente el formato de integración, no contiene observaciones reales.
+## Estado operativo portuario
 
-Cuando el Worker esté desplegado, agrega su URL en `config.js` como `weatherApiUrl`.
-
-## Estado operativo del puerto
-
-El estado de apertura, cierre o restricciones debe venir de una fuente oficial autorizada (Capitanía de Puerto / autoridad portuaria). No se deduce automáticamente de la velocidad del viento ni de Meteored.
-
-El endpoint opcional `portStatusApiUrl` debe devolver:
-
-```json
-{
-  "status": "Sin confirmación",
-  "status_label": "SIN CONFIRMACIÓN",
-  "description": "No hay comunicado oficial conectado.",
-  "weather_condition": "Viento y oleaje por verificar",
-  "notice": "Sin aviso oficial",
-  "updated_at": "2026-11-23T12:00:00-06:00"
-}
-```
+El estado de apertura, cierre o restricciones no se infiere de Meteored. Para mostrarlo se necesita conectar una fuente oficial de Capitanía de Puerto o autoridad portuaria. Hasta entonces no debe presentarse como confirmado.
 
 ## Localidades futuras
 
-La estructura permite incorporar otras localidades ampliando la configuración de ubicaciones y pasando el identificador de localidad al proxy, sin exponer credenciales al navegador.
-
-
-## Avisos de Protección Civil de Veracruz
-
-La sección de avisos consume el feed público del blog de Meteorología SPCVer mediante el Cloudflare Worker `climapuerto-alertas-veracruz`:
-
-- Endpoint: `https://climapuerto-alertas-veracruz.angel-hernandezzh.workers.dev/alerts`
-- Fuente: `https://meteorologiaspcver.blogspot.com/`
-- Cuenta X: `https://x.com/spcver_met`
-- El Worker consulta el feed de publicaciones, identifica entradas sobre Alerta Gris, Aviso Especial, SIAT-VER y eventos de Norte, y devuelve enlaces a la publicación original.
-- La etiqueta de aviso reciente considera publicaciones de hasta cinco días; no equivale a una confirmación de vigencia oficial. Revisar siempre el comunicado original y su fecha/fase.
-- El endpoint aplica CORS para el sitio estático y caché de cinco minutos.
-
-La cuenta de Protección Civil Estatal también se enlaza desde la interfaz: `https://x.com/PCEstatalVer`. La extracción automatizada se limita al feed público de Meteorología SPCVer; no se interpreta el silencio del feed como ausencia de riesgo.
+La estructura puede ampliarse para otras localidades usando un hash de ubicación de Meteored por cada destino y manteniendo la API Key exclusivamente en el Worker.
