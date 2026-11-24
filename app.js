@@ -13,7 +13,7 @@
     {keys:["niebla","neblina"],file:"NUBLADO.png"},
     {keys:["calor"],file:"CALOR.png"}
   ];
-  const weatherCodes = {0:"Despejado",1:"Principalmente despejado",2:"Nubes y claros",3:"Nublado",45:"Niebla",48:"Niebla",51:"Llovizna ligera",53:"Llovizna",55:"Llovizna intensa",61:"Lluvia ligera",63:"Lluvia",65:"Lluvia intensa",71:"Nieve",80:"Chubascos",81:"Chubascos",82:"Chubascos intensos",95:"Tormenta eléctrica",96:"Tormenta con granizo",99:"Tormenta intensa"};
+  const weatherCodes = {0:"Despejado",1:"Principalmente despejado",2:"Nubes y claros",3:"Nublado",45:"Niebla",48:"Niebla",51:"Llovizna ligera",53:"Llovizna",55:"Llovizna intensa",56:"Llovizna helada",57:"Llovizna helada intensa",61:"Lluvia ligera",63:"Lluvia",65:"Lluvia intensa",66:"Lluvia helada",67:"Lluvia helada intensa",71:"Nieve",77:"Granos de nieve",80:"Chubascos",81:"Chubascos",82:"Chubascos intensos",85:"Chubascos de nieve",86:"Chubascos de nieve intensos",95:"Tormenta eléctrica",96:"Tormenta con granizo",99:"Tormenta intensa con granizo"};
   function weatherImage(description, windKmh=0, isDay=true) {
     const text=String(description||"").toLowerCase();
     if(!isDay){
@@ -45,6 +45,7 @@
     return ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSO","SO","OSO","O","ONO","NO","NNO"][Math.round(Number(degrees)/22.5)%16];
   }
   function describe(code){return weatherCodes[code]||"Condición variable";}
+  function toSpanishCondition(value){const text=String(value||"Condición variable").trim();return text.charAt(0).toLocaleUpperCase("es-MX")+text.slice(1);}
   function fromOpenMeteo(raw){
     const c=raw.current||{},h=raw.hourly||{},d=raw.daily||{};
     const nowTime=new Date(c.time||Date.now());
