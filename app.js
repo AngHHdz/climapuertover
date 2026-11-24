@@ -144,7 +144,7 @@
     const timeFmt=value=>value?new Date(value).toLocaleString("es-MX",{timeZone:"America/Mexico_City",dateStyle:"short",timeStyle:"medium"}):"Sin dato";
     set("weather-fetched","Consulta realizada: "+timeFmt(data.updated_at));
     set("weather-observed","Observación meteorológica: "+timeFmt(data.observation_at||current.time));
-    set("share-temp-value",fmtTemp(temp));
+    set("share-temp-value",fmtTemp(temp,""));
     set("share-title",description);
     set("share-feels","Sensación térmica: "+fmtTemp(current.feels_like_c??current.feels_like));
     set("share-range","Máx. "+fmtTemp(today.max_c??today.max)+" · Mín. "+fmtTemp(today.min_c??today.min));
