@@ -303,7 +303,7 @@
     const lo=lows.length?Math.min(...lows):0,hi=highs.length?Math.max(...highs):1,span=Math.max(1,hi-lo);
     set("daily-title","Pronóstico de "+list.length+" días");
     host.innerHTML=list.map((item,i)=>{
-      const desc=item.description||item.condition||"";
+      const desc=toSpanishCondition(item.description||item.condition||"Condición variable");
       const mn=num(item.min_c??item.min),mx=num(item.max_c??item.max),ok=Number.isFinite(mn)&&Number.isFinite(mx);
       const width=ok?Math.max(6,(mx-mn)/span*100):0,left=ok?Math.min((mn-lo)/span*100,100-width):0;
       let dot="";
@@ -414,7 +414,7 @@
     const date=$("date-line");
     const clock=$("veracruz-clock");
     if(date)date.textContent=new Intl.DateTimeFormat("es-MX",{timeZone:"America/Mexico_City",weekday:"long",day:"numeric",month:"long"}).format(now);
-    if(clock)clock.textContent=new Intl.DateTimeFormat("es-MX",{timeZone:"America/Mexico_City",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true}).format(now).replace(/\\s/g," ").toLowerCase();
+    if(clock)clock.textContent=new Intl.DateTimeFormat("es-MX",{timeZone:"America/Mexico_City",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true}).format(now).replace(/\s+/g," ").trim().toLowerCase();
   }
   tick();setInterval(tick,1000);refresh();setInterval(refresh,10*60*1000);
 })();
