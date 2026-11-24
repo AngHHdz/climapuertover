@@ -1,6 +1,6 @@
 # CLIMAPUERTO
 
-Dashboard meteorológico de Veracruz, con interfaz adaptable y animaciones visuales por condición meteorológica.
+Dashboard meteorológico del Puerto de Veracruz, con interfaz adaptable, ilustraciones locales y animaciones visuales por condición meteorológica.
 
 ## Publicación
 
@@ -15,39 +15,43 @@ Los cambios enviados a `main` deben activar una nueva publicación automática e
 
 ## Fuente meteorológica
 
-**Meteored Business API** es la única fuente de datos meteorológicos de la interfaz. El navegador consulta el Cloudflare Worker configurado en `config.js`; la API Key de Meteored permanece como secreto en Cloudflare.
+**Open-Meteo** es la fuente meteorológica de CLIMAPUERTO. El navegador consulta directamente su API pública, sin API Key ni dependencia de Meteored.
 
-El Worker consulta:
+Se solicitan datos para el Puerto de Veracruz mediante coordenadas aproximadas (19.2000, -96.1400), zona horaria `America/Mexico_City` y pronóstico de cinco días.
 
-- `/api/forecast/v2/hourly/{hash}`: pronóstico horario de Meteored.
-- `/api/forecast/v2/daily/{hash}`: pronóstico diario de Meteored.
-- `/api/doc/v1/forecast/symbol`: catálogo oficial de símbolos y descripciones.
+Variables utilizadas:
 
-La aplicación toma las descripciones del catálogo de símbolos de Meteored para mostrar la condición en español y seleccionar las ilustraciones. Los fondos y efectos visuales se eligen a partir de esa misma descripción, el indicador día/noche y el viento.
+- Condiciones actuales: temperatura, sensación térmica, humedad, precipitación, código meteorológico, presión, viento, dirección y rachas.
+- Pronóstico horario: temperatura, sensación térmica, humedad, probabilidad y acumulado de precipitación, condición meteorológica, viento, dirección, rachas, visibilidad e indicador día/noche.
+- Pronóstico diario: condición meteorológica, temperaturas máxima y mínima, precipitación y viento máximo.
 
-## Archivos
+La interfaz traduce los códigos meteorológicos de WMO a descripciones en español y selecciona las ilustraciones locales de `CLIMA/`.
+
+**Atribución:** datos meteorológicos proporcionados por [Open-Meteo](https://open-meteo.com/). Consulta sus [términos](https://open-meteo.com/en/terms) para conocer las condiciones de uso, especialmente si el proyecto se utiliza comercialmente.
+
+## Actualización y disponibilidad
+
+- El navegador actualiza los datos cada 10 minutos mientras la página está abierta.
+- No se realiza una búsqueda de localidad en cada actualización: las coordenadas están configuradas directamente.
+- Si la API falla, se registra el error en la consola y la interfaz informa que no pudo actualizar el clima.
+
+## Archivos principales
 
 - `index.html`: estructura del dashboard.
 - `styles.css`: diseño panorámico y responsive.
-- `app.js`: normalización y renderizado de respuestas Meteored.
-- `config.js`: endpoints públicos, sin credenciales.
+- `app.js`: consulta, normalización y renderizado de Open-Meteo.
+- `config.js`: URL pública de Open-Meteo y endpoints opcionales.
 - `fx.js`: efectos ambientales de fondo.
 - `CLIMA/`: ilustraciones de las condiciones meteorológicas.
 
-## Configuración segura
+## Seguridad
 
-En `config.js` solo deben estar las URL públicas de los Workers. Nunca agregues la API Key de Meteored al repositorio ni al código del navegador.
-
-Endpoint meteorológico:
-`https://climapuerto-meteored-veracruz.angel-hernandezzh.workers.dev/weather`
-
-Comprobación del Worker:
-`https://climapuerto-meteored-veracruz.angel-hernandezzh.workers.dev/health`
+Open-Meteo no requiere API Key para este endpoint. No agregues credenciales al código del navegador.
 
 ## Estado operativo portuario
 
-El estado de apertura, cierre o restricciones no se infiere de Meteored. Para mostrarlo se necesita conectar una fuente oficial de Capitanía de Puerto o autoridad portuaria. Hasta entonces no debe presentarse como confirmado.
+El estado de apertura, cierre o restricciones no se infiere de los datos meteorológicos. Para mostrarlo se necesita conectar una fuente oficial de Capitanía de Puerto o autoridad portuaria. Hasta entonces no debe presentarse como confirmado.
 
 ## Localidades futuras
 
-La estructura puede ampliarse para otras localidades usando un hash de ubicación de Meteored por cada destino y manteniendo la API Key exclusivamente en el Worker.
+La estructura puede ampliarse para otras localidades agregando sus coordenadas y parámetros meteorológicos correspondientes.
