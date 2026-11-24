@@ -302,7 +302,20 @@
     const defaultUrl="https://api.open-meteo.com/v1/forecast?latitude=19.1738&longitude=-96.1342&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility&hourly=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,wind_gusts_10m_max&forecast_days=7&timezone=America%2FMexico_City&wind_speed_unit=kmh";
     try{
       const raw=await fetchJson(config.weatherApiUrl||defaultUrl);
-      renderWeather(config.weatherApiUrl?raw:fromOpenMeteo(raw));
+      if(config.weatherApiUrl){
+        if(raw?.ok===false) throw new Error(raw.error||"Meteored no devolvió datos");
+        if(raw?.hourly && raw?.daily){
+          const normalized=fromMeteored(raw.hourly);
+          normalized.daily=fromMeteored(raw.daily).daily;
+          normalized.updated_at=raw.fetched_at||new Date().toISOString();
+          normalized.source="Meteored";
+          renderWeather(normalized);
+        }else{
+          renderWeather(fromMeteored(raw));
+        }
+      }else{
+        renderWeather(fromOpenMeteo(raw));
+      }
     }catch(error){
       set("connection-label","ERROR AL CARGAR CLIMA");
       const label=$("connection-label");if(label)label.style.color="#e47b75";
