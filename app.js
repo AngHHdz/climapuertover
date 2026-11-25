@@ -1,6 +1,22 @@
 (() => {
   "use strict";
   const config = window.CLIMAPUERTO_CONFIG || {};
+  // Elevación solar calculada para el recinto portuario de Veracruz (sin depender de is_day del modelo).
+  function portSolarElevation(date=new Date()){
+    const lat=19.208333, lon=-96.133333, rad=Math.PI/180;
+    const dayStart=Date.UTC(date.getUTCFullYear(),0,0);
+    const day=Math.floor((Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate())-dayStart)/86400000);
+    const hour=date.getUTCHours()+date.getUTCMinutes()/60+date.getUTCSeconds()/3600;
+    const gamma=2*Math.PI/365*(day-1+(hour-12)/24);
+    const eq=229.18*(0.000075+0.001868*Math.cos(gamma)-0.032077*Math.sin(gamma)-0.014615*Math.cos(2*gamma)-0.040849*Math.sin(2*gamma));
+    const decl=0.006918-0.399912*Math.cos(gamma)+0.070257*Math.sin(gamma)-0.006758*Math.cos(2*gamma)+0.000907*Math.sin(2*gamma)-0.002697*Math.cos(3*gamma)+0.00148*Math.sin(3*gamma);
+    const solarMinutes=((hour*60+eq+4*lon)%1440+1440)%1440;
+    const ha=(solarMinutes/4-180)*rad, phi=lat*rad;
+    const cosZen=Math.sin(phi)*Math.sin(decl)+Math.cos(phi)*Math.cos(decl)*Math.cos(ha);
+    return 90-Math.acos(Math.max(-1,Math.min(1,cosZen)))/rad;
+  }
+  window.CLIMAPUERTO_SOLAR_ELEVATION=portSolarElevation;
+  const isPortDay=(date=new Date())=>portSolarElevation(date)>-0.833;
   const $ = id => document.getElementById(id);
   const set = (id, value) => { const el=$(id); if(el) el.textContent=value ?? "--"; };
   let portLogData={disponible:false,bahiaNorte:[],bahiaSur:[],actualizado:null};
@@ -175,7 +191,7 @@
   function applyWeatherTheme(current, description) {
     const board=$("weather-board");
     if(!board)return;
-    const isDay=Number(current.is_day)!==0;
+    const isDay=isPortDay();
     const wind=Number(current.wind_kmh??current.wind_speed)||0;
     const gust=Number(current.gust_kmh??current.wind_gust)||0;
     const dir=String(current.wind_direction||"").trim().toUpperCase();
@@ -245,6 +261,7 @@
     set("pressure",fmt(current.pressure_hpa??current.pressure," hPa"));
     set("visibility",fmt(current.visibility_km??current.visibility," km"));
     set("rain",current.precipitation_probability!=null?current.precipitation_probability+"%":fmt(current.precipitation_mm," mm"));
+    window.__CLIMAPUERTO_LAST_WEATHER={current,description};
     applyWeatherTheme(current,description);
     const hero=$("weather-image");
     if(hero){const next=weatherImage(description,Number(wind)||0,isDay,Number(current.gust_kmh??current.wind_gust)||0,current.temperature_c??current.temperature,current.feels_like_c??current.feels_like);hero.alt=description;if(hero.dataset.k!==next){hero.dataset.k=next;hero.classList.remove("pop");void hero.offsetWidth;hero.classList.add("pop");}hero.src=next;hero.onerror=()=>{hero.onerror=null;hero.src="CLIMA/NUBES%20Y%20CLAROS.png";};}
@@ -538,6 +555,8 @@
   }
 
   initShareWeather();
+  // Recalcula el tema cada minuto para que amanecer/atardecer no dependan del ciclo de actualización meteorológica.
+  setInterval(()=>{const last=window.__CLIMAPUERTO_LAST_WEATHER;if(last)applyWeatherTheme(last.current,last.description);},60*1000);
   initPortLog();
   setInterval(initPortLog,10*60*1000);
   initMobileMapLoading();
