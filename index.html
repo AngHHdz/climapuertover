@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#203d53"><title>CLIMAPUERTO | Veracruz</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=bitacora-20261125">
+<link rel="stylesheet" href="styles.css?v=portstatus-simple-20261125">
 </head>
 <body data-weather="clear-day">
 <main class="page">
@@ -13,6 +13,7 @@
 <div class="scene-sky"></div><div class="scene-photo"></div><canvas class="scene-fx" id="fx" aria-hidden="true"></canvas><div class="scene-vig"></div>
 <header class="board-top">
   <div class="brand-title">CLIMAPUERTO</div><div class="place"><span class="pin">⌖</span><span>Veracruz, Veracruz, México</span></div>
+  <div class="port-status-strip" aria-label="Estado de navegación de las bahías"><div class="port-status-head"><span></span><span>Navegación Menor</span><span>Navegación Mayor</span></div><div class="port-status-row"><b>Bahía Norte</b><span id="north-minor-status">--</span><span id="north-major-status">--</span></div><div class="port-status-row"><b>Bahía Sur</b><span id="south-minor-status">--</span><span id="south-major-status">--</span></div></div>
   <i class="grow"></i><div id="date-line" class="date-line">Veracruz</div><div class="live-state"><i></i><span id="connection-label">CONECTANDO CON OPEN-METEO</span></div><button type="button" class="share-weather-trigger" id="open-share-weather">Resumen para compartir</button>
 </header>
 <section class="current-weather" aria-label="Condiciones meteorológicas actuales">
@@ -52,19 +53,11 @@
         <div><span>RACHAS MÁX.</span><b id="share-gust">--</b><small>Racha registrada</small></div>
       </div>
       <div class="share-times"><span id="share-fetched">Consulta realizada: --</span><span id="share-observed">Observación meteorológica: --</span></div>
-      <div class="share-port-log" id="share-port-log"><div class="share-port-log-title">ÚLTIMOS MOVIMIENTOS DE BAHÍA NORTE Y BAHÍA SUR</div><div class="share-port-log-grid"><div><b>BAHÍA NORTE</b><ul id="share-port-north"><li>Consultando Mediport…</li></ul></div><div><b>BAHÍA SUR</b><ul id="share-port-south"><li>Consultando Mediport…</li></ul></div></div></div>
+      <div class="share-port-status" id="share-port-status"><b>ESTADO DE NAVEGACIÓN</b><div><span>Bahía Norte</span><span>Menor: <strong id="share-north-minor">--</strong></span><span>Mayor: <strong id="share-north-major">--</strong></span></div><div><span>Bahía Sur</span><span>Menor: <strong id="share-south-minor">--</strong></span><span>Mayor: <strong id="share-south-major">--</strong></span></div></div>
       <div class="share-foot">Fuente: OPEN-METEO · CLIMAPUERTO</div>
     </article>
     <p class="share-hint">Esta tarjeta está optimizada para capturarla como imagen y compartirla por correo.</p>
   </div>
-</section>
-<section class="port-log-section" aria-labelledby="port-log-title">
-  <div class="port-log-heading"><div><span class="port-log-kicker">OPERACIÓN PORTUARIA · MEDI-PORT</span><h2 id="port-log-title">Bitácora de bahías</h2><p>Últimos movimientos registrados para cada bahía.</p></div><a href="https://www.mediport.com.mx/tableroOperativo/TablerosPublicos/bitacoraBahiaPublica.aspx" target="_blank" rel="noopener">Consultar bitácora completa ↗</a></div>
-  <div class="port-log-grid">
-    <article class="port-log-card"><h3>BAHÍA NORTE</h3><div id="port-log-north" class="port-log-list"><p class="port-log-empty">Consultando Mediport…</p></div></article>
-    <article class="port-log-card"><h3>BAHÍA SUR</h3><div id="port-log-south" class="port-log-list"><p class="port-log-empty">Consultando Mediport…</p></div></article>
-  </div>
-  <p id="port-log-updated" class="port-log-updated">Fuente: Mediport · Sin lectura todavía</p>
 </section>
 <section class="wind-map-section" aria-label="Mapa interactivo de viento">
   <div class="wind-map-heading"><div><span class="wind-map-kicker">CONDICIONES ATMOSFÉRICAS</span><h2>Viento en Veracruz</h2><p>Explora la dirección y circulación del viento sobre el Golfo de México.</p></div><div class="wind-map-actions"><a href="mapa-viento.html?overlay=wind" class="wind-map-layer">Viento</a><a href="mapa-viento.html?overlay=gust" class="wind-map-layer">Rachas del viento</a><a href="mapa-viento.html" class="wind-map-open">Abrir mapa completo <span>↗</span></a></div></div>
@@ -75,5 +68,5 @@
 </section>
 <footer><span>CLIMAPUERTO · PUERTO DE VERACRUZ</span><span>DATOS METEOROLÓGICOS: <a href="https://open-meteo.com/" target="_blank" rel="noopener">OPEN-METEO</a> · ACTUALIZACIÓN AUTOMÁTICA</span></footer>
 </main>
-<script src="config.js"></script><script src="app.js?v=bitacora-20261125"></script><script src="fx.js"></script>
+<script src="config.js"></script><script src="app.js?v=portstatus-simple-20261125"></script><script src="fx.js"></script>
 </body></html>
