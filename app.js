@@ -419,8 +419,10 @@
     const now=new Date();
     const date=$("date-line");
     const clock=$("veracruz-clock");
-    if(date)date.textContent=new Intl.DateTimeFormat("es-MX",{timeZone:"America/Mexico_City",weekday:"long",day:"numeric",month:"long"}).format(now);
+    const localDate=new Intl.DateTimeFormat("es-MX",{timeZone:"America/Mexico_City",weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(now);
+    if(date)date.textContent=localDate;
     if(clock)clock.textContent=new Intl.DateTimeFormat("es-MX",{timeZone:"America/Mexico_City",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true}).format(now).replace(/\s+/g," ").trim().toLowerCase();
+    const clockDate=$("veracruz-date");if(clockDate)clockDate.textContent=localDate;
   }
 
   function initMobileMapLoading(){
@@ -474,7 +476,8 @@
         text("CLIMAPUERTO",40,50,14,"#fff",800);
         text("⌖ Veracruz, Veracruz, México · Puerto de Veracruz",40,77,12,"rgba(240,249,255,.82)",500);
         const date=$("share-date")?.textContent||"";
-        text(date,W-40,49,11,"rgba(240,249,255,.78)",500,"Manrope,Arial,sans-serif","right");
+        text(date,W-40,42,11,"rgba(240,249,255,.86)",600,"Manrope,Arial,sans-serif","right");
+        text("Hora local · "+($("veracruz-clock")?.textContent||"--"),W-40,62,10,"rgba(240,249,255,.72)",500,"Manrope,Arial,sans-serif","right");
 
         const temp=($("share-temp-value")?.textContent||"--").trim();
         text(temp,40,210,126,"#fff",600,'"Barlow Condensed", "Arial Narrow", Arial');
@@ -494,7 +497,7 @@
         const metrics=[
           ["VIENTO",$("share-wind")?.textContent,$("share-direction")?.textContent],
           ["HUMEDAD",$("share-humidity")?.textContent,"Humedad relativa"],
-          ["RACHAS MÁX. HOY",$("share-gust")?.textContent,"Última actualización: "+($("share-gust-last")?.textContent||"--")]
+          ["ÚLTIMA ACTUALIZACIÓN",$("share-gust-last")?.textContent,"Rachas máx. hoy: "+($("share-gust")?.textContent||"--")]
         ];
         const gap=10,margin=40,boxW=(W-margin*2-gap*2)/3,boxY=352,boxH=96;
         metrics.forEach((m,i)=>{
