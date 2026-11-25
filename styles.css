@@ -532,3 +532,10 @@ body.share-modal-open{overflow:hidden}
 /* Viento sostenido y rachas máximas por día */
 .day-wind-info{grid-column:3 / 6;grid-row:2;display:block;margin-top:-1px;font-size:9px;line-height:1.25;color:#b9d9e8;font-weight:500;white-space:nowrap}
 @media(max-width:680px){.day-wind-info{font-size:8px;grid-column:3 / 6}}
+
+/* Combinaciones: niebla nocturna + modificadores de frío/calor sobre cualquier base */
+body[data-weather=fog-night]{--amb:#1a2a38}
+[data-weather=fog-night] .scene-sky{background:linear-gradient(160deg,#0d1824,#2a3a4a 55%,#101c28)}
+.scene-sky::after{content:"";position:absolute;inset:0;opacity:0;transition:opacity 1.6s;background:linear-gradient(160deg,rgba(140,195,255,.3),rgba(200,230,255,.12) 55%,rgba(110,160,230,.28))}
+.weather-board[data-cold="1"] .scene-sky::after{opacity:1}
+.weather-board[data-hot="1"] .scene-sky::after{opacity:1;background:linear-gradient(160deg,rgba(255,170,70,.22),rgba(255,210,120,.08) 55%,rgba(255,140,60,.2))}
