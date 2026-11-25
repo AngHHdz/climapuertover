@@ -55,22 +55,35 @@
     {keys:["calor"],file:"CALOR.png"}
   ];
   const weatherCodes = {0:"Despejado",1:"Principalmente despejado",2:"Nubes y claros",3:"Nublado",45:"Niebla",48:"Niebla",51:"Llovizna ligera",53:"Llovizna",55:"Llovizna intensa",56:"Llovizna helada",57:"Llovizna helada intensa",61:"Lluvia ligera",63:"Lluvia",65:"Lluvia intensa",66:"Lluvia helada",67:"Lluvia helada intensa",71:"Nieve",77:"Granos de nieve",80:"Chubascos",81:"Chubascos",82:"Chubascos intensos",85:"Chubascos de nieve",86:"Chubascos de nieve intensos",95:"Tormenta eléctrica",96:"Tormenta con granizo",99:"Tormenta intensa con granizo"};
-  function weatherImage(description, windKmh=0, isDay=true) {
-    const text=String(description||"").toLowerCase();
+  function weatherImage(description, windKmh=0, isDay=true, gustKmh=0) {
+    const text=String(description||"").toLocaleLowerCase("es-MX");
+    const wind=Number(windKmh)||0;
+    const gust=Number(gustKmh)||0;
+    const strongWind=wind>=30||gust>=50;
+    const storm=/torment|eléctric|granizo/.test(text);
+    const rain=/lluv|llovizna|chubasc|precipit|aguanieve|nieve/.test(text);
+    const fog=/niebla|neblina/.test(text);
+    const cloudy=/nubes y claros|intervalos nubosos|parcialmente nuboso|parcialmente nublado|nublado|cubierto|principalmente despejado/.test(text);
+    const clear=/soleado|despejado/.test(text);
+
+    // De noche se conserva la familia nocturna; la precipitación tiene prioridad.
     if(!isDay){
-      if(/torment|eléctric|electrica/.test(text)) return "CLIMA/04_tormenta_nocturna.png";
-      if(/lluvia|precipit|chubasc|llovizna/.test(text)) return "CLIMA/03_lluvia_nocturna.png";
-      if(/niebla|neblina/.test(text)) return "CLIMA/06_niebla_nocturna.png";
+      if(storm) return "CLIMA/04_tormenta_nocturna.png";
+      if(rain) return "CLIMA/03_lluvia_nocturna.png";
+      if(fog) return "CLIMA/06_niebla_nocturna.png";
       if(/frío|frio|nieve/.test(text)) return "CLIMA/05_madrugada_fria.png";
-      if(/nubes y claros|intervalos nubosos|parcialmente nuboso|nublado|cubierto|principalmente despejado/.test(text)) return "CLIMA/02_nubes_y_claros_nocturno.png";
+      if(cloudy) return "CLIMA/02_nubes_y_claros_nocturno.png";
       return "CLIMA/01_noche_despejada.png";
     }
+
+    // La condición meteorológica manda; el viento modifica el personaje cuando es relevante.
+    if(storm) return "CLIMA/"+encodeURIComponent("LLUVIA CON TORMENTA ELECTRICA.png");
+    if(rain) return "CLIMA/"+encodeURIComponent(strongWind?"AIRE Y LLUVIA.png":"LLUVIA.png");
+    if(fog) return "CLIMA/"+encodeURIComponent("NUBLADO.png");
+    if(strongWind && cloudy) return "CLIMA/"+encodeURIComponent("NUBLADO CON AIRE.png");
+    if(strongWind && clear) return "CLIMA/"+encodeURIComponent("SOLEADO CON AIRE.png");
     const match=imageMap.find(item=>item.keys.some(key=>text.includes(key)));
-    let file=match?match.file:"NUBES Y CLAROS.png";
-    if(windKmh>=25 && /soleado|despejado/.test(text)) file="SOLEADO CON AIRE.png";
-    else if(windKmh>=25 && /nublado|cubierto|nubes/.test(text)) file="NUBLADO CON AIRE.png";
-    else if(windKmh>=25 && /llovizna|lluvia|precipit|chubasc/.test(text)) file="AIRE Y LLUVIA.png";
-    return "CLIMA/"+encodeURIComponent(file);
+    return "CLIMA/"+encodeURIComponent(match?match.file:"NUBES Y CLAROS.png");
   }
   function fmt(value,suffix=""){
     return value===null||value===undefined||value===""||!Number.isFinite(Number(value))?"--":(Math.round(Number(value)*10)/10)+suffix;
@@ -212,7 +225,7 @@
     set("rain",current.precipitation_probability!=null?current.precipitation_probability+"%":fmt(current.precipitation_mm," mm"));
     applyWeatherTheme(current,description);
     const hero=$("weather-image");
-    if(hero){const next=weatherImage(description,Number(wind)||0,isDay);hero.alt=description;if(hero.dataset.k!==next){hero.dataset.k=next;hero.classList.remove("pop");void hero.offsetWidth;hero.classList.add("pop");}hero.src=next;hero.onerror=()=>{hero.onerror=null;hero.src="CLIMA/NUBES%20Y%20CLAROS.png";};}
+    if(hero){const next=weatherImage(description,Number(wind)||0,isDay,Number(current.gust_kmh??current.wind_gust)||0);hero.alt=description;if(hero.dataset.k!==next){hero.dataset.k=next;hero.classList.remove("pop");void hero.offsetWidth;hero.classList.add("pop");}hero.src=next;hero.onerror=()=>{hero.onerror=null;hero.src="CLIMA/NUBES%20Y%20CLAROS.png";};}
     const shareMascot=$("share-mascot");
     if(shareMascot&&hero)shareMascot.src=hero.src;
     renderHourly(data.hourly||[]);
@@ -250,7 +263,7 @@
     if(!items.length){host.innerHTML='<div class="empty-state">Pronóstico horario no disponible.</div>';return;}
     host.innerHTML=items.slice(0,12).map((item,i)=>{
       const desc=toSpanishCondition(item.description||item.condition||"");
-      const icon=weatherImage(desc,Number(item.wind_kmh)||0,item.is_day!==0);
+      const icon=weatherImage(desc,Number(item.wind_kmh)||0,item.is_day!==0,Number(item.gust_kmh??item.wind_gust)||0);
       const label=i===0?"Ahora":hourText(item);
       return '<div class="hour-card'+(i===0?' is-now':'')+'"><span>'+label+'</span><img src="'+icon+'" alt="" title="'+desc+'" loading="lazy"><b>'+fmtTemp(item.temperature_c??item.temperature)+'</b><small>'+fmtWind(item.wind_kmh,"")+'<em> km/h</em></small></div>';
     }).join("");
@@ -276,7 +289,7 @@
       const windLabel=Number.isFinite(wind)&&wind>0?'Viento máx. '+fmtWind(wind):'';
       const gustLabel=Number.isFinite(gust)&&gust>0?'Rachas máx. '+fmtWind(gust):'';
       const windInfo=windLabel||gustLabel?'<small class="day-wind-info">'+[windLabel,gustLabel].filter(Boolean).join(' · ')+'</small>':'';
-      return '<div class="day-row"><b class="d">'+name+(dn?'<small>'+dn+'</small>':'')+'</b><img src="'+weatherImage(desc,0,item.is_day!==false)+'" alt="" title="'+desc+'" loading="lazy"><span class="lo">'+fmtTemp(mn)+'</span><div class="range"><i style="left:'+left.toFixed(1)+'%;width:'+width.toFixed(1)+'%"></i>'+dot+'</div><span class="hi">'+fmtTemp(mx)+'</span>'+windInfo+'</div>';
+      return '<div class="day-row"><b class="d">'+name+(dn?'<small>'+dn+'</small>':'')+'</b><img src="'+weatherImage(desc,Number(item.max_wind_kmh??0),item.is_day!==false,Number(item.max_gust_kmh??0))+'" alt="" title="'+desc+'" loading="lazy"><span class="lo">'+fmtTemp(mn)+'</span><div class="range"><i style="left:'+left.toFixed(1)+'%;width:'+width.toFixed(1)+'%"></i>'+dot+'</div><span class="hi">'+fmtTemp(mx)+'</span>'+windInfo+'</div>';
     }).join("");
   }
   function renderNorte(current,hourly){
