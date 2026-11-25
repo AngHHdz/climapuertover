@@ -485,3 +485,40 @@ body.share-modal-open{overflow:hidden}
   .temperature sup{position:relative!important;z-index:9!important}
   .hero-visual{z-index:3!important;pointer-events:none}
 }
+
+/* Corrección definitiva móvil: temperatura encima de la condición */
+@media(max-width:680px){
+  .weather-board{position:relative!important}
+  .current-weather{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:auto auto auto auto auto auto auto auto!important;
+    align-content:start!important;justify-items:start!important;align-items:start!important;
+    position:relative!important;z-index:6!important;
+    width:100%!important;min-height:0!important;padding:8px 0 0!important;
+    margin:0!important;gap:0!important;
+  }
+  .current-weather>.temperature{
+    grid-column:1!important;grid-row:1!important;
+    position:relative!important;inset:auto!important;float:none!important;
+    justify-self:start!important;align-self:start!important;
+    order:0!important;transform:none!important;
+    width:max-content!important;max-width:54%!important;
+    margin:0!important;padding:0!important;
+    font-size:clamp(78px,20vw,100px)!important;line-height:.88!important;
+    text-align:left!important;z-index:8!important;
+  }
+  .current-weather>.temperature sup{font-size:.28em!important;position:relative!important;top:.3em!important}
+  .current-weather>h1{grid-column:1!important;grid-row:2!important;margin:7px 0 2px!important;justify-self:start!important;max-width:54%!important}
+  .current-weather>.place-sub{grid-column:1!important;grid-row:3!important;margin:0!important;justify-self:start!important;max-width:54%!important}
+  .current-weather>.hero-clock{grid-column:1!important;grid-row:4!important;margin:7px 0 5px!important;justify-self:start!important;max-width:54%!important}
+  .current-weather>.meta{grid-column:1!important;grid-row:5!important;margin:4px 0 0!important;justify-self:start!important;max-width:54%!important}
+  .current-weather>.feels-line{grid-column:1!important;grid-row:6!important;margin:4px 0 0!important;justify-self:start!important;max-width:54%!important}
+  .current-weather>.quick-stats{grid-column:1!important;grid-row:7!important;margin:14px 0 0!important;width:100%!important}
+  .current-weather>.weather-timestamps{grid-column:1!important;grid-row:8!important;width:100%!important;margin:7px 0 0!important}
+  .hero-visual{position:absolute!important;top:150px!important;right:1%!important;left:auto!important;bottom:auto!important;width:47%!important;height:auto!important;max-height:280px!important;z-index:4!important;transform:none!important}
+}
+@media(max-width:390px){
+  .current-weather>.temperature{font-size:clamp(74px,19vw,90px)!important}
+  .hero-visual{top:150px!important;width:46%!important;right:0!important}
+}
