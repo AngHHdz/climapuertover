@@ -3,6 +3,42 @@
   const config = window.CLIMAPUERTO_CONFIG || {};
   const $ = id => document.getElementById(id);
   const set = (id, value) => { const el=$(id); if(el) el.textContent=value ?? "--"; };
+  let portLogData={disponible:false,bahiaNorte:[],bahiaSur:[],actualizado:null};
+  const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  function renderPortLogList(items){
+    if(!Array.isArray(items)||!items.length)return '<p class="port-log-empty">Sin movimientos disponibles.</p>';
+    return items.slice(0,3).map(item=>{
+      const when=[item.fecha,item.hora].filter(Boolean).join(" · ");
+      return '<div class="port-log-item"><div class="port-log-item-top"><b>'+escapeHtml(item.evento||"Movimiento")+'</b><time>'+escapeHtml(when)+'</time></div><p>'+escapeHtml(item.motivo||"Sin motivo especificado")+'</p></div>';
+    }).join("");
+  }
+  function renderPortLog(){
+    const north=portLogData.bahiaNorte||[],south=portLogData.bahiaSur||[];
+    const n=$("port-log-north"),s=$("port-log-south"),sn=$("share-port-north"),ss=$("share-port-south");
+    if(n)n.innerHTML=renderPortLogList(north);
+    if(s)s.innerHTML=renderPortLogList(south);
+    const shareList=items=>items.length?items.slice(0,3).map(item=>'<li><b>'+escapeHtml(item.evento||"Movimiento")+'</b><span>'+escapeHtml([item.fecha,item.hora,item.motivo].filter(Boolean).join(" · "))+'</span></li>').join(""):"<li>Sin movimientos disponibles</li>";
+    if(sn)sn.innerHTML=shareList(north);
+    if(ss)ss.innerHTML=shareList(south);
+    const updated=$("port-log-updated");
+    if(updated){
+      const time=portLogData.actualizado?new Date(portLogData.actualizado).toLocaleString("es-MX",{timeZone:"America/Mexico_City",dateStyle:"short",timeStyle:"short"}):"Sin lectura";
+      updated.textContent="Fuente: Mediport · Última lectura: "+time+(portLogData.obsoleta?" · Datos anteriores; consulta pendiente":"")+(portLogData.disponible?"":" · No se pudo validar una lectura reciente");
+    }
+  }
+  async function initPortLog(){
+    try{
+      const response=await fetch("https://raw.githubusercontent.com/AngHHdz/consultasclimaver/main/bitacora.json?ts="+Date.now(),{cache:"no-store"});
+      if(!response.ok)throw new Error("HTTP "+response.status);
+      const data=await response.json();
+      portLogData={...data,disponible:Boolean(data.disponible)};
+    }catch(error){
+      console.warn("Bitácora Mediport no disponible:",error);
+      portLogData={disponible:false,bahiaNorte:[],bahiaSur:[],actualizado:null,error:error.message};
+    }
+    renderPortLog();
+  }
+
   const imageMap = [
     {keys:["torment","eléctric","electrica"],file:"LLUVIA CON TORMENTA ELECTRICA.png"},
     {keys:["llovizna","lluvia","precipit","chubasc"],file:"LLUVIA.png"},
@@ -346,7 +382,7 @@
       button.disabled=true;button.textContent="Generando PNG…";
       try{
         await document.fonts.ready;
-        const W=680,H=529,canvas=document.createElement("canvas");
+        const W=680,H=760,canvas=document.createElement("canvas");
         canvas.width=W;canvas.height=H;
         const ctx=canvas.getContext("2d");
         const round=(x,y,w,h,r)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);};
@@ -404,6 +440,25 @@
         text($("share-observed")?.textContent||"",303,477,10,"rgba(236,247,252,.82)",500);
         ctx.strokeStyle="rgba(255,255,255,.22)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(40,493);ctx.lineTo(W-40,493);ctx.stroke();
         text("Fuente: OPEN-METEO · CLIMAPUERTO",40,514,10,"rgba(236,247,252,.62)",700);
+        text("ÚLTIMOS MOVIMIENTOS DE BAHÍA NORTE Y BAHÍA SUR",40,557,12,"#fff",800);
+        const drawBay=(title,items,x)=>{
+          const y=574,w=290,h=160;
+          ctx.fillStyle="rgba(5,23,36,.30)";ctx.strokeStyle="rgba(220,240,250,.24)";ctx.lineWidth=1;
+          round(x,y,w,h,13);ctx.fill();ctx.stroke();
+          text(title,x+14,y+23,9,"rgba(232,246,253,.82)",800);
+          (items||[]).slice(0,3).forEach((item,index)=>{
+            const yy=y+48+index*35;
+            const event=String(item.evento||"Movimiento").slice(0,48);
+            const detail=[item.fecha,item.hora,item.motivo].filter(Boolean).join(" · ").slice(0,58);
+            text(event,x+14,yy,10,"#fff",700);
+            text(detail||"Sin detalle",x+14,yy+14,8,"rgba(232,246,253,.72)",500);
+          });
+          if(!items?.length)text("Sin movimientos disponibles",x+14,y+52,9,"rgba(232,246,253,.72)",500);
+        };
+        drawBay("BAHÍA NORTE",portLogData.bahiaNorte,40);
+        drawBay("BAHÍA SUR",portLogData.bahiaSur,350);
+        text("Consulta de bitácora: MEDI-PORT · Datos sujetos a actualización de origen",40,751,8,"rgba(236,247,252,.62)",600);
+
         const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
         if(!blob)throw new Error("No se pudo generar la imagen");
         const url=URL.createObjectURL(blob),link=document.createElement("a");
@@ -416,6 +471,8 @@
   }
 
   initShareWeather();
+  initPortLog();
+  setInterval(initPortLog,10*60*1000);
   initMobileMapLoading();
   tick();setInterval(tick,1000);refresh();setInterval(refresh,10*60*1000);
 })();
