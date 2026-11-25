@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="15" fill="#17384d"/>
+  <style>
+    .crab{transform-origin:50% 56%;animation:bob 1.8s ease-in-out infinite}
+    @keyframes bob{0%,100%{transform:translateY(1px) rotate(-4deg)}50%{transform:translateY(-3px) rotate(4deg)}}
+  </style>
+  <text class="crab" x="32" y="48" text-anchor="middle" font-size="43">🦀</text>
+</svg>
