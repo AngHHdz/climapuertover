@@ -22,8 +22,12 @@
         const value=getBayNavigationStatus(bay.items,type);
         const main=$(bay.prefix+"-"+type+"-status");
         const share=$("share-"+bay.prefix+"-"+type);
-        if(main){main.textContent=value;main.className="port-status-value "+(value==="Cerrado"?"is-closed":value==="Abierto"?"is-open":"is-unknown");}
-        if(share)share.textContent=value;
+        if(main){
+          main.className="port-status-value "+(value==="Cerrado"?"is-closed":value==="Abierto"?"is-open":"is-unknown");
+          const symbol=value==="Cerrado"?"🔒":value==="Abierto"?"✓":"—";
+          main.innerHTML='<span class="port-status-label">'+value+'</span><span class="port-status-icon" aria-hidden="true">'+symbol+'</span>';
+        }
+        if(share)share.textContent=value+(value==="Cerrado"?" 🔒":value==="Abierto"?" ✓":"");
       }
     }
   }
@@ -454,8 +458,9 @@
         bayRows.forEach((row,index)=>{
           const y=statusY+50+index*28;
           text(row[0],cols[0],y,12,"#fff",800);
-          text(row[1],cols[1],y,12,row[1]==="Cerrado"?"#ffb1a8":"#c6f5d2",700);
-          text(row[2],cols[2],y,12,row[2]==="Cerrado"?"#ffb1a8":"#c6f5d2",700);
+          const stateText=value=>value+(value==="Cerrado"?"  🔒":value==="Abierto"?"  ✓":"");
+          text(stateText(row[1]),cols[1],y,13,row[1]==="Cerrado"?"#ffb1a8":"#c6f5d2",700);
+          text(stateText(row[2]),cols[2],y,13,row[2]==="Cerrado"?"#ffb1a8":"#c6f5d2",700);
         });
         text(portLogData.obsoleta?"MEDI-PORT · ÚLTIMA LECTURA ANTERIOR":"Fuente: MEDI-PORT",40,650,8,"rgba(236,247,252,.62)",600);
 
