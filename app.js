@@ -44,46 +44,43 @@
     renderPortLog();
   }
 
-  const imageMap = [
-    {keys:["torment","eléctric","electrica"],file:"LLUVIA CON TORMENTA ELECTRICA.png"},
-    {keys:["llovizna","lluvia","precipit","chubasc"],file:"LLUVIA.png"},
-    {keys:["nubes y claros","intervalos nubosos","parcialmente nuboso"],file:"NUBES Y CLAROS.png"},
-    {keys:["nublado","cubierto"],file:"NUBLADO.png"},
-    {keys:["soleado","despejado","principalmente despejado"],file:"SOLEADO.png"},
-    {keys:["frío","frio","nieve"],file:"FRIO.png"},
-    {keys:["niebla","neblina"],file:"NUBLADO.png"},
-    {keys:["calor"],file:"CALOR.png"}
-  ];
-  const weatherCodes = {0:"Despejado",1:"Principalmente despejado",2:"Nubes y claros",3:"Nublado",45:"Niebla",48:"Niebla",51:"Llovizna ligera",53:"Llovizna",55:"Llovizna intensa",56:"Llovizna helada",57:"Llovizna helada intensa",61:"Lluvia ligera",63:"Lluvia",65:"Lluvia intensa",66:"Lluvia helada",67:"Lluvia helada intensa",71:"Nieve",77:"Granos de nieve",80:"Chubascos",81:"Chubascos",82:"Chubascos intensos",85:"Chubascos de nieve",86:"Chubascos de nieve intensos",95:"Tormenta eléctrica",96:"Tormenta con granizo",99:"Tormenta intensa con granizo"};
-  function weatherImage(description, windKmh=0, isDay=true, gustKmh=0) {
+  const weatherCodes = {0:"Despejado",1:"Principalmente despejado",2:"Nubes y claros",3:"Nublado",45:"Niebla",48:"Niebla",51:"Llovizna ligera",53:"Llovizna",55:"Llovizna intensa",56:"Llovizna helada",57:"Llovizna helada intensa",61:"Lluvia ligera",63:"Lluvia",65:"Lluvia intensa",66:"Lluvia helada",67:"Lluvia helada intensa",71:"Nieve ligera",73:"Nieve",75:"Nieve intensa",77:"Granos de nieve",80:"Chubascos",81:"Chubascos",82:"Chubascos intensos",85:"Chubascos de nieve",86:"Chubascos de nieve intensos",95:"Tormenta eléctrica",96:"Tormenta con granizo",99:"Tormenta intensa con granizo"};
+  const num=v=>v==null||v===""?NaN:Number(v);
+  const WIND_KMH=30,GUST_KMH=50,COLD_C=20,HOT_C=33,HOT_FEEL_C=36;
+  // Clasifica el clima en capas combinables: cielo, precipitación, viento, frío y calor.
+  function classify(description,{wind=0,gust=0,temp=null,feels=null}={}){
     const text=String(description||"").toLocaleLowerCase("es-MX");
-    const wind=Number(windKmh)||0;
-    const gust=Number(gustKmh)||0;
-    const strongWind=wind>=30||gust>=50;
+    const t=num(temp),f=num(feels),temps=[t,f].filter(Number.isFinite);
     const storm=/torment|eléctric|granizo/.test(text);
-    const rain=/lluv|llovizna|chubasc|precipit|aguanieve|nieve/.test(text);
+    const snow=/nieve|aguanieve/.test(text);
+    const rain=storm||snow||/lluv|llovizna|chubasc|precipit/.test(text);
     const fog=/niebla|neblina/.test(text);
-    const cloudy=/nubes y claros|intervalos nubosos|parcialmente nuboso|parcialmente nublado|nublado|cubierto|principalmente despejado/.test(text);
-    const clear=/soleado|despejado/.test(text);
-
-    // De noche se conserva la familia nocturna; la precipitación tiene prioridad.
+    const sky=/parcialmente|nubes y claros|intervalos/.test(text)?"partly":/nublado|cubierto|nuboso/.test(text)?"cloudy":"clear";
+    const windy=wind>=WIND_KMH||gust>=GUST_KMH;
+    const cold=snow||(temps.length>0&&Math.min(...temps)<=COLD_C);
+    const hot=!cold&&((Number.isFinite(t)&&t>=HOT_C)||(Number.isFinite(f)&&f>=HOT_FEEL_C));
+    return {storm,snow,rain,fog,sky,windy,cold,hot};
+  }
+  function weatherImage(description,windKmh=0,isDay=true,gustKmh=0,temp=null,feels=null){
+    const c=classify(description,{wind:Number(windKmh)||0,gust:Number(gustKmh)||0,temp,feels});
+    const img=f=>"CLIMA/"+encodeURIComponent(f);
     if(!isDay){
-      if(storm) return "CLIMA/04_tormenta_nocturna.png";
-      if(rain) return "CLIMA/03_lluvia_nocturna.png";
-      if(fog) return "CLIMA/06_niebla_nocturna.png";
-      if(/frío|frio|nieve/.test(text)) return "CLIMA/05_madrugada_fria.png";
-      if(cloudy) return "CLIMA/02_nubes_y_claros_nocturno.png";
+      if(c.storm)return "CLIMA/04_tormenta_nocturna.png";
+      if(c.rain)return "CLIMA/03_lluvia_nocturna.png";
+      if(c.fog)return "CLIMA/06_niebla_nocturna.png";
+      if(c.cold)return "CLIMA/05_madrugada_fria.png";
+      if(c.sky!=="clear")return "CLIMA/02_nubes_y_claros_nocturno.png";
       return "CLIMA/01_noche_despejada.png";
     }
-
-    // La condición meteorológica manda; el viento modifica el personaje cuando es relevante.
-    if(storm) return "CLIMA/"+encodeURIComponent("LLUVIA CON TORMENTA ELECTRICA.png");
-    if(rain) return "CLIMA/"+encodeURIComponent(strongWind?"AIRE Y LLUVIA.png":"LLUVIA.png");
-    if(fog) return "CLIMA/"+encodeURIComponent("NUBLADO.png");
-    if(strongWind && cloudy) return "CLIMA/"+encodeURIComponent("NUBLADO CON AIRE.png");
-    if(strongWind && clear) return "CLIMA/"+encodeURIComponent("SOLEADO CON AIRE.png");
-    const match=imageMap.find(item=>item.keys.some(key=>text.includes(key)));
-    return "CLIMA/"+encodeURIComponent(match?match.file:"NUBES Y CLAROS.png");
+    if(c.storm)return img("LLUVIA CON TORMENTA ELECTRICA.png");
+    if(c.snow)return img("FRIO.png");
+    if(c.rain)return img(c.windy?"AIRE Y LLUVIA.png":"LLUVIA.png");
+    if(c.fog)return img(c.windy?"NUBLADO CON AIRE.png":"NUBLADO.png");
+    if(c.cold)return img("FRIO.png");
+    if(c.sky==="cloudy")return img(c.windy?"NUBLADO CON AIRE.png":"NUBLADO.png");
+    if(c.windy)return img("SOLEADO CON AIRE.png");
+    if(c.hot)return img("CALOR.png");
+    return img(c.sky==="partly"?"NUBES Y CLAROS.png":"SOLEADO.png");
   }
   function fmt(value,suffix=""){
     return value===null||value===undefined||value===""||!Number.isFinite(Number(value))?"--":(Math.round(Number(value)*10)/10)+suffix;
@@ -99,24 +96,31 @@
     return ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSO","SO","OSO","O","ONO","NO","NNO"][Math.round(Number(degrees)/22.5)%16];
   }
   function describe(code){return weatherCodes[code]||"Condición variable";}
-  function describeObserved(current){
-    const code=Number(current.weather_code);
-    const rainCode=(code>=51&&code<=67)||(code>=80&&code<=82);
-    const rainNow=Number(current.rain??0)+Number(current.showers??0);
-    if(rainCode&&rainNow<=0.05){
-      const clouds=Number(current.cloud_cover);
-      if(Number.isFinite(clouds)){
-        if(clouds>=85)return "Nublado";
-        if(clouds>=35)return "Nubes y claros";
-        return "Despejado";
-      }
+  const isRainCode=code=>(code>=51&&code<=67)||(code>=80&&code<=82);
+  const isDryCode=code=>code<=3||code===45||code===48;
+  const rainByMm=mm=>mm<0.5?"Llovizna":mm<2.5?"Lluvia ligera":mm<7.6?"Lluvia":"Lluvia intensa";
+  // Ajusta el código WMO con la precipitación real (mm) y la nubosidad del mismo instante.
+  function refine(rawCode,mm,cloud){
+    const code=num(rawCode);
+    if(isRainCode(code)&&Number.isFinite(mm)&&mm<=0.05&&Number.isFinite(cloud)){
+      return cloud>=85?"Nublado":cloud>=35?"Nubes y claros":"Despejado";
     }
-    return describe(code);
+    if(isDryCode(code)&&Number.isFinite(mm)&&mm>0.05)return rainByMm(mm);
+    return describe(rawCode);
+  }
+  function refineDaily(rawCode,sum,prob){
+    const code=num(rawCode);
+    if(isRainCode(code)&&Number.isFinite(sum)&&sum<0.1)return "Nublado";
+    if(isDryCode(code)&&sum>=1&&prob>=40)return sum<5?"Lluvia ligera":sum<20?"Lluvia":"Lluvia intensa";
+    return describe(rawCode);
+  }
+  function describeObserved(current){
+    const mm=Number.isFinite(num(current.precipitation))?num(current.precipitation):num(current.rain)+num(current.showers);
+    return refine(current.weather_code,mm,num(current.cloud_cover));
   }
   function toSpanishCondition(value){const text=String(value||"Condición variable").trim();return text.charAt(0).toLocaleUpperCase("es-MX")+text.slice(1);}
   function fromOpenMeteo(raw){
     const c=raw.current||{},h=raw.hourly||{},d=raw.daily||{};
-    const nowTime=new Date(c.time||Date.now());
     const hourly=(h.time||[]).map((time,i)=>({
       timestamp:time,
       time_label:new Date(time).toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"}),
@@ -129,15 +133,18 @@
       wind_kmh:h.wind_speed_10m?.[i],
       gust_kmh:h.wind_gusts_10m?.[i],
       is_day:h.is_day?.[i]??1,
-      description:describe(h.weather_code?.[i])
-    })).filter(item=>new Date(item.timestamp)>=nowTime).slice(0,24);
+      precipitation_mm:h.precipitation?.[i],
+      description:refine(h.weather_code?.[i],num(h.precipitation?.[i]),num(h.cloud_cover?.[i]))
+    })).filter(item=>String(item.timestamp).slice(0,13)>=String(c.time||"").slice(0,13)).slice(0,24);
     const daily=(d.time||[]).map((date,i)=>({
       day:new Date(date+"T12:00:00").toLocaleDateString("es-MX",{weekday:"short",day:"numeric"}),
       max_c:d.temperature_2m_max?.[i],
       min_c:d.temperature_2m_min?.[i],
       max_wind_kmh:d.wind_speed_10m_max?.[i],
       max_gust_kmh:d.wind_gusts_10m_max?.[i],
-      description:describe(d.weather_code?.[i])
+      precipitation_sum:d.precipitation_sum?.[i],
+      precipitation_probability:d.precipitation_probability_max?.[i],
+      description:refineDaily(d.weather_code?.[i],num(d.precipitation_sum?.[i]),num(d.precipitation_probability_max?.[i]))
     }));
     const nearestIndex=(h.time||[]).findIndex(t=>t>=c.time);
     const hi=nearestIndex>=0?nearestIndex:0;
@@ -166,36 +173,37 @@
   function applyWeatherTheme(current, description) {
     const board=$("weather-board");
     if(!board)return;
-    const text=String(description||"").toLocaleLowerCase("es-MX");
     const isDay=Number(current.is_day)!==0;
     const wind=Number(current.wind_kmh??current.wind_speed)||0;
     const gust=Number(current.gust_kmh??current.wind_gust)||0;
     const dir=String(current.wind_direction||"").trim().toUpperCase();
     const northerly=/^(N|NNE|NNO|NNW|NE|NO|NW|NORTE|NORESTE|NOROESTE)$/.test(dir);
+    const c=classify(description,{wind,gust,temp:current.temperature_c??current.temperature,feels:current.feels_like_c??current.feels_like});
+    const n=isDay?"day":"night";
+    // Base (cielo/precipitación) + modificadores combinables: viento, frío, calor.
     let theme;
-    if(northerly&&(wind>=39||gust>=55))theme=isDay?"norte-day":"norte-night";
-    else if(/torment|eléctric|granizo/.test(text))theme=isDay?"storm-day":"storm-night";
-    else if(/lluv|llovizna|chubasc|precipit|aguanieve|nieve/.test(text))theme=isDay?"rain-day":"rain-night";
-    else if(/niebla|neblina/.test(text))theme="fog-day";
-    else if(/nublado|cubierto|cielos nubosos|mayormente nuboso/.test(text))theme=isDay?"cloudy-day":"cloudy-night";
-    else if(/nubes y claros|parcialmente nuboso|intervalos nubosos|parcialmente nublado/.test(text))theme=isDay?"partly-cloudy-day":"cloudy-night";
-    else theme=isDay?"clear-day":"clear-night";
-    board.dataset.weather=theme;document.body.dataset.weather=theme;
+    if(c.storm)theme="storm-"+n;
+    else if(c.rain)theme="rain-"+n;
+    else if(c.fog)theme="fog-"+n;
+    else if(c.sky==="cloudy")theme="cloudy-"+n;
+    else if(c.sky==="partly")theme=isDay?"partly-cloudy-day":"cloudy-night";
+    else theme="clear-"+n;
+    const windLevel=!c.windy?0:((northerly&&(wind>=39||gust>=55))||wind>=45||gust>=70)?2:1;
+    const hotVisible=c.hot&&isDay&&!c.rain&&!c.fog&&c.sky!=="cloudy";
+    for(const el of [board,document.body]){
+      el.dataset.weather=theme;
+      if(windLevel)el.dataset.wind=windLevel;else delete el.dataset.wind;
+      if(c.cold)el.dataset.cold="1";else delete el.dataset.cold;
+      if(hotVisible)el.dataset.hot="1";else delete el.dataset.hot;
+    }
+    const U=id=>"https://images.unsplash.com/"+id+"?auto=format&fit=crop&w=2200&q=85";
+    const sun=U("photo-1594809766683-0bae7390b256"),cloud=U("photo-1614660209763-35370fb3467d"),rain=U("photo-1617344317507-2c1c53b29337"),night=U("photo-1475274047050-1d0c0975c63e"),windy=U("photo-1518837695005-2083093ee35b");
     const photos={
-      "clear-day":"https://images.unsplash.com/photo-1594809766683-0bae7390b256?auto=format&fit=crop&w=2200&q=85",
-      "partly-cloudy-day":"https://images.unsplash.com/photo-1614660209763-35370fb3467d?auto=format&fit=crop&w=2200&q=85",
-      "cloudy-day":"https://images.unsplash.com/photo-1614660209763-35370fb3467d?auto=format&fit=crop&w=2200&q=85",
-      "rain-day":"https://images.unsplash.com/photo-1617344317507-2c1c53b29337?auto=format&fit=crop&w=2200&q=85",
-      "storm-day":"https://images.unsplash.com/photo-1617344317507-2c1c53b29337?auto=format&fit=crop&w=2200&q=85",
-      "fog-day":"https://images.unsplash.com/photo-1614660209763-35370fb3467d?auto=format&fit=crop&w=2200&q=85",
-      "clear-night":"https://images.unsplash.com/photo-1475274047050-1d0c0975c63e?auto=format&fit=crop&w=2200&q=85",
-      "cloudy-night":"https://images.unsplash.com/photo-1614660209763-35370fb3467d?auto=format&fit=crop&w=2200&q=85",
-      "rain-night":"https://images.unsplash.com/photo-1617344317507-2c1c53b29337?auto=format&fit=crop&w=2200&q=85",
-      "storm-night":"https://images.unsplash.com/photo-1617344317507-2c1c53b29337?auto=format&fit=crop&w=2200&q=85",
-      "norte-day":"https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=2200&q=85",
-      "norte-night":"https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=2200&q=85"
+      "clear-day":sun,"partly-cloudy-day":cloud,"cloudy-day":cloud,"rain-day":rain,"storm-day":rain,"fog-day":cloud,
+      "clear-night":night,"cloudy-night":cloud,"rain-night":rain,"storm-night":rain,"fog-night":cloud
     };
-    const photo=photos[theme]||photos["clear-day"];
+    const noPrecip=!c.rain&&!c.fog;
+    const photo=(windLevel&&noPrecip)?windy:(photos[theme]||sun);
     document.documentElement.style.setProperty("--weather-photo",'url("'+photo+'")');
     board.style.setProperty("--weather-photo",'url("'+photo+'")');
     const meta=document.querySelector('meta[name="theme-color"]');
@@ -242,7 +250,7 @@
     set("rain",current.precipitation_probability!=null?current.precipitation_probability+"%":fmt(current.precipitation_mm," mm"));
     applyWeatherTheme(current,description);
     const hero=$("weather-image");
-    if(hero){const next=weatherImage(description,Number(wind)||0,isDay,Number(current.gust_kmh??current.wind_gust)||0);hero.alt=description;if(hero.dataset.k!==next){hero.dataset.k=next;hero.classList.remove("pop");void hero.offsetWidth;hero.classList.add("pop");}hero.src=next;hero.onerror=()=>{hero.onerror=null;hero.src="CLIMA/NUBES%20Y%20CLAROS.png";};}
+    if(hero){const next=weatherImage(description,Number(wind)||0,isDay,Number(current.gust_kmh??current.wind_gust)||0,current.temperature_c??current.temperature,current.feels_like_c??current.feels_like);hero.alt=description;if(hero.dataset.k!==next){hero.dataset.k=next;hero.classList.remove("pop");void hero.offsetWidth;hero.classList.add("pop");}hero.src=next;hero.onerror=()=>{hero.onerror=null;hero.src="CLIMA/NUBES%20Y%20CLAROS.png";};}
     const shareMascot=$("share-mascot");
     if(shareMascot&&hero)shareMascot.src=hero.src;
     renderHourly(data.hourly||[]);
@@ -252,8 +260,8 @@
   }
   const WET=/lluv|llovizna|chubasc|torment|aguanieve|nieve/;
   function hourText(item){
-    const d=item.timestamp?new Date(item.timestamp):null;
-    if(d&&!Number.isNaN(d.getTime()))return d.toLocaleTimeString("es-MX",{timeZone:"America/Mexico_City",hour:"numeric",hour12:true}).replace(/\s/g,"").toLowerCase();
+    const m=String(item.timestamp||"").match(/T(\d{2}):/);
+    if(m){const h=Number(m[1]);return (h%12||12)+(h<12?"a.m.":"p.m.");}
     return item.time_label||item.time||"--";
   }
   function renderGustNotice(items){
@@ -280,7 +288,7 @@
     if(!items.length){host.innerHTML='<div class="empty-state">Pronóstico horario no disponible.</div>';return;}
     host.innerHTML=items.slice(0,12).map((item,i)=>{
       const desc=toSpanishCondition(item.description||item.condition||"");
-      const icon=weatherImage(desc,Number(item.wind_kmh)||0,item.is_day!==0,Number(item.gust_kmh??item.wind_gust)||0);
+      const icon=weatherImage(desc,Number(item.wind_kmh)||0,item.is_day!==0,Number(item.gust_kmh??item.wind_gust)||0,item.temperature_c,item.feels_like_c);
       const label=i===0?"Ahora":hourText(item);
       return '<div class="hour-card'+(i===0?' is-now':'')+'"><span>'+label+'</span><img src="'+icon+'" alt="" title="'+desc+'" loading="lazy"><b>'+fmtTemp(item.temperature_c??item.temperature)+'</b><small>'+fmtWind(item.wind_kmh,"")+'<em> km/h</em></small></div>';
     }).join("");
@@ -306,7 +314,7 @@
       const windLabel=Number.isFinite(wind)&&wind>0?'Viento máx. '+fmtWind(wind):'';
       const gustLabel=Number.isFinite(gust)&&gust>0?'Rachas máx. '+fmtWind(gust):'';
       const windInfo=windLabel||gustLabel?'<small class="day-wind-info">'+[windLabel,gustLabel].filter(Boolean).join(' · ')+'</small>':'';
-      return '<div class="day-row"><b class="d">'+name+(dn?'<small>'+dn+'</small>':'')+'</b><img src="'+weatherImage(desc,Number(item.max_wind_kmh??0),item.is_day!==false,Number(item.max_gust_kmh??0))+'" alt="" title="'+desc+'" loading="lazy"><span class="lo">'+fmtTemp(mn)+'</span><div class="range"><i style="left:'+left.toFixed(1)+'%;width:'+width.toFixed(1)+'%"></i>'+dot+'</div><span class="hi">'+fmtTemp(mx)+'</span>'+windInfo+'</div>';
+      return '<div class="day-row"><b class="d">'+name+(dn?'<small>'+dn+'</small>':'')+'</b><img src="'+weatherImage(desc,Number(item.max_wind_kmh??0),item.is_day!==false,Number(item.max_gust_kmh??0),mx,mx)+'" alt="" title="'+desc+'" loading="lazy"><span class="lo">'+fmtTemp(mn)+'</span><div class="range"><i style="left:'+left.toFixed(1)+'%;width:'+width.toFixed(1)+'%"></i>'+dot+'</div><span class="hi">'+fmtTemp(mx)+'</span>'+windInfo+'</div>';
     }).join("");
   }
   function renderNorte(current,hourly){
