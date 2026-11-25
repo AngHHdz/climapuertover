@@ -559,3 +559,8 @@ body[data-weather=fog-night]{--amb:#1a2a38}
 .gust-hour-track i{display:block;width:100%;max-width:25px;min-height:3px;border-radius:4px 4px 0 0;box-shadow:0 0 12px rgba(255,255,255,.08)}
 .gust-hour-label{font-size:8px;line-height:14px;color:rgba(216,237,247,.65)}
 @media(max-width:680px){.hourly-gust-section{margin:12px 0 18px;padding:14px 11px 12px;border-radius:15px}.hourly-gust-heading h2{font-size:21px}.hourly-gust-heading p{font-size:10px}#hourly-gust-summary{font-size:10px;max-width:45%}.hourly-gust-chart{grid-template-columns:repeat(24,24px);gap:4px;min-height:132px;padding-left:2px;padding-right:2px}.gust-hour{height:108px}.gust-hour-value{font-size:8px}}
+
+.weather-board>.hourly-gust-section{grid-column:1 / -1;grid-row:3;position:relative;z-index:3;margin:0;align-self:stretch;background:rgba(8,30,44,.48);box-shadow:inset 0 1px 0 rgba(255,255,255,.035);border-color:rgba(207,235,248,.16)}
+.clock-date{font-size:9px;line-height:1.15;color:rgba(220,239,249,.72);font-weight:600;text-transform:capitalize}
+.stat-block small strong{display:block;margin-top:2px;font-size:9px;font-weight:600;color:#d7edf7}
+@media(max-width:680px){.weather-board>.hourly-gust-section{grid-column:1;grid-row:auto;margin-top:2px}.clock-date{font-size:8px}.stat-block small strong{font-size:8px}}
