@@ -74,8 +74,8 @@
 
   const sky = () => W < 760 ? {x:W*.76, y:H*.09} : {x:W*.52, y:H*.2};
 
-  function drawSun() {
-    const {x,y} = sky(), s = cfg.sun, pulse = 1 + Math.sin(t*.8)*.04;
+  function drawSun(intensity=cfg.sun) {
+    const {x,y} = sky(), s = intensity, pulse = 1 + Math.sin(t*.8)*.04;
     ctx.globalCompositeOperation = "lighter";
     let g = ctx.createRadialGradient(x,y,0,x,y,Math.max(W,H)*.55);
     g.addColorStop(0,`rgba(255,226,150,${.55*s})`); g.addColorStop(.15,`rgba(255,200,110,${.28*s})`); g.addColorStop(1,"rgba(255,180,90,0)");
@@ -198,7 +198,11 @@
     ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
     if (stars.length) drawStars(dt);
     if (cfg.moon) drawMoon();
-    if (cfg.sun) drawSun();
+    const solarElevation=window.CLIMAPUERTO_SOLAR_ELEVATION?window.CLIMAPUERTO_SOLAR_ELEVATION(new Date()):6;
+    // El resplandor solar se desvanece desde la hora dorada hasta desaparecer bajo el horizonte.
+    const twilight=Math.max(0,Math.min(1,(solarElevation+6)/8));
+    const sunIntensity=(cfg.sun||0)*twilight;
+    if (sunIntensity>.012) drawSun(sunIntensity);
     drawClouds(dt);
     if (cfg.fog) drawFog(dt);
     if (rain.length) drawRain(dt);
