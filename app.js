@@ -457,7 +457,7 @@
         };
         drawBay("BAHÍA NORTE",portLogData.bahiaNorte,40);
         drawBay("BAHÍA SUR",portLogData.bahiaSur,350);
-        text("Consulta de bitácora: MEDI-PORT · Datos sujetos a actualización de origen",40,751,8,"rgba(236,247,252,.62)",600);
+        text(portLogData.obsoleta?"MEDI-PORT: ÚLTIMA LECTURA ANTERIOR":"Fuente: MEDI-PORT · Datos sujetos a actualización de origen",40,751,8,"rgba(236,247,252,.62)",600);
 
         const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
         if(!blob)throw new Error("No se pudo generar la imagen");
