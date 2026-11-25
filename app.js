@@ -303,7 +303,7 @@
     if(!list.length){host.innerHTML='<div class="empty-state">Pronóstico de rachas no disponible.</div>';if(status)status.textContent="Sin datos horarios";return;}
     const values=list.map(item=>Number(item.gust_kmh??item.wind_gust)),peak=Math.max(...values),peakIndex=values.indexOf(peak);
     const color=value=>value>=50?"#ef7b72":value>=30?"#f0c04a":"#7fd1a0";
-    const hour=item=>{const match=String(item.timestamp||"").match(/T(\\d{2}):/);return match?match[1]:String(item.time_label||"--").slice(0,2);};
+    const hour=item=>{const match=String(item.timestamp||"").match(/T(\d{2}):/);return match?match[1]:String(item.time_label||"--").slice(0,2);};
     if(status)status.textContent="Máxima prevista: "+fmtWind(peak)+" · "+hour(list[peakIndex])+":00 h";
     const scale=Math.max(40,Math.ceil(peak/10)*10);
     host.innerHTML=list.map((item,i)=>{const value=values[i],height=Math.max(5,value/scale*100),label=hour(item);return '<div class="gust-hour" title="'+label+':00 · '+Math.round(value)+' km/h"><span class="gust-hour-value">'+Math.round(value)+'</span><div class="gust-hour-track"><i style="height:'+height+'%;background:'+color(value)+'"></i></div><span class="gust-hour-label">'+label+'</span></div>';}).join("");
