@@ -4,26 +4,27 @@
   const $ = id => document.getElementById(id);
   const set = (id, value) => { const el=$(id); if(el) el.textContent=value ?? "--"; };
   let portLogData={disponible:false,bahiaNorte:[],bahiaSur:[],actualizado:null};
-  const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-  function renderPortLogList(items){
-    if(!Array.isArray(items)||!items.length)return '<p class="port-log-empty">Sin movimientos disponibles.</p>';
-    return items.slice(0,3).map(item=>{
-      const when=[item.fecha,item.hora].filter(Boolean).join(" · ");
-      return '<div class="port-log-item"><div class="port-log-item-top"><b>'+escapeHtml(item.evento||"Movimiento")+'</b><time>'+escapeHtml(when)+'</time></div><p>'+escapeHtml(item.motivo||"Sin motivo especificado")+'</p></div>';
-    }).join("");
+  function getBayNavigationStatus(items, type){
+    const match=(items||[]).find(item=>{
+      const event=String(item.evento||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+      return event.includes(type==="minor"?"navegacion menor":"navegacion mayor");
+    });
+    if(!match)return "Sin dato";
+    const event=String(match.evento||"").toUpperCase();
+    if(event.includes("CIERRE"))return "Cerrado";
+    if(event.includes("APERTURA"))return "Abierto";
+    return "Sin dato";
   }
   function renderPortLog(){
-    const north=portLogData.bahiaNorte||[],south=portLogData.bahiaSur||[];
-    const n=$("port-log-north"),s=$("port-log-south"),sn=$("share-port-north"),ss=$("share-port-south");
-    if(n)n.innerHTML=renderPortLogList(north);
-    if(s)s.innerHTML=renderPortLogList(south);
-    const shareList=items=>items.length?items.slice(0,3).map(item=>'<li><b>'+escapeHtml(item.evento||"Movimiento")+'</b><span>'+escapeHtml([item.fecha,item.hora,item.motivo].filter(Boolean).join(" · "))+'</span></li>').join(""):"<li>Sin movimientos disponibles</li>";
-    if(sn)sn.innerHTML=shareList(north);
-    if(ss)ss.innerHTML=shareList(south);
-    const updated=$("port-log-updated");
-    if(updated){
-      const time=portLogData.actualizado?new Date(portLogData.actualizado).toLocaleString("es-MX",{timeZone:"America/Mexico_City",dateStyle:"short",timeStyle:"short"}):"Sin lectura";
-      updated.textContent="Fuente: Mediport · Última lectura: "+time+(portLogData.obsoleta?" · Datos anteriores; consulta pendiente":"")+(portLogData.disponible?"":" · No se pudo validar una lectura reciente");
+    const bays=[{prefix:"north",items:portLogData.bahiaNorte},{prefix:"south",items:portLogData.bahiaSur}];
+    for(const bay of bays){
+      for(const type of ["minor","major"]){
+        const value=getBayNavigationStatus(bay.items,type);
+        const main=$(bay.prefix+"-"+type+"-status");
+        const share=$("share-"+bay.prefix+"-"+type);
+        if(main){main.textContent=value;main.className="port-status-value "+(value==="Cerrado"?"is-closed":value==="Abierto"?"is-open":"is-unknown");}
+        if(share)share.textContent=value;
+      }
     }
   }
   async function initPortLog(){
@@ -382,7 +383,7 @@
       button.disabled=true;button.textContent="Generando PNG…";
       try{
         await document.fonts.ready;
-        const W=680,H=760,canvas=document.createElement("canvas");
+        const W=720,H=680,canvas=document.createElement("canvas");
         canvas.width=W;canvas.height=H;
         const ctx=canvas.getContext("2d");
         const round=(x,y,w,h,r)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);};
@@ -440,24 +441,23 @@
         text($("share-observed")?.textContent||"",303,477,10,"rgba(236,247,252,.82)",500);
         ctx.strokeStyle="rgba(255,255,255,.22)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(40,493);ctx.lineTo(W-40,493);ctx.stroke();
         text("Fuente: OPEN-METEO · CLIMAPUERTO",40,514,10,"rgba(236,247,252,.62)",700);
-        text("ÚLTIMOS MOVIMIENTOS DE BAHÍA NORTE Y BAHÍA SUR",40,557,12,"#fff",800);
-        const drawBay=(title,items,x)=>{
-          const y=574,w=290,h=160;
-          ctx.fillStyle="rgba(5,23,36,.30)";ctx.strokeStyle="rgba(220,240,250,.24)";ctx.lineWidth=1;
-          round(x,y,w,h,13);ctx.fill();ctx.stroke();
-          text(title,x+14,y+23,9,"rgba(232,246,253,.82)",800);
-          (items||[]).slice(0,3).forEach((item,index)=>{
-            const yy=y+48+index*35;
-            const event=String(item.evento||"Movimiento").slice(0,48);
-            const detail=[item.fecha,item.hora,item.motivo].filter(Boolean).join(" · ").slice(0,58);
-            text(event,x+14,yy,10,"#fff",700);
-            text(detail||"Sin detalle",x+14,yy+14,8,"rgba(232,246,253,.72)",500);
-          });
-          if(!items?.length)text("Sin movimientos disponibles",x+14,y+52,9,"rgba(232,246,253,.72)",500);
-        };
-        drawBay("BAHÍA NORTE",portLogData.bahiaNorte,40);
-        drawBay("BAHÍA SUR",portLogData.bahiaSur,350);
-        text(portLogData.obsoleta?"MEDI-PORT: ÚLTIMA LECTURA ANTERIOR":"Fuente: MEDI-PORT · Datos sujetos a actualización de origen",40,751,8,"rgba(236,247,252,.62)",600);
+        const statusY=548;
+        text("ESTADO DE NAVEGACIÓN",40,statusY,11,"#fff",800);
+        const bayRows=[
+          ["BAHÍA NORTE",getBayNavigationStatus(portLogData.bahiaNorte,"minor"),getBayNavigationStatus(portLogData.bahiaNorte,"major")],
+          ["BAHÍA SUR",getBayNavigationStatus(portLogData.bahiaSur,"minor"),getBayNavigationStatus(portLogData.bahiaSur,"major")]
+        ];
+        const cols=[40,270,500];
+        text("BAHÍA",cols[0],statusY+26,9,"rgba(232,246,253,.68)",800);
+        text("NAVEGACIÓN MENOR",cols[1],statusY+26,9,"rgba(232,246,253,.68)",800);
+        text("NAVEGACIÓN MAYOR",cols[2],statusY+26,9,"rgba(232,246,253,.68)",800);
+        bayRows.forEach((row,index)=>{
+          const y=statusY+50+index*28;
+          text(row[0],cols[0],y,12,"#fff",800);
+          text(row[1],cols[1],y,12,row[1]==="Cerrado"?"#ffb1a8":"#c6f5d2",700);
+          text(row[2],cols[2],y,12,row[2]==="Cerrado"?"#ffb1a8":"#c6f5d2",700);
+        });
+        text(portLogData.obsoleta?"MEDI-PORT · ÚLTIMA LECTURA ANTERIOR":"Fuente: MEDI-PORT",40,650,8,"rgba(236,247,252,.62)",600);
 
         const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
         if(!blob)throw new Error("No se pudo generar la imagen");
