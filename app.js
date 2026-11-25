@@ -198,16 +198,11 @@
       if(c.cold)el.dataset.cold="1";else delete el.dataset.cold;
       if(hotVisible)el.dataset.hot="1";else delete el.dataset.hot;
     }
-    const U=id=>"https://images.unsplash.com/"+id+"?auto=format&fit=crop&w=2200&q=85";
-    const sun=U("photo-1594809766683-0bae7390b256"),cloud=U("photo-1614660209763-35370fb3467d"),rain=U("photo-1617344317507-2c1c53b29337"),night=U("photo-1475274047050-1d0c0975c63e"),windy=U("photo-1518837695005-2083093ee35b");
-    const photos={
-      "clear-day":sun,"partly-cloudy-day":cloud,"cloudy-day":cloud,"rain-day":rain,"storm-day":rain,"fog-day":cloud,
-      "clear-night":night,"cloudy-night":cloud,"rain-night":rain,"storm-night":rain,"fog-night":cloud
-    };
-    const noPrecip=!c.rain&&!c.fog;
-    const photo=(windLevel&&noPrecip)?windy:(photos[theme]||sun);
-    document.documentElement.style.setProperty("--weather-photo",'url("'+photo+'")');
-    board.style.setProperty("--weather-photo",'url("'+photo+'")');
+    // La fotografía base del puerto es única; el ambiente cambia con filtros CSS
+    // para mantener continuidad visual y evitar descargas externas variables.
+    const photo="url(\"FONDO.png?v=weather-background-20261125\")";
+    document.documentElement.style.setProperty("--weather-photo",photo);
+    board.style.setProperty("--weather-photo",photo);
     const meta=document.querySelector('meta[name="theme-color"]');
     if(meta)meta.content=theme.includes("night")?"#091525":theme.includes("storm")?"#101b2a":theme.includes("rain")?"#1b2a3b":"#203d53";
   }
