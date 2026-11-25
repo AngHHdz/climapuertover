@@ -470,3 +470,18 @@ body.share-modal-open{overflow:hidden}
   .temperature{font-size:clamp(70px,18vw,84px)!important}
   .hero-clock{max-width:56%!important}
 }
+
+/* Prioridad visual: la temperatura nunca debe quedar detrás del personaje */
+@media(max-width:680px){
+  .current-weather{position:relative!important;z-index:5!important}
+  .temperature{
+    position:relative!important;z-index:8!important;
+    display:block!important;width:max-content!important;
+    max-width:none!important;min-width:0!important;
+    isolation:isolate;
+    color:#fff!important;
+    text-shadow:0 2px 18px rgba(0,0,0,.42)!important;
+  }
+  .temperature sup{position:relative!important;z-index:9!important}
+  .hero-visual{z-index:3!important;pointer-events:none}
+}
