@@ -193,14 +193,18 @@
     set("share-wind",fmtWind(wind));
     set("share-direction","Dirección "+(current.wind_direction||direction(current.wind_direction_deg)));
     set("share-humidity",fmt(current.humidity,"%"));
-    set("share-gust",fmtWind(current.gust_kmh??current.wind_gust));
+    const gustLast=fmtWind(current.gust_kmh??current.wind_gust);
+    const gustMaxToday=fmtWind(today.max_gust_kmh??current.gust_kmh??current.wind_gust);
+    set("share-gust",gustMaxToday);
+    set("share-gust-last",gustLast);
     set("share-date",new Date().toLocaleDateString("es-MX",{timeZone:"America/Mexico_City",weekday:"long",day:"numeric",month:"long",year:"numeric"}));
     set("share-fetched","Consulta realizada: "+timeFmt(data.updated_at));
     set("share-observed","Observación meteorológica: "+timeFmt(data.observation_at||current.time));
     set("wind",fmtWind(wind));
     set("wind-dir","Dirección "+(current.wind_direction||direction(current.wind_direction_deg)));
     set("gust",fmtWind(current.gust_kmh??current.wind_gust));
-    set("gust-inline",fmtWind(current.gust_kmh??current.wind_gust));
+    set("gust-inline",gustMaxToday);
+    set("gust-last",gustLast);
     set("humidity",fmt(current.humidity,"%"));
     set("pressure",fmt(current.pressure_hpa??current.pressure," hPa"));
     set("visibility",fmt(current.visibility_km??current.visibility," km"));
@@ -433,7 +437,7 @@
         const metrics=[
           ["VIENTO",$("share-wind")?.textContent,$("share-direction")?.textContent],
           ["HUMEDAD",$("share-humidity")?.textContent,"Humedad relativa"],
-          ["RACHAS MÁX.",$("share-gust")?.textContent,"Racha registrada"]
+          ["RACHAS MÁX. HOY",$("share-gust")?.textContent,"Última actualización: "+($("share-gust-last")?.textContent||"--")]
         ];
         const gap=10,margin=40,boxW=(W-margin*2-gap*2)/3,boxY=352,boxH=96;
         metrics.forEach((m,i)=>{
