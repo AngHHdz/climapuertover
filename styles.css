@@ -522,3 +522,11 @@ body.share-modal-open{overflow:hidden}
   .current-weather>.temperature{font-size:clamp(74px,19vw,90px)!important}
   .hero-visual{top:150px!important;width:46%!important;right:0!important}
 }
+
+/* Racha máxima diaria dentro del pronóstico de 5 días */
+.day-row{row-gap:2px}
+.day-gust{grid-column:3 / 6;grid-row:2;display:block;margin-top:-1px;font-size:9px;line-height:1.2;color:#b9d9e8;font-weight:500;white-space:nowrap}
+@media(max-width:680px){
+  .day-row{row-gap:2px;padding:6px 0}
+  .day-gust{font-size:8px;grid-column:3 / 6}
+}
