@@ -408,3 +408,65 @@ body.share-modal-open{overflow:hidden}
   .hero-visual{aspect-ratio:1/1.2}
   .clock-copy time{font-size:12px}
 }
+
+/* Móvil: layout estable sin recortar datos ni desordenar la temperatura */
+@media(max-width:680px){
+  .weather-board{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:auto auto auto!important;
+    grid-template-areas:"top" "hero" "side"!important;
+    grid-auto-flow:row!important;
+    gap:12px!important;
+    min-height:0!important;
+    padding:16px 12px 18px!important;
+    overflow:hidden!important;
+  }
+  .board-top{grid-area:top!important;grid-column:1!important;grid-row:auto!important;min-height:0;position:relative;z-index:5}
+  .current-weather{
+    grid-area:hero!important;grid-column:1!important;grid-row:auto!important;
+    display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+    position:relative!important;width:100%!important;max-width:none!important;
+    min-width:0!important;padding:8px 0 0!important;margin:0!important;
+    box-sizing:border-box;
+  }
+  .temperature,.current-weather h1,.place-sub,.hero-clock,.meta,.feels-line{
+    position:relative!important;z-index:2;max-width:54%!important;
+  }
+  .temperature{font-size:clamp(76px,19vw,100px)!important;line-height:.88!important;margin:0!important}
+  .temperature sup{font-size:.28em!important;top:.3em!important}
+  .current-weather h1{font-size:clamp(23px,6vw,29px)!important;line-height:1.04!important;margin:7px 0 2px!important}
+  .place-sub{font-size:11px!important;margin:0!important}
+  .hero-clock{width:max-content!important;max-width:54%!important;margin:7px 0 5px!important;padding:6px 8px!important}
+  .clock-copy small{font-size:7px!important}
+  .clock-copy time{font-size:12px!important;white-space:nowrap}
+  .meta{font-size:10px!important;margin:4px 0 0!important;line-height:1.25}
+  .feels-line{font-size:12px!important;margin:4px 0 0!important;line-height:1.25}
+  .hero-visual{
+    grid-area:auto!important;grid-column:auto!important;grid-row:auto!important;
+    position:absolute!important;top:150px!important;right:1%!important;
+    width:49%!important;height:auto!important;min-height:0!important;
+    max-height:290px!important;aspect-ratio:1/1.15!important;
+    display:block!important;margin:0!important;justify-self:auto!important;
+    align-self:auto!important;z-index:3!important;overflow:visible!important;
+  }
+  .hero-visual img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important}
+  .quick-stats{
+    position:relative!important;z-index:4;grid-column:auto!important;grid-row:auto!important;
+    width:100%!important;max-width:none!important;margin:14px 0 0!important;
+    display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;
+  }
+  .stat-block{min-width:0!important;min-height:78px!important;padding:7px 3px!important;gap:3px!important}
+  .stat-block span{font-size:9px!important}
+  .stat-block b{font-size:clamp(12px,3.5vw,15px)!important}
+  .stat-block small{font-size:7px!important;white-space:normal!important}
+  .weather-timestamps{grid-column:auto!important;grid-row:auto!important;width:100%!important;font-size:8px!important;line-height:1.35!important;margin-top:7px!important}
+  .side{grid-area:side!important;grid-column:1!important;grid-row:auto!important;width:100%!important;min-width:0!important;display:flex!important;flex-direction:column!important;gap:10px!important}
+  .glass{width:100%!important;min-width:0!important}
+}
+@media(max-width:390px){
+  .weather-board{padding-left:9px!important;padding-right:9px!important}
+  .hero-visual{top:145px!important;width:47%!important;right:0!important}
+  .temperature{font-size:clamp(70px,18vw,84px)!important}
+  .hero-clock{max-width:56%!important}
+}
