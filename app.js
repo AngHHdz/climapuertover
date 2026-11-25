@@ -99,6 +99,20 @@
     return ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSO","SO","OSO","O","ONO","NO","NNO"][Math.round(Number(degrees)/22.5)%16];
   }
   function describe(code){return weatherCodes[code]||"Condición variable";}
+  function describeObserved(current){
+    const code=Number(current.weather_code);
+    const rainCode=(code>=51&&code<=67)||(code>=80&&code<=82);
+    const rainNow=Number(current.rain??0)+Number(current.showers??0);
+    if(rainCode&&rainNow<=0.05){
+      const clouds=Number(current.cloud_cover);
+      if(Number.isFinite(clouds)){
+        if(clouds>=85)return "Nublado";
+        if(clouds>=35)return "Nubes y claros";
+        return "Despejado";
+      }
+    }
+    return describe(code);
+  }
   function toSpanishCondition(value){const text=String(value||"Condición variable").trim();return text.charAt(0).toLocaleUpperCase("es-MX")+text.slice(1);}
   function fromOpenMeteo(raw){
     const c=raw.current||{},h=raw.hourly||{},d=raw.daily||{};
@@ -141,8 +155,11 @@
       visibility_km:h.visibility?.[hi]==null?null:h.visibility[hi]/1000,
       precipitation_mm:c.precipitation,
       precipitation_probability:h.precipitation_probability?.[hi],
-      description:describe(c.weather_code),
-      weather_code:c.weather_code
+      description:describeObserved(c),
+      weather_code:c.weather_code,
+      cloud_cover:c.cloud_cover,
+      rain_mm:c.rain,
+      showers_mm:c.showers
     };
     return {current,hourly,daily,updated_at:new Date().toISOString(),observation_at:c.time||null,source:"Open-Meteo",rawHourly:h};
   }
