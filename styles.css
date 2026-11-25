@@ -391,7 +391,7 @@ body.share-modal-open{overflow:hidden}
   .meta{grid-column:1;grid-row:6;font-size:11px;margin:3px 0 0}
   .feels-line{grid-column:1;grid-row:7;font-size:13px;margin:2px 0 0}
   .hero-visual{
-    grid-column:2;grid-row:2 / span 6;grid-area:auto;
+    grid-column:2;grid-row:2 / span 6;
     display:block;position:relative;width:100%;height:auto;
     min-height:0;max-height:none;aspect-ratio:1/1.12;
     justify-self:center;align-self:center;margin:0;
