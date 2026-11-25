@@ -530,3 +530,7 @@ body.share-modal-open{overflow:hidden}
   .day-row{row-gap:2px;padding:6px 0}
   .day-gust{font-size:8px;grid-column:3 / 6}
 }
+
+/* Dos referencias de racha: máximo previsto del día y lectura más reciente */
+.stat-block small strong{display:block;margin-top:2px;font-size:9px;font-weight:600;color:#d7edf7}
+.share-metrics small strong{display:block;margin-top:3px;font-size:10px;font-weight:600;color:#e4f5fc}
