@@ -108,6 +108,7 @@
       day:new Date(date+"T12:00:00").toLocaleDateString("es-MX",{weekday:"short",day:"numeric"}),
       max_c:d.temperature_2m_max?.[i],
       min_c:d.temperature_2m_min?.[i],
+      max_gust_kmh:d.wind_gusts_10m_max?.[i],
       description:describe(d.weather_code?.[i])
     }));
     const nearestIndex=(h.time||[]).findIndex(t=>t>=c.time);
@@ -265,7 +266,9 @@
       const parts=String(item.day||item.date||"Día").replace(/[.,]/g,"").split(/\s+/);
       const name=i===0?"Hoy":parts[0].charAt(0).toUpperCase()+parts[0].slice(1);
       const dn=i===0?"":(parts[1]||"");
-      return '<div class="day-row"><b class="d">'+name+(dn?'<small>'+dn+'</small>':'')+'</b><img src="'+weatherImage(desc,0,item.is_day!==false)+'" alt="" title="'+desc+'" loading="lazy"><span class="lo">'+fmtTemp(mn)+'</span><div class="range"><i style="left:'+left.toFixed(1)+'%;width:'+width.toFixed(1)+'%"></i>'+dot+'</div><span class="hi">'+fmtTemp(mx)+'</span></div>';
+      const gust=Number(item.max_gust_kmh??item.gust_kmh);
+      const gustLabel=Number.isFinite(gust)&&gust>0?'<small class="day-gust">Rachas máx. '+fmtWind(gust)+'</small>':'';
+      return '<div class="day-row"><b class="d">'+name+(dn?'<small>'+dn+'</small>':'')+'</b><img src="'+weatherImage(desc,0,item.is_day!==false)+'" alt="" title="'+desc+'" loading="lazy"><span class="lo">'+fmtTemp(mn)+'</span><div class="range"><i style="left:'+left.toFixed(1)+'%;width:'+width.toFixed(1)+'%"></i>'+dot+'</div><span class="hi">'+fmtTemp(mx)+'</span>'+gustLabel+'</div>';
     }).join("");
   }
   function renderNorte(current,hourly){
