@@ -227,7 +227,7 @@
     const current=data.current||data;
     const description=toSpanishCondition(current.description||current.condition||current.weather_description||"Condición no especificada");
     const wind=current.wind_kmh??current.wind_speed;
-    const isDay=Number(current.is_day)!==0;
+    const isDay=isPortDay();
     const temp=current.temperature_c??current.temperature;
     const tEl=$("temperature");if(tEl)tEl.innerHTML=(temp==null?"--":Math.round(Number(temp)))+"<sup>°C</sup>";
     const today=(data.daily||[])[0]||{};
