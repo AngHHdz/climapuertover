@@ -564,3 +564,74 @@ body[data-weather=fog-night]{--amb:#1a2a38}
 .clock-date{font-size:9px;line-height:1.15;color:rgba(220,239,249,.72);font-weight:600;text-transform:capitalize}
 .stat-block small strong{display:block;margin-top:2px;font-size:9px;font-weight:600;color:#d7edf7}
 @media(max-width:680px){.weather-board>.hourly-gust-section{grid-column:1;grid-row:auto;margin-top:2px}.clock-date{font-size:8px}.stat-block small strong{font-size:8px}}
+
+/* Fondo ambiental desenfocado: acompaña al tablero sin interferir con sus capas animadas */
+body{position:relative;isolation:isolate;background:radial-gradient(ellipse at 50% 15%,var(--amb),#05080c 78%)}
+body::before{content:"";position:fixed;inset:-34px;z-index:-1;pointer-events:none;background:var(--weather-photo) center/cover no-repeat;filter:blur(24px) brightness(.38) saturate(.82);opacity:.72;transform:scale(1.12);animation:drift 55s ease-in-out infinite alternate;transition:opacity 1.6s,filter 1.6s}
+.weather-board{position:relative;z-index:0}
+
+/* Vista compacta para escritorio: tablero completo sin sacrificar el área de pronóstico */
+@media(min-width:1101px){
+ body{padding:10px 12px 18px}
+ .page{width:min(1500px,100%)}
+ .weather-board{
+  min-height:0;
+  height:min(820px,calc(100vh - 28px));
+  padding:17px 28px 18px;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  gap:10px 18px;
+  border-radius:26px;
+ }
+ .board-top{min-height:25px;padding-bottom:0;font-size:10px;gap:5px 13px}
+ .brand-title{font-size:11px}
+ .current-weather{padding:0;align-self:center}
+ .temperature{font-size:clamp(86px,8vw,116px)}
+ .current-weather h1{font-size:clamp(25px,2.2vw,34px);margin:12px 0 3px}
+ .place-sub{font-size:13px;margin-top:4px}
+ .hero-clock{margin:6px 0 7px;padding:6px 10px;gap:8px}
+ .clock-glyph{font-size:19px}
+ .clock-copy time{font-size:15px}
+ .clock-copy small{font-size:7px}
+ .clock-date{font-size:8px}
+ .meta{font-size:11px;margin-top:5px}
+ .feels-line{font-size:15px;margin-top:6px}
+ .quick-stats{gap:6px;margin-top:14px}
+ .stat-block{padding:7px 7px;border-radius:12px;grid-template-columns:18px minmax(0,1fr);gap:2px 6px}
+ .stat-icon{width:18px;height:18px}
+ .stat-block span{font-size:9px}
+ .stat-block b{font-size:15px}
+ .stat-block small{font-size:8px}
+ .weather-timestamps{font-size:8px;gap:4px 10px;margin-top:8px}
+ .hero-visual{width:clamp(190px,20vw,285px);max-height:330px}
+ .side{gap:9px}
+ .glass{padding:11px 13px 10px;border-radius:16px}
+ .card-head{font-size:12px;padding-bottom:8px}
+ .gust-head{min-height:47px}
+ .card-head #gust-notice-text{font-size:12px}
+ .forecast-strip{padding-top:8px}
+ .hour-card{min-width:43px}
+ .hour-card span{font-size:10px}
+ .hour-card img{width:34px;height:34px;margin:5px auto 2px}
+ .hour-card b{font-size:12px}
+ .hour-card small{font-size:8px}
+ .daily-list{padding-top:4px}
+ .day-row{padding:2px 0;grid-template-columns:45px 30px 27px minmax(40px,1fr) 27px;gap:5px;font-size:11px}
+ .day-row img{width:29px;height:29px}
+ .day-wind-info{font-size:8px}
+ .weather-board>.hourly-gust-section{padding:10px 17px 9px;border-radius:15px}
+ .hourly-gust-heading h2{font-size:20px}
+ .hourly-gust-heading p{font-size:9px}
+ .hourly-gust-kicker{font-size:8px}
+ .hourly-gust-legend{margin:7px 0 1px;font-size:8px;gap:10px}
+ .hourly-gust-chart{min-height:102px;height:102px;padding:10px 5px 0;gap:4px}
+ .gust-hour{height:88px;grid-template-rows:12px minmax(0,1fr) 12px}
+ .gust-hour-value{font-size:8px;line-height:12px}
+ .gust-hour-label{font-size:7px;line-height:12px}
+}
+@media(min-width:1101px) and (max-height:780px){
+ .weather-board{height:auto;min-height:0}
+ .hero-visual{width:clamp(170px,17vw,235px)}
+ .hourly-gust-chart{height:88px;min-height:88px}
+ .gust-hour{height:76px}
+}
+@media(prefers-reduced-motion:reduce){body::before{animation:none}}
