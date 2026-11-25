@@ -635,3 +635,32 @@ body::before{content:"";position:fixed;inset:-34px;z-index:-1;pointer-events:non
  .gust-hour{height:76px}
 }
 @media(prefers-reduced-motion:reduce){body::before{animation:none}}
+
+
+/* FONDO ÚNICO DEL PUERTO: la fotografía permanece y la atmósfera cambia suavemente */
+:root{--weather-photo:url("FONDO.png?v=weather-background-20261125")}
+.scene-photo{filter:brightness(1) saturate(1.04) contrast(1.02);transition:filter 2.2s ease,opacity 2.2s ease}
+body::before{transition:filter 2.2s ease,opacity 2.2s ease}
+body[data-weather="clear-day"] .scene-photo{filter:brightness(1.04) saturate(1.12) contrast(1.02)}
+body[data-weather="partly-cloudy-day"] .scene-photo{filter:brightness(.94) saturate(.96) contrast(1.04)}
+body[data-weather="cloudy-day"] .scene-photo{filter:brightness(.76) saturate(.72) contrast(1.1)}
+body[data-weather="rain-day"] .scene-photo{filter:brightness(.62) saturate(.72) contrast(1.16) hue-rotate(5deg)}
+body[data-weather="storm-day"] .scene-photo{filter:brightness(.43) saturate(.62) contrast(1.22) hue-rotate(9deg)}
+body[data-weather="fog-day"] .scene-photo{filter:brightness(.84) saturate(.55) contrast(.86)}
+body[data-weather="clear-night"] .scene-photo{filter:brightness(.34) saturate(.78) contrast(1.12) hue-rotate(12deg)}
+body[data-weather="cloudy-night"] .scene-photo{filter:brightness(.27) saturate(.62) contrast(1.12) hue-rotate(12deg)}
+body[data-weather="rain-night"] .scene-photo{filter:brightness(.2) saturate(.62) contrast(1.2) hue-rotate(14deg)}
+body[data-weather="storm-night"] .scene-photo{filter:brightness(.13) saturate(.56) contrast(1.25) hue-rotate(18deg)}
+body[data-weather="fog-night"] .scene-photo{filter:brightness(.31) saturate(.42) contrast(.88) hue-rotate(8deg)}
+body[data-weather="clear-day"]::before{filter:blur(24px) brightness(.4) saturate(.95)}
+body[data-weather="partly-cloudy-day"]::before{filter:blur(24px) brightness(.35) saturate(.82)}
+body[data-weather="cloudy-day"]::before{filter:blur(24px) brightness(.29) saturate(.68)}
+body[data-weather="rain-day"]::before{filter:blur(24px) brightness(.24) saturate(.65) hue-rotate(5deg)}
+body[data-weather="storm-day"]::before{filter:blur(24px) brightness(.18) saturate(.6) hue-rotate(10deg)}
+body[data-weather="fog-day"]::before{filter:blur(24px) brightness(.34) saturate(.5)}
+body[data-weather="clear-night"]::before{filter:blur(24px) brightness(.16) saturate(.65) hue-rotate(15deg)}
+body[data-weather="cloudy-night"]::before{filter:blur(24px) brightness(.13) saturate(.55) hue-rotate(15deg)}
+body[data-weather="rain-night"]::before{filter:blur(24px) brightness(.1) saturate(.5) hue-rotate(18deg)}
+body[data-weather="storm-night"]::before{filter:blur(24px) brightness(.07) saturate(.45) hue-rotate(20deg)}
+body[data-weather="fog-night"]::before{filter:blur(24px) brightness(.16) saturate(.4)}
+@media(prefers-reduced-motion:reduce){.scene-photo,body::before{transition:none}}
