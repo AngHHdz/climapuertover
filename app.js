@@ -46,19 +46,21 @@
 
   const weatherCodes = {0:"Despejado",1:"Principalmente despejado",2:"Nubes y claros",3:"Nublado",45:"Niebla",48:"Niebla",51:"Llovizna ligera",53:"Llovizna",55:"Llovizna intensa",56:"Llovizna helada",57:"Llovizna helada intensa",61:"Lluvia ligera",63:"Lluvia",65:"Lluvia intensa",66:"Lluvia helada",67:"Lluvia helada intensa",71:"Nieve ligera",73:"Nieve",75:"Nieve intensa",77:"Granos de nieve",80:"Chubascos",81:"Chubascos",82:"Chubascos intensos",85:"Chubascos de nieve",86:"Chubascos de nieve intensos",95:"Tormenta eléctrica",96:"Tormenta con granizo",99:"Tormenta intensa con granizo"};
   const num=v=>v==null||v===""?NaN:Number(v);
-  const WIND_KMH=30,GUST_KMH=50,COLD_C=20,HOT_C=33,HOT_FEEL_C=36;
-  // Clasifica el clima en capas combinables: cielo, precipitación, viento, frío y calor.
+  const WIND_KMH=30,GUST_KMH=50,COLD_C=18,COLD_FEEL_C=16,COLD_TEMP_LIMIT_C=22,HOT_C=33,HOT_FEEL_C=36,HOT_TEMP_LIMIT_C=30;
+  // La temperatura real define la estación térmica; la sensación solo ajusta en condiciones cercanas al umbral.
   function classify(description,{wind=0,gust=0,temp=null,feels=null}={}){
     const text=String(description||"").toLocaleLowerCase("es-MX");
-    const t=num(temp),f=num(feels),temps=[t,f].filter(Number.isFinite);
+    const t=num(temp),f=num(feels);
     const storm=/torment|eléctric|granizo/.test(text);
     const snow=/nieve|aguanieve/.test(text);
     const rain=storm||snow||/lluv|llovizna|chubasc|precipit/.test(text);
     const fog=/niebla|neblina/.test(text);
     const sky=/parcialmente|nubes y claros|intervalos/.test(text)?"partly":/nublado|cubierto|nuboso/.test(text)?"cloudy":"clear";
     const windy=wind>=WIND_KMH||gust>=GUST_KMH;
-    const cold=snow||(temps.length>0&&Math.min(...temps)<=COLD_C);
-    const hot=!cold&&((Number.isFinite(t)&&t>=HOT_C)||(Number.isFinite(f)&&f>=HOT_FEEL_C));
+    // No activar "frío" solo porque la sensación térmica baje si la temperatura ambiente sigue templada.
+    const cold=snow||(Number.isFinite(t)&&(t<=COLD_C||(t<=COLD_TEMP_LIMIT_C&&Number.isFinite(f)&&f<=COLD_FEEL_C)));
+    // El calor por sensación se considera únicamente si la temperatura real ya es elevada.
+    const hot=!cold&&Number.isFinite(t)&&(t>=HOT_C||(t>=HOT_TEMP_LIMIT_C&&Number.isFinite(f)&&f>=HOT_FEEL_C));
     return {storm,snow,rain,fog,sky,windy,cold,hot};
   }
   function weatherImage(description,windKmh=0,isDay=true,gustKmh=0,temp=null,feels=null){
