@@ -46,6 +46,7 @@
         <div class="share-condition"><div class="share-temp"><span id="share-temp-value">--</span><sup>°C</sup></div><h2 id="share-title">Condiciones actuales</h2><p id="share-feels">Sensación térmica: --</p><p class="share-range" id="share-range">Máx. -- · Mín. --</p></div>
         <img id="share-mascot" src="CLIMA/NUBES%20Y%20CLAROS.png" alt="">
       </div>
+      <div class="share-port-log" id="share-port-log"><div class="share-port-log-title">ÚLTIMOS MOVIMIENTOS DE BAHÍA NORTE Y BAHÍA SUR</div><div class="share-port-log-grid"><div><b>BAHÍA NORTE</b><ul id="share-port-north"><li>Consultando Mediport…</li></ul></div><div><b>BAHÍA SUR</b><ul id="share-port-south"><li>Consultando Mediport…</li></ul></div></div></div>
       <div class="share-metrics">
         <div><span>VIENTO</span><b id="share-wind">--</b><small id="share-direction">Dirección --</small></div>
         <div><span>HUMEDAD</span><b id="share-humidity">--</b><small>Humedad relativa</small></div>
@@ -56,6 +57,14 @@
     </article>
     <p class="share-hint">Esta tarjeta está optimizada para capturarla como imagen y compartirla por correo.</p>
   </div>
+</section>
+<section class="port-log-section" aria-labelledby="port-log-title">
+  <div class="port-log-heading"><div><span class="port-log-kicker">OPERACIÓN PORTUARIA · MEDI-PORT</span><h2 id="port-log-title">Bitácora de bahías</h2><p>Últimos movimientos registrados para cada bahía.</p></div><a href="https://www.mediport.com.mx/tableroOperativo/TablerosPublicos/bitacoraBahiaPublica.aspx" target="_blank" rel="noopener">Consultar bitácora completa ↗</a></div>
+  <div class="port-log-grid">
+    <article class="port-log-card"><h3>BAHÍA NORTE</h3><div id="port-log-north" class="port-log-list"><p class="port-log-empty">Consultando Mediport…</p></div></article>
+    <article class="port-log-card"><h3>BAHÍA SUR</h3><div id="port-log-south" class="port-log-list"><p class="port-log-empty">Consultando Mediport…</p></div></article>
+  </div>
+  <p id="port-log-updated" class="port-log-updated">Fuente: Mediport · Sin lectura todavía</p>
 </section>
 <section class="wind-map-section" aria-label="Mapa interactivo de viento">
   <div class="wind-map-heading"><div><span class="wind-map-kicker">CONDICIONES ATMOSFÉRICAS</span><h2>Viento en Veracruz</h2><p>Explora la dirección y circulación del viento sobre el Golfo de México.</p></div><div class="wind-map-actions"><a href="mapa-viento.html?overlay=wind" class="wind-map-layer">Viento</a><a href="mapa-viento.html?overlay=gust" class="wind-map-layer">Rachas del viento</a><a href="mapa-viento.html" class="wind-map-open">Abrir mapa completo <span>↗</span></a></div></div>
