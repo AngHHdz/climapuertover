@@ -18,11 +18,12 @@
     "cloudy-night":{stars:.5,moon:.5,clouds:8,tone:"105,124,162",ca:.42,sp:.13},
     "rain-night":{clouds:10,tone:"80,98,130",ca:.5,sp:.22,rain:1,glass:1},
     "storm-night":{clouds:11,tone:"62,76,104",ca:.65,sp:.34,rain:1.7,glass:1,storm:1},
+    "fog-night":{fog:1,stars:.2,clouds:2,tone:"110,126,150",ca:.25,sp:.1},
     "norte-day":{clouds:9,tone:"170,190,200",ca:.5,sp:.9,wind:1,rain:.35},
     "norte-night":{clouds:9,tone:"96,118,140",ca:.45,sp:.8,wind:1,rain:.3,stars:.3}
   };
 
-  let W = 0, H = 0, dpr = 1, cfg = T["clear-day"], name = "", raf = 0, prev = 0, t = 0;
+  let W = 0, H = 0, dpr = 1, cfg = T["clear-day"], name = "", dust = [], raf = 0, prev = 0, t = 0;
   let clouds = [], rain = [], glass = [], stars = [], streaks = [], fogs = [], shoot = null;
   let cloudImg = null, flash = 0, bolt = null, boltLife = 0, nextBolt = 3;
 
@@ -41,7 +42,20 @@
     g.fillStyle = gr; g.fillRect(-300,-300,600,600);
   });
 
-  const mkDrop = init => ({x:R()*(W+240)-120, y:init?R()*H:-30, l:12+R()*20, v:650+R()*600, z:R()<.4?1:0});
+  const sl = () => cfg.slant || .2;
+  const mkDrop = init => ({x:R()*(W+H*sl()+120)-H*sl(), y:init?R()*H:-30, l:12+R()*20, v:650+R()*600, z:R()<.4?1:0});
+  // Base del clima + modificadores combinables (viento, frío, calor) leídos de data-*.
+  function compose(n) {
+    const b = T[n] || T["clear-day"], c = Object.assign({slant:.2}, b), w = +board.dataset.wind || 0;
+    if (w) { c.wind = w; c.sp = (b.sp || .1) * (w > 1 ? 4 : 2.4); c.slant = w > 1 ? .75 : .45; c.clouds = (b.clouds || 0) + (w > 1 ? 3 : 2); }
+    if (board.dataset.cold === "1") {
+      c.dust = 1; c.ca = (b.ca || .3) + .12;
+      c.tone = b.rain ? "132,152,182" : (b.stars || b.moon) ? "110,132,180" : "196,214,236";
+      if (b.sun) c.sun = b.sun * .6;
+    }
+    if (board.dataset.hot === "1" && b.sun) c.sun = Math.min(1.3, b.sun * 1.25);
+    return c;
+  }
   const mkGlass = init => ({x:R()*W, y:R()*H*.92, r:1.6+R()*4.2, fade:init?1:0, sl:0, vy:0, y0:0, wait:2+R()*16});
   const mkStreak = init => ({x:init?R()*W:-220, y:R()*H, l:70+R()*180, v:380+R()*520, a:.08+R()*.2, ph:R()*TAU});
 
@@ -52,7 +66,8 @@
     stars = []; if (cfg.stars) for (let i = 0, n = Math.round(W*H/7500*cfg.stars); i < n; i++) stars.push({x:R()*W, y:R()*H*.8, r:.4+R()*1.2, ph:R()*TAU, sp:.6+R()*1.8});
     rain = []; if (cfg.rain && !reduce) for (let i = 0, n = Math.min(560, Math.round(W*H/4200*cfg.rain)); i < n; i++) rain.push(mkDrop(true));
     glass = []; if (cfg.glass && !reduce) for (let i = 0, n = Math.round(W*H/20000); i < n; i++) glass.push(mkGlass(true));
-    streaks = []; if (cfg.wind && !reduce) for (let i = 0, n = Math.round(W/28); i < n; i++) streaks.push(mkStreak(true));
+    streaks = []; if (cfg.wind && !reduce) for (let i = 0, n = Math.round(W/28*(cfg.wind>1?1.6:1)); i < n; i++) streaks.push(mkStreak(true));
+    dust = []; if (cfg.dust && !reduce) for (let i = 0, n = Math.round(W*H/9000); i < n; i++) dust.push({x:R()*W, y:R()*H, r:.6+R()*1.4, v:6+R()*14, ph:R()*TAU});
     fogs = []; if (cfg.fog) for (let i = 0; i < 6; i++) fogs.push({x:R()*W, y:H*(.2+R()*.75), s:.8+R()*.9, v:.3+R()*.8, a:.16+R()*.16});
     shoot = null; flash = 0; bolt = null; boltLife = 0; nextBolt = 2 + R()*5;
   }
@@ -120,10 +135,10 @@
     for (const z of [0,1]) {
       ctx.beginPath(); ctx.lineWidth = z ? 1.4 : .9;
       ctx.strokeStyle = z ? "rgba(215,232,248,.5)" : "rgba(200,220,240,.25)";
-      for (const d of rain) if (d.z === z) { ctx.moveTo(d.x,d.y); ctx.lineTo(d.x + d.l*.2, d.y + d.l); }
+      for (const d of rain) if (d.z === z) { ctx.moveTo(d.x,d.y); ctx.lineTo(d.x + d.l*sl(), d.y + d.l); }
       ctx.stroke();
     }
-    for (const d of rain) { d.y += d.v*dt; d.x += d.v*.2*dt; if (d.y > H + 30) Object.assign(d, mkDrop(false)); }
+    for (const d of rain) { d.y += d.v*dt; d.x += d.v*sl()*dt; if (d.y > H + 30) Object.assign(d, mkDrop(false)); }
   }
   function drawGlass(dt) {
     for (let i = 0; i < glass.length; i++) {
@@ -150,6 +165,13 @@
       s.x += s.v*dt; if (s.x > W) Object.assign(s, mkStreak(false));
       ctx.strokeStyle = `rgba(235,245,255,${s.a})`; ctx.beginPath(); ctx.moveTo(s.x,s.y);
       ctx.quadraticCurveTo(s.x + s.l*.5, s.y + Math.sin(t*3 + s.ph)*6, s.x + s.l, s.y); ctx.stroke();
+    }
+  }
+  function drawDust(dt) {
+    ctx.fillStyle = "rgba(235,246,255,.55)";
+    for (const d of dust) {
+      d.y += d.v*dt; d.x += Math.sin(t*.6 + d.ph)*10*dt; if (d.y > H) { d.y = -4; d.x = R()*W; }
+      ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, TAU); ctx.fill();
     }
   }
   function makeBolt() {
@@ -182,6 +204,7 @@
     if (rain.length) drawRain(dt);
     if (glass.length) drawGlass(dt);
     if (streaks.length) drawStreaks(dt);
+    if (dust.length) drawDust(dt);
     if (cfg.storm && !reduce) drawLightning(dt);
   }
 
@@ -197,17 +220,18 @@
     cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
     setup(); if (reduce) draw(0);
   }
-  function apply(n, instant) {
-    if (!n || n === name) return;
-    name = n; cfg = T[n] || T["clear-day"];
+  const keyOf = () => [board.dataset.weather, board.dataset.wind || 0, board.dataset.cold || 0, board.dataset.hot || 0].join("|");
+  function apply(instant) {
+    const k = keyOf(); if (k === name) return;
+    name = k; cfg = compose(board.dataset.weather);
     if (instant || reduce) { setup(); if (reduce) draw(0); return; }
     cv.classList.add("swap");
     setTimeout(() => { setup(); cv.classList.remove("swap"); }, 420);
   }
 
-  apply(board.dataset.weather || "clear-day", true);
+  apply(true);
   let rt = 0;
   new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(resize, 120); }).observe(board);
-  new MutationObserver(() => apply(board.dataset.weather)).observe(board, {attributes:true, attributeFilter:["data-weather"]});
+  new MutationObserver(() => apply()).observe(board, {attributes:true, attributeFilter:["data-weather","data-wind","data-cold","data-hot"]});
   resize(); start();
 })();
