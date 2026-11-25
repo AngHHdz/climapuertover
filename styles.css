@@ -539,3 +539,23 @@ body[data-weather=fog-night]{--amb:#1a2a38}
 .scene-sky::after{content:"";position:absolute;inset:0;opacity:0;transition:opacity 1.6s;background:linear-gradient(160deg,rgba(140,195,255,.3),rgba(200,230,255,.12) 55%,rgba(110,160,230,.28))}
 .weather-board[data-cold="1"] .scene-sky::after{opacity:1}
 .weather-board[data-hot="1"] .scene-sky::after{opacity:1;background:linear-gradient(160deg,rgba(255,170,70,.22),rgba(255,210,120,.08) 55%,rgba(255,140,60,.2))}
+
+
+/* Gráfica de rachas por hora · próximas 24 horas */
+.hourly-gust-section{margin:16px 0 22px;padding:18px 20px 16px;border:1px solid rgba(207,235,248,.18);border-radius:18px;background:linear-gradient(135deg,rgba(9,31,47,.88),rgba(17,51,69,.78));box-shadow:0 14px 38px rgba(0,0,0,.16);color:#f4fbff;overflow:hidden}
+.hourly-gust-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:14px}
+.hourly-gust-kicker{font-size:9px;font-weight:800;letter-spacing:.16em;color:#9bc9dc}
+.hourly-gust-heading h2{margin:3px 0 0;font:700 23px "Barlow Condensed",Manrope,sans-serif}
+.hourly-gust-heading p{margin:2px 0 0;color:rgba(225,243,251,.65);font-size:11px}
+#hourly-gust-summary{font-size:12px;color:#e8f6fc;text-align:right}
+.hourly-gust-legend{display:flex;flex-wrap:wrap;gap:12px;margin:13px 0 4px;color:rgba(229,244,251,.7);font-size:9px}
+.hourly-gust-legend span{display:flex;align-items:center;gap:5px}
+.hourly-gust-legend i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.gust-green{background:#7fd1a0}.gust-yellow{background:#f0c04a}.gust-red{background:#ef7b72}
+.hourly-gust-chart{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));align-items:end;gap:5px;min-height:142px;padding:20px 7px 2px;overflow-x:auto;scrollbar-width:thin}
+.gust-hour{height:118px;min-width:0;display:grid;grid-template-rows:14px minmax(0,1fr) 14px;align-items:end;text-align:center}
+.gust-hour-value{font-size:9px;line-height:14px;color:#eaf6fb;font-weight:700}
+.gust-hour-track{height:100%;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid rgba(218,239,248,.24);background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(255,255,255,.005))}
+.gust-hour-track i{display:block;width:100%;max-width:25px;min-height:3px;border-radius:4px 4px 0 0;box-shadow:0 0 12px rgba(255,255,255,.08)}
+.gust-hour-label{font-size:8px;line-height:14px;color:rgba(216,237,247,.65)}
+@media(max-width:680px){.hourly-gust-section{margin:12px 0 18px;padding:14px 11px 12px;border-radius:15px}.hourly-gust-heading h2{font-size:21px}.hourly-gust-heading p{font-size:10px}#hourly-gust-summary{font-size:10px;max-width:45%}.hourly-gust-chart{grid-template-columns:repeat(24,24px);gap:4px;min-height:132px;padding-left:2px;padding-right:2px}.gust-hour{height:108px}.gust-hour-value{font-size:8px}}
