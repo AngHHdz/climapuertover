@@ -1087,3 +1087,94 @@ body[data-weather="fog-night"] .scene-photo{filter:brightness(.24) saturate(.5) 
  .current-weather>.quick-stats>.stat-block>span{font-size:8px!important}
  .current-weather>.quick-stats>.stat-block>b{font-size:14px!important}
 }
+
+ 
+/* ── Pulido de condiciones marítimas: tipografía centrada y valores legibles ── */
+.marine-card{
+ text-align:center!important;
+}
+.marine-heading{
+ position:relative!important;
+ display:flex!important;
+ justify-content:center!important;
+ align-items:center!important;
+ min-height:34px!important;
+ margin-bottom:10px!important;
+}
+.marine-heading>div{
+ width:100%!important;
+ text-align:center!important;
+}
+.marine-heading>div small{
+ font-size:9px!important;
+ letter-spacing:.12em!important;
+}
+.marine-heading h2{
+ font-size:18px!important;
+ text-align:center!important;
+}
+.marine-state{
+ position:absolute!important;
+ right:0!important;
+ top:0!important;
+}
+.marine-metrics>div{
+ display:flex!important;
+ flex-direction:column!important;
+ justify-content:center!important;
+ align-items:center!important;
+ min-height:54px!important;
+ padding:8px 6px!important;
+ text-align:center!important;
+}
+.marine-metrics small{
+ width:100%!important;
+ font-size:9px!important;
+ line-height:1.25!important;
+ white-space:normal!important;
+ text-align:center!important;
+}
+.marine-metrics b{
+ font-size:18px!important;
+ line-height:1.2!important;
+ margin-top:5px!important;
+ text-align:center!important;
+}
+.marine-footer{
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:3px!important;
+ margin-top:8px!important;
+ font-size:8px!important;
+ line-height:1.35!important;
+ text-align:center!important;
+}
+.marine-footer span{width:100%!important;text-align:center!important}
+.marine-hourly{
+ gap:5px!important;
+}
+.marine-hourly>div{
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:2px!important;
+ text-align:center!important;
+}
+.marine-hourly small{
+ font-size:10px!important;
+ text-align:center!important;
+}
+.marine-hourly b{
+ font-size:14px!important;
+ line-height:1.2!important;
+ text-align:center!important;
+}
+@media(max-width:680px){
+ .marine-heading{padding-top:0!important;padding-right:0!important}
+ .marine-heading h2{font-size:17px!important}
+ .marine-metrics b{font-size:17px!important}
+ .marine-hourly b{font-size:13px!important}
+}
