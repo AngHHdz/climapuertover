@@ -8,21 +8,6 @@
     const date=new Date(value);
     return Number.isNaN(date.getTime())?String(value):date.toLocaleString("es-MX",{timeZone:"America/Mexico_City",dateStyle:"short",timeStyle:"short"});
   };
-  const aisUrl=ship=>{
-    const id=String(ship.imo||"").trim();
-    const mmsi=String(ship.mmsi||"").trim();
-    if(/^\d{7}$/.test(id))return "https://www.marinetraffic.com/en/ais/details/ships/imo:"+encodeURIComponent(id);
-    if(/^\d{9}$/.test(mmsi))return "https://www.marinetraffic.com/en/ais/details/ships/mmsi:"+encodeURIComponent(mmsi);
-    return "https://www.marinetraffic.com/en/ais/search/?term="+encodeURIComponent(ship.buque||"");
-  };
-  function selectVessel(ship){
-    const panel=$("auto-vessel-selected");
-    if(!panel)return;
-    const imo=/^\d{7}$/.test(String(ship.imo||""))?ship.imo:"Pendiente de confirmar";
-    const mmsi=/^\d{9}$/.test(String(ship.mmsi||""))?ship.mmsi:"Pendiente de confirmar";
-    panel.innerHTML='<div class="auto-selected-copy"><small>BUQUE SELECCIONADO</small><strong>'+esc(ship.buque||"Buque")+'</strong><span>IMO: '+esc(imo)+' · MMSI: '+esc(mmsi)+'</span></div><a class="auto-selected-link" href="'+esc(aisUrl(ship))+'" target="_blank" rel="noopener">Localizar en MarineTraffic ↗</a>';
-    panel.hidden=false;
-  }
   async function loadAutomotiveVessels(){
     const list=$("auto-vessel-list"),count=$("auto-vessel-count"),updated=$("auto-vessel-updated");
     if(!list)return;
@@ -37,7 +22,7 @@
         list.innerHTML='<div class="auto-vessel-empty">No hay buques con carga automotriz registrados en la última consulta.</div>';
         return;
       }
-      list.innerHTML=data.buques.map((ship,index)=>`
+      list.innerHTML=data.buques.map(ship=>`
         <article class="auto-vessel-card">
           <div class="auto-vessel-table-wrap"><table class="auto-vessel-table" aria-label="Datos operativos de ${esc(ship.buque)}">
             <thead><tr><th>Viaje</th><th>Buque</th><th>Muelle</th><th>Agencia</th><th>Fecha</th><th>Maniobrista</th><th>Descripción Carga</th></tr></thead>
