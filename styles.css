@@ -1365,5 +1365,5 @@ main.page>.weather-board .current-weather>.temperature{text-align:left!important
 }
 main.page>.weather-board .current-weather>.temperature{text-align:center!important}
 @media(min-width:1101px){
- main.page>.weather-board>.hero-visual{translate:-40px 0}
+ main.page>.weather-board>.hero-visual{translate:-60px 0}
 }
