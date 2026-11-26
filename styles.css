@@ -1380,7 +1380,15 @@ main.page>.weather-board{--B:main.page>.weather-board}
 .auto-vessels-summary strong{font-family:"Barlow Condensed",sans-serif;font-size:42px;line-height:.9;color:#fff}
 .auto-vessels-summary span{font-size:9px;letter-spacing:.13em;font-weight:800;color:#a8c6d4;margin-top:6px}
 .auto-vessels-summary small{font-size:9px;color:rgba(230,242,248,.55);margin-top:5px}
-.auto-vessels-content{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.auto-vessels-content{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:16px;align-items:stretch}
+.auto-vessel-list{min-height:420px;padding:14px;border:1px solid rgba(211,232,244,.14);border-radius:17px;background:rgba(255,255,255,.045);align-content:start}
+.auto-vessel-card{padding:0;border:0;border-radius:10px;background:transparent;min-width:0}
+.auto-vessel-table-wrap{width:100%;overflow:visible}
+.auto-vessel-table{font-size:clamp(9px,.82vw,11px)}
+.auto-vessel-table th,.auto-vessel-table td{padding:10px 5px}
+.auto-vessel-map-card{height:420px;display:flex;flex-direction:column}
+.auto-vessel-map{height:auto;min-height:0;flex:1}
+
 .auto-vessel-list{display:flex;flex-direction:column;gap:9px;min-width:0}
 .auto-vessel-card{padding:13px 15px;border:1px solid rgba(211,232,244,.14);border-radius:15px;background:rgba(255,255,255,.055);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px}
 .auto-vessel-name{font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:700;letter-spacing:.025em;color:#fff}
