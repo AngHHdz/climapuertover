@@ -7,7 +7,7 @@
 <link rel="shortcut icon" href="favicon.svg?v=crab-animated-20261125">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=port-cloud-legend-fognight-20261126">
+<link rel="stylesheet" href="styles.css?v=marine-panel-veracruz-20261126">
 </head>
 <body data-weather="clear-day">
 <main class="page">
@@ -37,6 +37,7 @@
     <div class="forecast-strip" id="hourly"><div class="empty-state">Cargando pronóstico horario…</div></div>
   </section>
   <section class="glass"><div class="card-head" id="daily-title">Pronóstico de 5 días</div><div id="daily" class="daily-list"><div class="empty-state">Cargando pronóstico diario…</div></div></section>
+  <section class="glass marine-card" aria-label="Condiciones marítimas del Puerto de Veracruz"><div class="marine-heading"><div><small>CONDICIONES MARÍTIMAS · GOLFO DE MÉXICO</small><h2>Oleaje y marejada</h2></div><span id="marine-state" class="marine-state">Consultando…</span></div><div class="marine-metrics"><div><small>Oleaje significativo</small><b id="marine-wave">-- m</b></div><div><small>Mar de fondo</small><b id="marine-swell">-- m</b></div><div><small>Dirección del oleaje</small><b id="marine-direction">--</b></div><div><small>Periodo</small><b id="marine-period">-- s</b></div></div><div class="marine-footer"><span id="marine-updated">Consultando Marine API…</span><span>Datos de Open-Meteo Marine · pronóstico, no aviso náutico</span></div><div id="marine-hourly" class="marine-hourly" aria-label="Pronóstico horario de oleaje"></div></section>
 </aside>
 <section class="hourly-gust-section" aria-label="Rachas de viento por hora">
   <div class="hourly-gust-heading"><div><span class="hourly-gust-kicker">PRONÓSTICO DE VIENTO</span><h2>Rachas por hora</h2><p>Próximas 24 horas · km/h</p></div><strong id="hourly-gust-summary">Calculando…</strong></div>
@@ -75,5 +76,5 @@
 </section>
 <footer><span>CLIMAPUERTO · PUERTO DE VERACRUZ</span><span>DATOS METEOROLÓGICOS: <a href="https://open-meteo.com/" target="_blank" rel="noopener">OPEN-METEO</a> · ACTUALIZACIÓN AUTOMÁTICA</span></footer>
 </main>
-<script src="config.js"></script><script src="app.js?v=port-cloud-legend-fognight-20261126"></script><script src="fx.js?v=solar-twilight-port-20261125"></script>
+<script src="config.js"></script><script src="app.js?v=marine-panel-veracruz-20261126"></script><script src="fx.js?v=solar-twilight-port-20261125"></script>
 </body></html>
