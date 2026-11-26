@@ -1302,3 +1302,23 @@ body[data-weather="fog-night"] .scene-photo{filter:brightness(.24) saturate(.5) 
  .top-left,.top-right{display:contents}
  .board-top{display:flex;flex-wrap:wrap}
 }
+
+/* Ancho de encabezado por zonas con wrappers reales */
+@media(min-width:1101px){
+ .board-top{display:grid!important}
+ .board-top>.top-left{grid-column:1;grid-row:1;display:flex!important}
+ .board-top>.port-status-strip{grid-column:2;grid-row:1}
+ .board-top>.grow{display:none!important}
+ .board-top>.top-right{grid-column:3;grid-row:1;display:flex!important}
+}
+@media(min-width:681px) and (max-width:1100px){
+ .board-top{display:flex!important}
+ .board-top>.top-left{display:flex!important;order:1}
+ .board-top>.top-right{display:flex!important;order:2}
+ .board-top>.port-status-strip{order:3}
+ .board-top>.grow{display:none!important}
+}
+@media(max-width:680px){
+ .board-top>.top-left,.board-top>.top-right{display:contents!important}
+ .board-top{display:flex!important}
+}
