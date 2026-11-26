@@ -71,7 +71,7 @@
     const snow=/nieve|aguanieve/.test(text);
     const rain=storm||snow||/lluv|llovizna|chubasc|precipit/.test(text);
     const fog=/niebla|neblina/.test(text);
-    const sky=/parcialmente|nubes y claros|intervalos/.test(text)?"partly":/nublado|cubierto|nuboso/.test(text)?"cloudy":"clear";
+    const sky=/parcialmente|nubes y claros|intervalos/.test(text)?"partly":/mayormente|nublado|cubierto|nuboso/.test(text)?"cloudy":"clear";
     const windy=wind>=WIND_KMH||gust>=GUST_KMH;
     // No activar "frío" solo porque la sensación térmica baje si la temperatura ambiente sigue templada.
     const cold=snow||(Number.isFinite(t)&&(t<=COLD_C||(t<=COLD_TEMP_LIMIT_C&&Number.isFinite(f)&&f<=COLD_FEEL_C)));
@@ -117,13 +117,13 @@
   const isRainCode=code=>(code>=51&&code<=67)||(code>=80&&code<=82);
   const isDryCode=code=>code<=3||code===45||code===48;
   const rainByMm=mm=>mm<0.5?"Llovizna":mm<2.5?"Lluvia ligera":mm<7.6?"Lluvia":"Lluvia intensa";
-  // Ajusta el código WMO con la precipitación real (mm) y la nubosidad del mismo instante.
+  // Ajusta la condición según precipitación y porcentaje de nubosidad del mismo instante.
+  const skyLabel=c=>c<10?"Despejado":c<30?"Principalmente despejado":c<55?"Nubes y claros":c<75?"Parcialmente nublado":c<90?"Mayormente nublado":"Nublado";
   function refine(rawCode,mm,cloud){
-    const code=num(rawCode);
-    if(isRainCode(code)&&Number.isFinite(mm)&&mm<=0.05&&Number.isFinite(cloud)){
-      return cloud>=85?"Nublado":cloud>=35?"Nubes y claros":"Despejado";
-    }
+    const code=num(rawCode),hasCloud=Number.isFinite(cloud);
+    if(isRainCode(code)&&Number.isFinite(mm)&&mm<=0.05&&hasCloud)return skyLabel(cloud);
     if(isDryCode(code)&&Number.isFinite(mm)&&mm>0.05)return rainByMm(mm);
+    if(code<=3&&hasCloud)return skyLabel(cloud);
     return describe(rawCode);
   }
   function refineDaily(rawCode,sum,prob){
@@ -274,6 +274,12 @@
     const label=$("connection-label");if(label)label.style.color="#9bd6b1";
   }
   const WET=/lluv|llovizna|chubasc|torment|aguanieve|nieve/;
+  // Alinea los iconos horarios con el amanecer y atardecer calculados para el puerto.
+  function hourIsDay(item){
+    const raw=String(item.timestamp||"");
+    const d=new Date(/(?:Z|[+-]\d{2}:?\d{2})$/.test(raw)?raw:raw+"-06:00");
+    return Number.isNaN(d.getTime())?item.is_day!==0:isPortDay(d);
+  }
   function hourText(item){
     const m=String(item.timestamp||"").match(/T(\d{2}):/);
     if(m){const h=Number(m[1]);return (h%12||12)+(h<12?"a.m.":"p.m.");}
@@ -303,7 +309,7 @@
     if(!items.length){host.innerHTML='<div class="empty-state">Pronóstico horario no disponible.</div>';return;}
     host.innerHTML=items.slice(0,12).map((item,i)=>{
       const desc=toSpanishCondition(item.description||item.condition||"");
-      const icon=weatherImage(desc,Number(item.wind_kmh)||0,item.is_day!==0,Number(item.gust_kmh??item.wind_gust)||0,item.temperature_c,item.feels_like_c);
+      const icon=weatherImage(desc,Number(item.wind_kmh)||0,hourIsDay(item),Number(item.gust_kmh??item.wind_gust)||0,item.temperature_c,item.feels_like_c);
       const label=i===0?"Ahora":hourText(item);
       return '<div class="hour-card'+(i===0?' is-now':'')+'"><span>'+label+'</span><img src="'+icon+'" alt="" title="'+desc+'" loading="lazy"><b>'+fmtTemp(item.temperature_c??item.temperature)+'</b><small>'+fmtWind(item.wind_kmh,"")+'<em> km/h</em></small></div>';
     }).join("");
