@@ -666,3 +666,20 @@ body[data-weather="fog-night"]::before{filter:blur(24px) brightness(.16) saturat
 @media(prefers-reduced-motion:reduce){.scene-photo,body::before{transition:none}}
 
 body[data-weather="fog-night"] .scene-photo{filter:brightness(.24) saturate(.5) contrast(.95) hue-rotate(12deg)}
+
+/* ── Condiciones marítimas integradas en el tablero principal ── */
+.marine-card{padding:13px 16px 12px}
+.marine-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.marine-heading small{display:block;color:#9bc9dc;font-size:8px;font-weight:800;letter-spacing:.13em}
+.marine-heading h2{margin:3px 0 0;font-size:17px;font-weight:700}
+.marine-state{flex:0 0 auto;padding:5px 9px;border-radius:20px;background:rgba(107,194,224,.17);border:1px solid rgba(173,226,244,.2);font-size:10px;font-weight:700}
+.marine-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.marine-metrics>div{min-width:0;padding:8px 9px;border-radius:10px;background:rgba(4,25,39,.2);border:1px solid rgba(255,255,255,.1)}
+.marine-metrics small{display:block;font-size:9px;color:var(--mut);white-space:nowrap}
+.marine-metrics b{display:block;margin-top:3px;font-size:15px;font-weight:700;white-space:nowrap}
+.marine-footer{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:8px;color:rgba(231,244,250,.62)}
+.marine-hourly{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,.12)}
+.marine-hourly>div{text-align:center;min-width:0}
+.marine-hourly small{display:block;font-size:9px;color:var(--mut)}
+.marine-hourly b{display:block;font-size:11px;margin-top:2px}
+@media(max-width:680px){.marine-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.marine-footer{flex-direction:column;gap:3px}.marine-hourly{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:8px}}
