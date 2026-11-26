@@ -810,3 +810,47 @@ body[data-weather="fog-night"] .scene-photo{filter:brightness(.24) saturate(.5) 
 /* Movimiento ambiental conservado, sin ampliar la fotografía fuera del tablero */
 @keyframes drift-contained{from{transform:scale(1.04) translate3d(-.35%,0,0)}to{transform:scale(1.04) translate3d(.35%,-.25%,0)}}
 @media(min-width:901px){.weather-board{overflow:hidden!important}.scene-photo{transform:scale(1.04)!important;animation:drift-contained 55s ease-in-out infinite alternate!important;border-radius:inherit!important}}
+
+
+/* Centrar el bloque meteorológico con el mismo eje que las tres tarjetas de métricas */
+@media(min-width:681px){
+ .current-weather{
+  width:min(100%,470px)!important;
+  max-width:470px!important;
+  min-width:0!important;
+  justify-self:center!important;
+  margin-inline:auto!important;
+  text-align:center!important;
+  align-items:center!important;
+ }
+ .current-weather>.temperature,
+ .current-weather>h1,
+ .current-weather>.place-sub,
+ .current-weather>.hero-clock,
+ .current-weather>.meta,
+ .current-weather>.feels-line,
+ .current-weather>.weather-timestamps{
+  justify-self:center!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+  text-align:center!important;
+ }
+ .current-weather>.temperature{width:100%!important}
+ .current-weather>.hero-clock{width:max-content!important;max-width:100%!important}
+ .current-weather>.quick-stats{
+  width:100%!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ }
+ .current-weather>.weather-timestamps{justify-content:center!important}
+}
+@media(max-width:680px){
+ .current-weather{padding-inline:10px!important;text-align:center!important;align-items:center!important}
+ .current-weather>.temperature,.current-weather>h1,.current-weather>.place-sub,
+ .current-weather>.hero-clock,.current-weather>.meta,.current-weather>.feels-line{
+  margin-left:auto!important;margin-right:auto!important;text-align:center!important
+ }
+ .current-weather>.quick-stats{width:100%!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ .current-weather>.weather-timestamps{justify-content:center!important;text-align:center!important}
+}
