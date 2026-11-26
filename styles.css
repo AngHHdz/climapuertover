@@ -945,7 +945,7 @@ body[data-weather="fog-night"] .scene-photo{filter:brightness(.24) saturate(.5) 
   min-width:0!important;
   margin:0 0 0 4%!important;
   padding:8px 0!important;
-  transform:none!important;
+  
   left:auto!important;
   right:auto!important;
   text-align:center!important;
@@ -981,7 +981,7 @@ body[data-weather="fog-night"] .scene-photo{filter:brightness(.24) saturate(.5) 
   width:clamp(220px,19vw,285px)!important;
   max-height:310px!important;
   margin:0 4% 0 0!important;
-  transform:none!important;
+  
   left:auto!important;
   right:auto!important;
   z-index:4!important;
@@ -998,7 +998,7 @@ body[data-weather="fog-night"] .scene-photo{filter:brightness(.24) saturate(.5) 
   max-width:470px!important;
   min-width:0!important;
   margin:0 0 0 2%!important;
-  transform:none!important;
+  
   left:auto!important;
   right:auto!important;
  }
@@ -1008,6 +1008,6 @@ body[data-weather="fog-night"] .scene-photo{filter:brightness(.24) saturate(.5) 
   align-self:center!important;
   width:clamp(175px,20vw,225px)!important;
   margin:0 1% 0 0!important;
-  transform:none!important;
+  
  }
 }
