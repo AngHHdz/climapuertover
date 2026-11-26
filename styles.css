@@ -1224,25 +1224,81 @@ body[data-weather="fog-night"] .scene-photo{filter:brightness(.24) saturate(.5) 
 }
 
 
-/* Ajuste fino: la tarjeta de 5 días termina al nivel del último día,
-   sin estirarse para rellenar todo el espacio vertical disponible. */
-@media (min-width:901px){
-  .weather-board{
-    height:min(720px,calc(100vh - 24px))!important;
-    min-height:540px!important;
-    grid-template-rows:34px minmax(0,1fr) 126px!important;
-  }
-  .weather-board>.side>.glass:nth-child(2){
-    flex:0 0 auto!important;
-    align-self:stretch!important;
-    height:max-content!important;
-    min-height:0!important;
-    overflow:visible!important;
-  }
+
+
+/* ═══ Layout profesional v2: sin alturas fijas, sin superposiciones; animaciones intactas ═══ */
+.top-left,.top-right{display:contents}
+.marine-heading{text-align:left}
+
+/* Escritorio */
+@media(min-width:1101px){
+ body{padding:14px 16px 24px}
+ .page{width:min(1480px,100%)}
+ .weather-board{
+  height:auto!important;min-height:0!important;overflow:hidden;
+  padding:20px 30px 28px;border-radius:28px;
+  grid-template-columns:minmax(300px,1fr) minmax(230px,.78fr) minmax(400px,.98fr)!important;
+  grid-template-rows:auto minmax(0,1fr) auto!important;
+  grid-template-areas:"top top top" "hero mascot side" "gust gust side"!important;
+  gap:16px 26px;
+ }
+ .board-top{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px 20px;min-height:0;padding:0 0 4px;font-size:11px}
+ .top-left{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;min-width:0}
+ .top-right{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 16px;min-width:0}
+ .port-status-strip{position:static!important;transform:none!important;margin:0;width:330px;min-width:330px}
+ .board-top .grow,.date-line{display:none}
+ .current-weather{grid-area:hero;align-self:center;align-items:flex-start;text-align:left;max-width:480px;padding:0}
+ .temperature{font-size:clamp(96px,9vw,136px)}
+ .current-weather h1{font-size:clamp(30px,2.8vw,40px);margin:14px 0 4px}
+ .place-sub{font-size:14px;margin-top:2px}
+ .hero-clock{margin:12px 0 8px;padding:8px 12px}
+ .meta{margin-top:6px;font-size:12px}
+ .feels-line{margin-top:6px;font-size:16px}
+ .quick-stats{gap:8px;margin-top:18px}
+ .stat-block{padding:10px;text-align:left}
+ .stat-block b{font-size:clamp(15px,1.3vw,18px)}
+ .weather-timestamps{margin-top:10px;font-size:9px}
+ .hero-visual{grid-area:mascot;align-self:center;justify-self:center;width:clamp(220px,22vw,320px);max-height:none}
+ .side{grid-area:side;align-self:stretch;display:flex;flex-direction:column;justify-content:flex-start;gap:12px;min-height:0;overflow:visible!important}
+ .side>.glass{flex:0 0 auto;min-height:0}
+ .side>.glass:nth-child(2){flex:0 0 auto!important;height:auto!important;min-height:0;overflow:visible!important}
+ .glass{padding:14px 16px 13px;border-radius:18px}
+ .card-head{font-size:13px}
+ .forecast-strip{padding-top:10px}
+ .hour-card{flex:1 0 48px;min-width:48px}
+ .hour-card img{width:36px;height:36px}
+ .day-row{padding:5px 0}
+ .daily-list{padding-top:5px}
+ .day-wind-info{font-size:8px;line-height:1.15}
+ .marine-card{padding:14px 16px 13px}
+ .marine-heading h2{font-size:18px}
+ .marine-metrics b{font-size:16px}
+ .weather-board>.hourly-gust-section{grid-area:gust;align-self:end;margin:0;padding:14px 18px 12px}
+ .hourly-gust-chart{height:auto;min-height:130px;padding:16px 6px 0;gap:5px}
+ .gust-hour{height:112px;grid-template-rows:12px minmax(0,1fr) 14px}
+ .gust-hour-value{font-size:9px}
+ .gust-hour-label{font-size:10px}
 }
-@media (min-width:901px) and (max-height:700px){
-  .weather-board{
-    height:calc(100vh - 18px)!important;
-    min-height:500px!important;
-  }
+
+/* Tableta */
+@media(min-width:681px) and (max-width:1100px){
+ .weather-board{height:auto!important;min-height:0!important;grid-template-rows:auto auto auto auto!important;grid-template-areas:"top top" "hero mascot" "side side" "gust gust"!important}
+ .weather-board>.hourly-gust-section{grid-area:gust;margin:0}
+ .side{align-self:stretch;display:flex;flex-direction:column;overflow:visible!important}
+ .side>*{min-width:0}
+ .marine-card{grid-column:1 / -1}
+ .marine-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .marine-metrics small,.marine-metrics b{white-space:normal}
+ .board-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;min-height:0;gap:10px 16px}
+ .top-left{display:flex;align-items:center;gap:16px;order:1}
+ .top-right{display:flex;align-items:center;gap:14px;order:2}
+ .port-status-strip{position:static!important;transform:none!important;order:3;flex:0 0 100%;width:100%;min-width:0;max-width:460px;margin:2px auto 0}
+ .board-top .grow,.date-line{display:none}
+ .side{align-items:stretch}
+}
+
+/* Móvil: conserva el flujo vertical existente */
+@media(max-width:680px){
+ .top-left,.top-right{display:contents}
+ .board-top{display:flex;flex-wrap:wrap}
 }
