@@ -1365,6 +1365,6 @@ main.page>.weather-board{--B:main.page>.weather-board}
 }
 
 /* Mascota recorrida a la izquierda (translate no pisa la animación de flotar) */
-@media(min-width:1101px){
+@media(min-width:1150px){
  main.page>.weather-board>.hero-visual{translate:-80px 0}
 }
