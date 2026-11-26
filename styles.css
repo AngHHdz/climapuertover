@@ -664,3 +664,5 @@ body[data-weather="rain-night"]::before{filter:blur(24px) brightness(.1) saturat
 body[data-weather="storm-night"]::before{filter:blur(24px) brightness(.07) saturate(.45) hue-rotate(20deg)}
 body[data-weather="fog-night"]::before{filter:blur(24px) brightness(.16) saturate(.4)}
 @media(prefers-reduced-motion:reduce){.scene-photo,body::before{transition:none}}
+
+body[data-weather="fog-night"] .scene-photo{filter:brightness(.24) saturate(.5) contrast(.95) hue-rotate(12deg)}
