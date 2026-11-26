@@ -747,3 +747,62 @@ body[data-weather="fog-night"] .scene-photo{filter:brightness(.24) saturate(.5) 
  .marine-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
  .marine-hourly{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+/* ── Composición final basada en la referencia: oleaje en columna derecha, rachas abajo a la izquierda ── */
+@media(min-width:901px){
+ body{padding:10px 10px 14px}
+ .page{width:min(1500px,100%)}
+ .weather-board{
+  display:grid!important;
+  grid-template-columns:minmax(0,1.18fr) minmax(390px,.82fr)!important;
+  grid-template-rows:34px minmax(0,1fr) 142px!important;
+  grid-template-areas:"top top" "hero side" "gust side"!important;
+  gap:10px 14px!important;
+  height:min(720px,calc(100vh - 24px))!important;
+  min-height:540px!important;
+  padding:15px 20px 14px!important;
+  overflow:hidden!important;
+  border-radius:26px!important;
+ }
+ .scene-sky,.scene-photo,.scene-fx,.scene-vig{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important}
+ .scene-photo{transform:none!important;animation:none!important;border-radius:inherit!important}
+ .board-top{grid-area:top!important;min-width:0;z-index:5}
+ .current-weather{grid-area:hero!important;align-self:center!important;justify-self:start!important;width:56%!important;max-width:430px!important;min-width:260px!important;padding:0!important}
+ .hero-visual{grid-area:hero!important;align-self:center!important;justify-self:end!important;width:clamp(185px,22vw,290px)!important;max-height:300px!important;margin:0 2% 0 0!important;z-index:4!important;pointer-events:none}
+ .side{grid-area:side!important;align-self:stretch!important;display:flex!important;flex-direction:column!important;gap:8px!important;min-width:0!important;overflow:hidden}
+ .side>.glass{flex:0 0 auto;min-height:0;padding:11px 13px 9px!important}
+ .side>.glass:nth-child(2){flex:1 1 auto;min-height:0;overflow:hidden}
+ .side .marine-card{flex:0 0 auto!important;padding:10px 12px 8px!important}
+ .marine-heading{margin-bottom:6px!important}
+ .marine-heading h2{font-size:15px!important}
+ .marine-metrics{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important}
+ .marine-metrics>div{padding:6px 7px!important}
+ .marine-metrics small{font-size:8px!important}
+ .marine-metrics b{font-size:13px!important}
+ .marine-footer{font-size:7px!important;margin-top:5px!important}
+ .marine-hourly{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:3px!important;margin-top:6px!important;padding-top:5px!important}
+ .marine-hourly small{font-size:8px!important}.marine-hourly b{font-size:10px!important}
+ .weather-board>.hourly-gust-section{grid-area:gust!important;grid-column:auto!important;grid-row:auto!important;align-self:stretch!important;min-width:0!important;margin:0!important;padding:9px 12px 7px!important;overflow:hidden}
+ .hourly-gust-heading h2{font-size:19px!important}.hourly-gust-heading p{font-size:9px!important}
+ .hourly-gust-legend{margin:5px 0 0!important;font-size:8px!important}
+ .hourly-gust-chart{height:83px!important;min-height:83px!important;padding:8px 3px 0!important;gap:3px!important;overflow:hidden!important}
+ .gust-hour{height:72px!important}
+ .gust-hour-value{font-size:8px!important}.gust-hour-label{font-size:9px!important}
+}
+@media(min-width:901px) and (max-height:700px){
+ .weather-board{height:calc(100vh - 18px)!important;min-height:500px!important;grid-template-rows:30px minmax(0,1fr) 125px!important}
+ .current-weather h1{margin-top:8px!important}
+ .hero-clock{margin:5px 0 6px!important}
+ .quick-stats{margin-top:10px!important}
+ .updated{margin-top:7px!important}
+ .hero-visual{width:clamp(160px,19vw,235px)!important}
+ .hourly-gust-chart{height:72px!important;min-height:72px!important}
+ .gust-hour{height:62px!important}
+}
+@media(max-width:900px){
+ .weather-board{height:auto!important;min-height:0!important;overflow:hidden!important;grid-template-areas:"top" "hero" "mascot" "side" "gust"!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important}
+ .side{grid-area:side!important;display:flex!important;flex-direction:column!important;overflow:visible!important}
+ .weather-board>.hourly-gust-section{grid-area:gust!important;grid-column:1!important;grid-row:auto!important}
+ .hero-visual{grid-area:mascot!important}
+ .scene-photo{transform:none!important;animation:none!important}
+}
