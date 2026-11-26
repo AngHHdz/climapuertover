@@ -862,3 +862,11 @@ body[data-weather="fog-night"] .scene-photo{filter:brightness(.24) saturate(.5) 
 @media(min-width:681px) and (max-width:900px){
  .current-weather{transform:translateX(-24px)!important}
 }
+
+/* Ajuste fino: mover más a la izquierda el bloque completo, lejos de la mascota */
+@media(min-width:1200px){
+ .current-weather{transform:translateX(clamp(-130px,-7vw,-100px))!important}
+}
+@media(min-width:901px) and (max-width:1199px){
+ .current-weather{transform:translateX(-82px)!important}
+}
