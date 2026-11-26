@@ -1011,3 +1011,79 @@ body[data-weather="fog-night"] .scene-photo{filter:brightness(.24) saturate(.5) 
   
  }
 }
+
+
+/* ── Refinamiento de métricas y movimiento independiente de la mascota ── */
+@keyframes mascot-bob{
+ 0%,100%{translate:0 0}
+ 50%{translate:0 -9px}
+}
+@media(min-width:681px){
+ .hero-visual{
+  animation:mascot-bob 5.5s ease-in-out infinite!important;
+  will-change:translate;
+ }
+ .current-weather>.quick-stats{
+  gap:6px!important;
+  margin-top:9px!important;
+ }
+ .current-weather>.quick-stats>.stat-block{
+  box-sizing:border-box!important;
+  min-height:64px!important;
+  padding:6px 8px!important;
+  grid-template-columns:19px minmax(0,1fr)!important;
+  grid-template-rows:auto auto auto!important;
+  column-gap:6px!important;
+  row-gap:1px!important;
+  align-content:center!important;
+  border-radius:12px!important;
+ }
+ .current-weather>.quick-stats>.stat-block>.stat-icon{
+  grid-column:1!important;
+  grid-row:1 / span 3!important;
+  width:18px!important;
+  height:18px!important;
+  align-self:center!important;
+ }
+ .current-weather>.quick-stats>.stat-block>span{
+  grid-column:2!important;
+  grid-row:1!important;
+  justify-self:center!important;
+  align-self:end!important;
+  font-size:9px!important;
+  line-height:1.15!important;
+  white-space:nowrap!important;
+ }
+ .current-weather>.quick-stats>.stat-block>b{
+  grid-column:2!important;
+  grid-row:2!important;
+  justify-self:center!important;
+  font-size:15px!important;
+  line-height:1.15!important;
+ }
+ .current-weather>.quick-stats>.stat-block>small{
+  grid-column:2!important;
+  grid-row:3!important;
+  justify-self:center!important;
+  align-self:start!important;
+  font-size:8px!important;
+  line-height:1.15!important;
+  text-align:center!important;
+ }
+ .current-weather>.quick-stats>.stat-block>small strong{
+  display:inline!important;
+  margin:0 0 0 2px!important;
+  font-size:inherit!important;
+ }
+ .current-weather>.weather-timestamps{
+  margin-top:6px!important;
+  gap:4px 10px!important;
+  font-size:8px!important;
+  line-height:1.2!important;
+ }
+}
+@media(min-width:901px) and (max-width:1199px){
+ .current-weather>.quick-stats>.stat-block{min-height:60px!important;padding:5px 6px!important}
+ .current-weather>.quick-stats>.stat-block>span{font-size:8px!important}
+ .current-weather>.quick-stats>.stat-block>b{font-size:14px!important}
+}
