@@ -43,13 +43,7 @@
             <thead><tr><th>Viaje</th><th>Buque</th><th>Muelle</th><th>Agencia</th><th>Fecha</th><th>Maniobrista</th><th>Descripción Carga</th></tr></thead>
             <tbody><tr><td>${esc(ship.viaje||"—")}</td><td>${esc(ship.buque||"—")}</td><td>${esc(ship.muelle||"—")}</td><td>${esc(ship.agencia||"—")}</td><td>${esc(ship.fecha||"—")}</td><td>${esc(ship.maniobrista||"—")}</td><td>${esc(ship.descripcionCarga||"—")}</td></tr></tbody>
           </table></div>
-          <div class="auto-vessel-actions"><span class="auto-vessel-ids">IMO: ${esc(ship.imo||"Sin asignar")} · MMSI: ${esc(ship.mmsi||"Sin asignar")}</span><button type="button" class="auto-vessel-locate" data-vessel-index="${index}">Seleccionar y localizar AIS ↗</button></div>
         </article>`).join("");
-      list.querySelectorAll("[data-vessel-index]").forEach(button=>button.addEventListener("click",()=>{
-        const ship=data.buques[Number(button.dataset.vesselIndex)];
-        selectVessel(ship);
-      }));
-      if(data.buques.length===1)selectVessel(data.buques[0]);
     }catch(error){
       console.warn("Buques automotrices:",error);
       count.textContent="—";
