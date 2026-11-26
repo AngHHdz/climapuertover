@@ -20,7 +20,10 @@
   const $ = id => document.getElementById(id);
   const set = (id, value) => { const el=$(id); if(el) el.textContent=value ?? "--"; };
   let portLogData={disponible:false,bahiaNorte:[],bahiaSur:[],actualizado:null};
-  function getBayNavigationStatus(items, type){
+  function getBayNavigationStatus(items, type, bay){
+    // CALT es la fuente primaria. Mediport solo se consulta si CALT no entregó un estado válido.
+    const caltValue=portLogData.calt?.disponible?portLogData.calt?.estados?.[bay]?.[type]?.estado:null;
+    if(["Abierto","Cerrado","Parcial"].includes(caltValue))return caltValue;
     const match=(items||[]).find(item=>{
       const event=String(item.evento||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
       return event.includes(type==="minor"?"navegacion menor":"navegacion mayor");
@@ -35,7 +38,7 @@
     const bays=[{prefix:"north",items:portLogData.bahiaNorte},{prefix:"south",items:portLogData.bahiaSur}];
     for(const bay of bays){
       for(const type of ["minor","major"]){
-        const value=getBayNavigationStatus(bay.items,type);
+        const value=getBayNavigationStatus(bay.items,type,bay.prefix==="north"?"north":"south");
         const main=$(bay.prefix+"-"+type+"-status");
         const share=$("share-"+bay.prefix+"-"+type);
         if(main){
@@ -584,8 +587,8 @@
         const statusY=548;
         text("ESTADO DE NAVEGACIÓN",40,statusY,11,"#fff",800);
         const bayRows=[
-          ["BAHÍA NORTE",getBayNavigationStatus(portLogData.bahiaNorte,"minor"),getBayNavigationStatus(portLogData.bahiaNorte,"major")],
-          ["BAHÍA SUR",getBayNavigationStatus(portLogData.bahiaSur,"minor"),getBayNavigationStatus(portLogData.bahiaSur,"major")]
+          ["BAHÍA NORTE",getBayNavigationStatus(portLogData.bahiaNorte,"minor","north"),getBayNavigationStatus(portLogData.bahiaNorte,"major","north")],
+          ["BAHÍA SUR",getBayNavigationStatus(portLogData.bahiaSur,"minor","south"),getBayNavigationStatus(portLogData.bahiaSur,"major","south")]
         ];
         const cols=[40,270,500];
         text("BAHÍA",cols[0],statusY+26,9,"rgba(232,246,253,.68)",800);
