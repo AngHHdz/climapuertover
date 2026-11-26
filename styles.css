@@ -806,3 +806,7 @@ body[data-weather="fog-night"] .scene-photo{filter:brightness(.24) saturate(.5) 
  .hero-visual{grid-area:mascot!important}
  .scene-photo{transform:none!important;animation:none!important}
 }
+
+/* Movimiento ambiental conservado, sin ampliar la fotografía fuera del tablero */
+@keyframes drift-contained{from{transform:scale(1.04) translate3d(-.35%,0,0)}to{transform:scale(1.04) translate3d(.35%,-.25%,0)}}
+@media(min-width:901px){.weather-board{overflow:hidden!important}.scene-photo{transform:scale(1.04)!important;animation:drift-contained 55s ease-in-out infinite alternate!important;border-radius:inherit!important}}
