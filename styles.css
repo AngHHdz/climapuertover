@@ -1180,3 +1180,45 @@ body[data-weather="fog-night"] .scene-photo{filter:brightness(.24) saturate(.5) 
 }
 
 .port-status-value.is-partial{color:#ffd18a}
+
+
+/* FIX: mostrar completos los cinco días del pronóstico en escritorio.
+   La tarjeta diaria estaba recortada por el alto fijo de .side y overflow:hidden. */
+@media (min-width:901px){
+  .weather-board{
+    height:max(740px, calc(100vh - 24px))!important;
+    min-height:740px!important;
+    grid-template-rows:34px minmax(0,1fr) 126px!important;
+  }
+  .weather-board>.side{
+    min-height:0!important;
+    overflow:visible!important;
+  }
+  .weather-board>.side>.glass:nth-child(2){
+    flex:1 1 auto!important;
+    min-height:0!important;
+    overflow:visible!important;
+  }
+  .weather-board .daily-list{
+    padding-top:5px!important;
+  }
+  .weather-board .day-row{
+    padding:3px 0!important;
+    grid-template-columns:48px 32px 28px minmax(48px,1fr) 28px!important;
+    gap:5px!important;
+  }
+  .weather-board .day-row img{
+    width:30px!important;
+    height:30px!important;
+  }
+  .weather-board .day-wind-info{
+    font-size:8px!important;
+    line-height:1.15!important;
+  }
+}
+@media (min-width:901px) and (max-height:700px){
+  .weather-board{
+    height:740px!important;
+    min-height:740px!important;
+  }
+}
