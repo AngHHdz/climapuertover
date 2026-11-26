@@ -855,26 +855,10 @@ body[data-weather="fog-night"] .scene-photo{filter:brightness(.24) saturate(.5) 
  .current-weather>.weather-timestamps{justify-content:center!important;text-align:center!important}
 }
 
-/* Desplazar el bloque de datos a la izquierda para separarlo visualmente del personaje */
+/* Ajuste de centrado: recuperar el eje de la mascota y equilibrar márgenes en escritorio */
 @media(min-width:901px){
- .current-weather{transform:translateX(clamp(-88px,-5vw,-52px))!important}
+ .current-weather{transform:translateX(clamp(-55px,-3vw,-30px))!important}
 }
 @media(min-width:681px) and (max-width:900px){
- .current-weather{transform:translateX(-24px)!important}
-}
-
-/* Ajuste fino: mover más a la izquierda el bloque completo, lejos de la mascota */
-@media(min-width:1200px){
- .current-weather{transform:translateX(clamp(-130px,-7vw,-100px))!important}
-}
-@media(min-width:901px) and (max-width:1199px){
- .current-weather{transform:translateX(-82px)!important}
-}
-
-/* Separación adicional entre el bloque meteorológico y el personaje */
-@media(min-width:1200px){
- .current-weather{transform:translateX(clamp(-220px,-13vw,-185px))!important}
-}
-@media(min-width:901px) and (max-width:1199px){
- .current-weather{transform:translateX(-135px)!important}
+ .current-weather{transform:translateX(-12px)!important}
 }
