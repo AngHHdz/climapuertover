@@ -1178,3 +1178,5 @@ body[data-weather="fog-night"] .scene-photo{filter:brightness(.24) saturate(.5) 
  .marine-metrics b{font-size:17px!important}
  .marine-hourly b{font-size:13px!important}
 }
+
+.port-status-value.is-partial{color:#ffd18a}
