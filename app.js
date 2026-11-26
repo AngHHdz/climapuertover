@@ -42,11 +42,11 @@
         const main=$(bay.prefix+"-"+type+"-status");
         const share=$("share-"+bay.prefix+"-"+type);
         if(main){
-          main.className="port-status-value "+(value==="Cerrado"?"is-closed":value==="Abierto"?"is-open":"is-unknown");
-          const symbol=value==="Cerrado"?"🔒":value==="Abierto"?"✓":"—";
+          main.className="port-status-value "+(value==="Cerrado"?"is-closed":value==="Abierto"?"is-open":value==="Parcial"?"is-partial":"is-unknown");
+          const symbol=value==="Cerrado"?"🔒":value==="Abierto"?"✓":value==="Parcial"?"◐":"—";
           main.innerHTML='<span class="port-status-label">'+value+'</span><span class="port-status-icon" aria-hidden="true">'+symbol+'</span>';
         }
-        if(share)share.textContent=value+(value==="Cerrado"?" 🔒":value==="Abierto"?" ✓":"");
+        if(share)share.textContent=value+(value==="Cerrado"?" 🔒":value==="Abierto"?" ✓":value==="Parcial"?" ◐":"");
       }
     }
   }
