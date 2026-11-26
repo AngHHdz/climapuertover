@@ -7,7 +7,7 @@
 <link rel="shortcut icon" href="favicon.svg?v=crab-animated-20261125">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=auto-vessels-20261126">
+<link rel="stylesheet" href="styles.css?v=auto-vessels-map-table-20261126">
 </head>
 <body data-weather="clear-day">
 <main class="page">
@@ -84,6 +84,13 @@
   </div>
   <div class="auto-vessels-content">
     <div class="auto-vessel-list" id="auto-vessel-list"><div class="auto-vessel-empty">Consultando buques automotrices…</div></div>
+    <div class="auto-vessel-map-card">
+      <div class="auto-map-title"><div><small>TRÁFICO MARÍTIMO · AIS</small><h3>Mapa del Puerto de Veracruz</h3></div><span class="auto-map-live"><i></i> MarineTraffic</span></div>
+      <div class="auto-vessel-map">
+        <iframe title="Mapa AIS MarineTraffic del Puerto de Veracruz" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" src="https://www.marinetraffic.com/en/ais/embed/zoom:16/centery:19.209/centerx:-96.133/maptype:1"></iframe>
+      </div>
+      <div class="auto-map-footer"><span>Centro de referencia: 19.2090698, -96.1344051</span><a href="https://www.marinetraffic.com/en/ais/home/centerx:-96.133/centery:19.209/zoom:16" target="_blank" rel="noopener">Abrir mapa completo ↗</a></div>
+    </div>
   </div>
   <div class="auto-vessels-source">Fuente de atraques: <a href="https://www.mediport.com.mx/mediportV2/Reportes/BuquesAtracados.aspx" target="_blank" rel="noopener">MEDI-PORT · Buques Atracados</a> <span>·</span> Actualización automática cada 30 minutos</div>
 </section>
