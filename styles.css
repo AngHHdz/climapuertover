@@ -1380,7 +1380,7 @@ main.page>.weather-board{--B:main.page>.weather-board}
 .auto-vessels-summary strong{font-family:"Barlow Condensed",sans-serif;font-size:42px;line-height:.9;color:#fff}
 .auto-vessels-summary span{font-size:9px;letter-spacing:.13em;font-weight:800;color:#a8c6d4;margin-top:6px}
 .auto-vessels-summary small{font-size:9px;color:rgba(230,242,248,.55);margin-top:5px}
-.auto-vessels-content{display:grid;grid-template-columns:minmax(270px,.78fr) minmax(0,1.4fr);gap:16px;align-items:stretch}
+.auto-vessels-content{display:block}
 .auto-vessel-list{display:flex;flex-direction:column;gap:9px;min-width:0}
 .auto-vessel-card{padding:13px 15px;border:1px solid rgba(211,232,244,.14);border-radius:15px;background:rgba(255,255,255,.055);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px}
 .auto-vessel-name{font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:700;letter-spacing:.025em;color:#fff}
@@ -1388,17 +1388,6 @@ main.page>.weather-board{--B:main.page>.weather-board}
 .auto-vessel-meta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px 13px;color:rgba(234,244,249,.67);font-size:10px}
 .auto-vessel-flag{align-self:start;padding:4px 8px;border-radius:20px;background:rgba(117,190,211,.13);color:#b8e1ed;font-size:9px;font-weight:800;letter-spacing:.06em}
 .auto-vessel-empty{padding:20px;border:1px dashed rgba(211,232,244,.2);border-radius:14px;color:rgba(234,244,249,.65);font-size:12px;text-align:center}
-.auto-vessel-map-card{min-width:0;border:1px solid rgba(211,232,244,.14);border-radius:17px;background:rgba(255,255,255,.045);overflow:hidden}
-.auto-map-title{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 15px}
-.auto-map-title h3{font-family:"Barlow Condensed",sans-serif;font-size:22px;margin:3px 0 0;color:#fff}
-.auto-map-live{font-size:10px;color:#b9d6e1;display:flex;align-items:center;gap:6px}
-.auto-map-live i{width:7px;height:7px;border-radius:50%;background:#69d8a1;box-shadow:0 0 10px rgba(105,216,161,.65)}
-.auto-vessel-map{height:370px;background:#102b3d}
-.auto-vessel-map iframe{width:100%;height:100%;border:0;display:block}
-.auto-map-footer{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 14px;font-size:10px;color:rgba(233,244,250,.62)}
-.auto-map-footer a,.auto-vessels-source a{color:#a9d8e8;text-decoration:none;font-weight:700}
-.auto-map-footer a:hover,.auto-vessels-source a:hover{text-decoration:underline}
-.auto-map-note{margin:0;padding:0 14px 12px;color:rgba(233,244,250,.48);font-size:9px;line-height:1.45}
 .auto-vessels-source{display:flex;flex-wrap:wrap;gap:5px;margin-top:15px;color:rgba(233,244,250,.48);font-size:10px}
 @media(max-width:760px){
  .auto-vessels-section{margin-top:20px;padding:20px 14px 17px;border-radius:20px}
@@ -1406,21 +1395,12 @@ main.page>.weather-board{--B:main.page>.weather-board}
  .auto-vessels-heading h2{font-size:29px}
  .auto-vessels-heading p{max-width:34ch}
  .auto-vessels-summary strong{font-size:34px}
- .auto-vessels-content{grid-template-columns:minmax(0,1fr)}
- .auto-vessel-map{height:330px}
- .auto-map-footer{align-items:flex-start;flex-direction:column;gap:6px}
 }
 
-/* Monitor automotriz: tabla fiel al reporte de MEDI-PORT y selección AIS */
+/* Monitor automotriz: tabla fiel al reporte de MEDI-PORT */
 .auto-vessel-card{padding:12px;border:1px solid rgba(255,255,255,.14);border-radius:14px;background:rgba(4,14,24,.32);min-width:0}
 .auto-vessel-table-wrap{width:100%;overflow-x:auto}
 .auto-vessel-table{width:100%;border-collapse:collapse;color:#fff;font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .auto-vessel-table th{padding:8px 9px;background:rgba(80,185,222,.28);font-weight:700;text-align:center;border:1px solid rgba(255,255,255,.22)}
 .auto-vessel-table td{padding:8px 9px;background:rgba(255,255,255,.055);text-align:center;border:1px solid rgba(255,255,255,.18)}
-.auto-vessel-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
-.auto-vessel-ids{font-size:10px;color:rgba(255,255,255,.65)}
-.auto-vessel-locate,.auto-selected-link{border:1px solid rgba(118,210,244,.4);border-radius:9px;padding:8px 11px;background:rgba(40,135,175,.2);color:#eaf8ff;font:600 11px Manrope,sans-serif;text-decoration:none;cursor:pointer}
-.auto-vessel-locate:hover,.auto-selected-link:hover{background:rgba(40,135,175,.38)}
-.auto-vessel-selected{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px;padding:12px 14px;border:1px solid rgba(118,210,244,.32);border-radius:12px;background:rgba(20,75,105,.3)}
-.auto-selected-copy{display:flex;flex-direction:column;gap:3px}.auto-selected-copy small{font-size:8px;letter-spacing:1.2px;color:#a9d9ee}.auto-selected-copy strong{font-size:15px}.auto-selected-copy span{font-size:10px;color:rgba(255,255,255,.72)}
-@media(max-width:600px){.auto-vessel-table{font-size:10px}.auto-vessel-table th,.auto-vessel-table td{padding:7px}.auto-vessel-actions{align-items:flex-start;flex-direction:column}}
+@media(max-width:600px){.auto-vessel-table{font-size:10px}.auto-vessel-table th,.auto-vessel-table td{padding:7px}}
