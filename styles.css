@@ -1410,3 +1410,17 @@ main.page>.weather-board{--B:main.page>.weather-board}
  .auto-vessel-map{height:330px}
  .auto-map-footer{align-items:flex-start;flex-direction:column;gap:6px}
 }
+
+/* Monitor automotriz: tabla fiel al reporte de MEDI-PORT y selección AIS */
+.auto-vessel-card{padding:12px;border:1px solid rgba(255,255,255,.14);border-radius:14px;background:rgba(4,14,24,.32);min-width:0}
+.auto-vessel-table-wrap{width:100%;overflow-x:auto}
+.auto-vessel-table{width:100%;border-collapse:collapse;color:#fff;font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.auto-vessel-table th{padding:8px 9px;background:rgba(80,185,222,.28);font-weight:700;text-align:center;border:1px solid rgba(255,255,255,.22)}
+.auto-vessel-table td{padding:8px 9px;background:rgba(255,255,255,.055);text-align:center;border:1px solid rgba(255,255,255,.18)}
+.auto-vessel-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.auto-vessel-ids{font-size:10px;color:rgba(255,255,255,.65)}
+.auto-vessel-locate,.auto-selected-link{border:1px solid rgba(118,210,244,.4);border-radius:9px;padding:8px 11px;background:rgba(40,135,175,.2);color:#eaf8ff;font:600 11px Manrope,sans-serif;text-decoration:none;cursor:pointer}
+.auto-vessel-locate:hover,.auto-selected-link:hover{background:rgba(40,135,175,.38)}
+.auto-vessel-selected{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px;padding:12px 14px;border:1px solid rgba(118,210,244,.32);border-radius:12px;background:rgba(20,75,105,.3)}
+.auto-selected-copy{display:flex;flex-direction:column;gap:3px}.auto-selected-copy small{font-size:8px;letter-spacing:1.2px;color:#a9d9ee}.auto-selected-copy strong{font-size:15px}.auto-selected-copy span{font-size:10px;color:rgba(255,255,255,.72)}
+@media(max-width:600px){.auto-vessel-table{font-size:10px}.auto-vessel-table th,.auto-vessel-table td{padding:7px}.auto-vessel-actions{align-items:flex-start;flex-direction:column}}
