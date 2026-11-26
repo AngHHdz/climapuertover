@@ -857,7 +857,7 @@ body[data-weather="fog-night"] .scene-photo{filter:brightness(.24) saturate(.5) 
 
 /* Ajuste fino de la mascota: ligeramente a la izquierda, conservando aire respecto al panel lateral */
 @media(min-width:1200px){
- .current-weather{transform:translateX(-40px)!important}
+ .current-weather{transform:translateX(-50px)!important}
  .hero-visual{transform:translateX(-30px)!important}
 }
 @media(min-width:901px) and (max-width:1199px){
