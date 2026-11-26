@@ -412,6 +412,57 @@
     if(!response.ok)throw new Error("HTTP "+response.status);
     return response.json();
   }
+  const marineDirection=degrees=>{
+    if(!Number.isFinite(Number(degrees)))return "--";
+    const names=["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSO","SO","OSO","O","ONO","NO","NNO"];
+    return names[Math.round(Number(degrees)/22.5)%16]+" · "+Math.round(Number(degrees))+"°";
+  };
+  function seaState(height){
+    const h=Number(height);
+    if(!Number.isFinite(h))return "Sin dato";
+    if(h<0.1)return "Mar llana";
+    if(h<0.5)return "Mar rizada";
+    if(h<1.25)return "Marejadilla";
+    if(h<2.5)return "Marejada";
+    if(h<4)return "Fuerte marejada";
+    if(h<6)return "Mar gruesa";
+    if(h<9)return "Mar muy gruesa";
+    return "Mar arbolada";
+  }
+  function renderMarine(data){
+    const c=data.current||{},h=data.hourly||{},times=h.time||[];
+    const wave=Number(c.wave_height),swell=Number(c.swell_wave_height),period=Number(c.wave_period),dir=Number(c.wave_direction);
+    set("marine-wave",Number.isFinite(wave)?wave.toFixed(1)+" m":"-- m");
+    set("marine-swell",Number.isFinite(swell)?swell.toFixed(1)+" m":"-- m");
+    set("marine-direction",marineDirection(dir));
+    set("marine-period",Number.isFinite(period)?period.toFixed(0)+" s":"-- s");
+    set("marine-state",seaState(wave));
+    const stamp=c.time?new Date(c.time).toLocaleTimeString("es-MX",{timeZone:"America/Mexico_City",hour:"2-digit",minute:"2-digit"}):"";
+    set("marine-updated",stamp?"Actualizado: "+stamp+" · Veracruz":"Datos marinos actualizados");
+    const host=$("marine-hourly");
+    if(host){
+      let start=times.findIndex(t=>t>=String(c.time||"").slice(0,13));
+      if(start<0)start=0;
+      const indices=Array.from({length:6},(_,i)=>start+i).filter(i=>i<times.length);
+      host.innerHTML=indices.map(i=>{
+        const v=Number(h.wave_height?.[i]),t=new Date(times[i]).toLocaleTimeString("es-MX",{timeZone:"America/Mexico_City",hour:"numeric"});
+        return '<div><small>'+t+'</small><b>'+(Number.isFinite(v)?v.toFixed(1)+' m':'--')+'</b></div>';
+      }).join("");
+    }
+  }
+  async function refreshMarine(){
+    if(!config.marineApiUrl)return;
+    try{
+      const data=await fetchJson(config.marineApiUrl);
+      if(data?.error)throw new Error(data.reason||"Marine API devolvió un error");
+      if(!data?.current||!data?.hourly)throw new Error("Respuesta marina incompleta");
+      renderMarine(data);
+    }catch(error){
+      set("marine-state","No disponible");
+      set("marine-updated","No se pudieron consultar los datos marinos");
+      console.warn("Open-Meteo Marine:",error);
+    }
+  }
   async function refresh(){
     try{
       if(!config.weatherApiUrl) throw new Error("No está configurada la URL de Open-Meteo.");
@@ -561,6 +612,7 @@
   }
 
   initShareWeather();
+  refreshMarine();setInterval(refreshMarine,30*60*1000);
   // Recalcula el tema cada minuto para que amanecer/atardecer no dependan del ciclo de actualización meteorológica.
   setInterval(()=>{const last=window.__CLIMAPUERTO_LAST_WEATHER;if(last)applyWeatherTheme(last.current,last.description);},60*1000);
   initPortLog();
