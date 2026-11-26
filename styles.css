@@ -1222,3 +1222,27 @@ body[data-weather="fog-night"] .scene-photo{filter:brightness(.24) saturate(.5) 
     min-height:740px!important;
   }
 }
+
+
+/* Ajuste fino: la tarjeta de 5 días termina al nivel del último día,
+   sin estirarse para rellenar todo el espacio vertical disponible. */
+@media (min-width:901px){
+  .weather-board{
+    height:min(720px,calc(100vh - 24px))!important;
+    min-height:540px!important;
+    grid-template-rows:34px minmax(0,1fr) 126px!important;
+  }
+  .weather-board>.side>.glass:nth-child(2){
+    flex:0 0 auto!important;
+    align-self:stretch!important;
+    height:max-content!important;
+    min-height:0!important;
+    overflow:visible!important;
+  }
+}
+@media (min-width:901px) and (max-height:700px){
+  .weather-board{
+    height:calc(100vh - 18px)!important;
+    min-height:500px!important;
+  }
+}
