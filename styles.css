@@ -870,3 +870,11 @@ body[data-weather="fog-night"] .scene-photo{filter:brightness(.24) saturate(.5) 
 @media(min-width:901px) and (max-width:1199px){
  .current-weather{transform:translateX(-82px)!important}
 }
+
+/* Separación adicional entre el bloque meteorológico y el personaje */
+@media(min-width:1200px){
+ .current-weather{transform:translateX(clamp(-220px,-13vw,-185px))!important}
+}
+@media(min-width:901px) and (max-width:1199px){
+ .current-weather{transform:translateX(-135px)!important}
+}
