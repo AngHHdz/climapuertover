@@ -928,3 +928,86 @@ body[data-weather="fog-night"] .scene-photo{filter:brightness(.24) saturate(.5) 
  .current-weather{left:auto!important;right:auto!important;transform:none!important}
  .hero-visual{left:auto!important;right:auto!important;transform:none!important}
 }
+
+
+/* ── Layout desktop refinado: datos a la izquierda y mascota a la derecha ── */
+@media(min-width:1200px){
+ .weather-board{
+  grid-template-columns:minmax(0,1.18fr) minmax(390px,.82fr)!important;
+  grid-template-areas:"top top" "hero side" "gust side"!important;
+ }
+ .current-weather{
+  grid-area:hero!important;
+  justify-self:start!important;
+  align-self:center!important;
+  width:58%!important;
+  max-width:560px!important;
+  min-width:0!important;
+  margin:0 0 0 4%!important;
+  padding:8px 0!important;
+  transform:none!important;
+  left:auto!important;
+  right:auto!important;
+  text-align:center!important;
+  align-items:center!important;
+  z-index:5!important;
+ }
+ .current-weather>.temperature,
+ .current-weather>h1,
+ .current-weather>.place-sub,
+ .current-weather>.hero-clock,
+ .current-weather>.meta,
+ .current-weather>.feels-line{
+  margin-left:auto!important;
+  margin-right:auto!important;
+  text-align:center!important;
+ }
+ .current-weather>.quick-stats{
+  width:100%!important;
+  margin:12px 0 0!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:8px!important;
+ }
+ .current-weather>.weather-timestamps{
+  width:100%!important;
+  justify-content:center!important;
+  margin:9px 0 0!important;
+  gap:5px 12px!important;
+ }
+ .hero-visual{
+  grid-area:hero!important;
+  justify-self:end!important;
+  align-self:center!important;
+  width:clamp(220px,19vw,285px)!important;
+  max-height:310px!important;
+  margin:0 4% 0 0!important;
+  transform:none!important;
+  left:auto!important;
+  right:auto!important;
+  z-index:4!important;
+  pointer-events:none!important;
+ }
+ .stat-block{min-width:0!important;padding:9px 7px!important}
+}
+@media(min-width:901px) and (max-width:1199px){
+ .current-weather{
+  grid-area:hero!important;
+  justify-self:start!important;
+  align-self:center!important;
+  width:56%!important;
+  max-width:470px!important;
+  min-width:0!important;
+  margin:0 0 0 2%!important;
+  transform:none!important;
+  left:auto!important;
+  right:auto!important;
+ }
+ .hero-visual{
+  grid-area:hero!important;
+  justify-self:end!important;
+  align-self:center!important;
+  width:clamp(175px,20vw,225px)!important;
+  margin:0 1% 0 0!important;
+  transform:none!important;
+ }
+}
