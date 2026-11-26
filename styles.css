@@ -855,16 +855,24 @@ body[data-weather="fog-night"] .scene-photo{filter:brightness(.24) saturate(.5) 
  .current-weather>.weather-timestamps{justify-content:center!important;text-align:center!important}
 }
 
-/* Ajuste fino de la mascota: ligeramente a la izquierda, conservando aire respecto al panel lateral */
+/* Posición manual del bloque de temperatura y condiciones */
 @media(min-width:1200px){
- .current-weather{transform:translateX(-50px)!important}
+ .current-weather{
+  position:relative!important;
+  left:-50px!important;
+  transform:none!important;
+ }
  .hero-visual{transform:translateX(-30px)!important}
 }
 @media(min-width:901px) and (max-width:1199px){
- .current-weather{transform:none!important}
+ .current-weather{
+  position:relative!important;
+  left:-25px!important;
+  transform:none!important;
+ }
  .hero-visual{transform:translateX(-18px)!important}
 }
 @media(min-width:681px) and (max-width:900px){
- .current-weather{transform:none!important}
+ .current-weather{left:0!important;transform:none!important}
  .hero-visual{transform:none!important}
 }
