@@ -7,6 +7,6 @@ window.CLIMAPUERTO_CONFIG = {
   buquesLiveUrl: "https://climapuerto-buques-autos.angel-hernandezzh.workers.dev/",
   // Estado del puerto en vivo: despliega worker/puerto-estado.js en Cloudflare y pega aquí su URL.
   // Vacío = se usa bitacora.json de GitHub y se marca "Sin confirmar" si la lectura tiene más de 2 h.
-  portLiveUrl: "",
+  portLiveUrl: "https://climapuerto-estado-puerto.angel-hernandezzh.workers.dev/",
   officialAlertsApiUrl: "https://climapuerto-alertas-veracruz.angel-hernandezzh.workers.dev/alerts"
 };
