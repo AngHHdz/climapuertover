@@ -12,6 +12,21 @@
       page:"https://www.shipspotting.com/photos/111234"
     }
   };
+  const STALE_MS=60*60*1000;
+  const ageLabel=ms=>{const m=Math.max(1,Math.round(ms/60000));return m<60?m+" min":Math.floor(m/60)+" h "+String(m%60).padStart(2,"0")+" min";};
+  // 1) En vivo (Worker) si está configurado; 2) respaldo: JSON publicado por GitHub Actions.
+  async function fetchVessels(){
+    const live=(window.CLIMAPUERTO_CONFIG||{}).buquesLiveUrl;
+    if(live){
+      try{
+        const r=await fetch(live,{cache:"no-store"});
+        if(r.ok){const d=await r.json();if(d.disponible&&Array.isArray(d.buques))return d;}
+      }catch(error){console.warn("Buques en vivo no disponible:",error);}
+    }
+    const response=await fetch(DATA_URL+"?v="+Date.now(),{cache:"no-store"});
+    if(!response.ok)throw new Error("HTTP "+response.status);
+    return response.json();
+  }
   const $=id=>document.getElementById(id);
   const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const dateLabel=value=>{
@@ -31,12 +46,16 @@
     const list=$("auto-vessel-list"),count=$("auto-vessel-count"),updated=$("auto-vessel-updated");
     if(!list)return;
     try{
-      const response=await fetch(DATA_URL+"?v="+Date.now(),{cache:"no-store"});
-      if(!response.ok)throw new Error("HTTP "+response.status);
-      const data=await response.json();
+      const data=await fetchVessels();
       if(!Array.isArray(data.buques))throw new Error("Formato de datos inválido");
       count.textContent=String(data.total??data.buques.length);
-      updated.textContent=(data.disponible?"Consulta: ":"Última lectura: ")+dateLabel(data.actualizado||data.consultado)+(data.disponible?"":" · fuente temporalmente no disponible");
+      const ref=Date.parse(data.actualizado||data.consultado||"");
+      const age=Number.isFinite(ref)?Date.now()-ref:Infinity;
+      const stale=!data.vivo&&(!data.disponible||age>STALE_MS);
+      updated.textContent=data.vivo?"En vivo · "+dateLabel(data.actualizado):
+        stale?"⚠ Dato desactualizado"+(Number.isFinite(age)?" (hace "+ageLabel(age)+")":"")+" · verifica en MEDI-PORT":
+        "Consulta: "+dateLabel(data.actualizado||data.consultado);
+      updated.title=data.totalBuquesAtracados?data.total+" de "+data.totalBuquesAtracados+" buques atracados":"";
       if(!data.buques.length){
         list.innerHTML='<div class="auto-vessel-empty">No hay buques con carga automotriz registrados en la última consulta.</div>';
         return;
