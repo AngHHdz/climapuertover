@@ -23,8 +23,8 @@
   const COMMONS="https://commons.wikimedia.org/w/api.php";
   const HIT_TTL=7*24*3600*1000,MISS_TTL=6*3600*1000;
   const photoMemo=new Map();
-  const stripTags=v=>String(v||"").replace(/<[^>]*>/g," ").replace(/&amp;/g,"&").replace(/\\s+/g," ").trim();
-  const validImo=v=>/^\\d{7}$/.test(String(v||"").trim());
+  const stripTags=v=>String(v||"").replace(/<[^>]*>/g," ").replace(/&amp;/g,"&").replace(/\s+/g," ").trim();
+  const validImo=v=>/^\d{7}$/.test(String(v||"").trim());
   function cacheRead(imo){
     try{const v=JSON.parse(localStorage.getItem("cp-photo-"+imo)||"null");
       if(v&&Date.now()-v.ts<(v.src?HIT_TTL:MISS_TTL))return v;}catch{}
@@ -42,11 +42,11 @@
   function pickCommons(pages,imo,mustMention){
     for(const page of pages){
       const info=page.imageinfo?.[0];
-      if(!info?.thumburl||!/^image\\/(jpeg|png|webp)$/.test(info.mime||""))continue;
+      if(!info?.thumburl||!/^image\/(jpeg|png|webp)$/.test(info.mime||""))continue;
       const meta=info.extmetadata||{};
       if(mustMention){
         const text=stripTags([page.title,meta.ObjectName?.value,meta.ImageDescription?.value,meta.Categories?.value].join(" "));
-        if(!new RegExp("(^|\\\\D)"+imo+"(\\\\D|$)").test(text))continue;
+        if(!new RegExp("(^|\\D)"+imo+"(\\D|$)").test(text))continue;
       }
       const author=stripTags(meta.Artist?.value).slice(0,60),license=stripTags(meta.LicenseShortName?.value);
       return {src:info.thumburl,page:info.descriptionurl,credit:[author,license,"Wikimedia Commons"].filter(Boolean).join(" · ")};
@@ -116,7 +116,7 @@
   };
   function photoCell(ship){
     const photo=VESSEL_PHOTOS[String(ship.imo||"")];
-    const pending=validImo(ship.imo)?' data-photo-imo="'+esc(String(ship.imo).trim())+'" data-photo-name="'+esc(String(ship.buque||"Buque").replace(/\\s*\\(.*?\\)\\s*$/,"").trim())+'"':"";
+    const pending=validImo(ship.imo)?' data-photo-imo="'+esc(String(ship.imo).trim())+'" data-photo-name="'+esc(String(ship.buque||"Buque").replace(/\s*\\(.*?\\)\s*$/,"").trim())+'"':"";
     if(!photo)return '<td class="auto-vessel-photo-cell" data-label="Fotografía"><span class="auto-vessel-no-photo" aria-label="Fotografía no disponible"'+pending+'>🚢</span></td>';
     const name=String(ship.buque||"Buque").replace(/\s*\(.*?\)\s*$/,"").trim();
     return '<td class="auto-vessel-photo-cell" data-label="Fotografía"><a class="auto-vessel-photo-link" href="'+esc(photo.page)+'" target="_blank" rel="noopener" aria-label="Ver fotografía de '+esc(name)+' en ShipSpotting">'+
