@@ -55,3 +55,15 @@ El estado de apertura, cierre o restricciones no se infiere de los datos meteoro
 ## Localidades futuras
 
 La estructura puede ampliarse para otras localidades agregando sus coordenadas y parámetros meteorológicos correspondientes.
+
+## Operación portuaria: fuentes, Workers y actualización
+
+| Dato | Fuente en vivo (Worker) | Respaldo |
+|---|---|---|
+| Estado de navegación | `worker/puerto-estado.js` → `portLiveUrl` | `bitacora.json` (repo `consultasclimaver`) |
+| Buques automotrices | `worker/buques-autos.js` → `buquesLiveUrl` | `buques-autos.json` (repo `consultasclimaver`) |
+
+- Los Workers consultan MEDI-PORT/CALT en el momento (caché de 1–2 min). Si no están configurados o fallan, la página usa el JSON de GitHub.
+- Un respaldo con más de 2 h (estado del puerto) o 1 h (buques) **no se presenta como actual**: se muestra "Sin confirmar" / "⚠ Dato desactualizado".
+- Los cron de GitHub Actions pueden retrasarse horas. `worker/trigger-scrape.js` (Cron Trigger de Cloudflare) lanza el workflow cada 10 min de forma puntual.
+- **Fotos de buques:** se resuelven por IMO: tabla curada en `buques.js` y, si no existe, Wikimedia Commons (categoría `IMO <n>` o búsqueda que contenga el IMO). Se guardan en `localStorage` y enlazan a su ficha con autor y licencia. Sin IMO o sin foto verificada se muestra 🚢.
