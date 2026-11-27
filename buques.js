@@ -4,16 +4,12 @@
   // Miniaturas de ShipSpotting: se muestran únicamente como thumbnail, con fotógrafo y enlace a la ficha original.
   const VESSEL_PHOTOS={
     "9701140":{
-      src:"https://cdn2.shipspotting.com/photos/small/1/6/3/3897361.jpg",
-      page:"https://www.shipspotting.com/photos/3897361",
-      photographer:"Edson de Lima Lucas",
-      captured:"06/10/2025"
+      src:"https://www.shipspotting.com/photos/small/1/6/3/3897361.jpg",
+      page:"https://www.shipspotting.com/photos/3897361"
     },
     "9293624":{
-      src:"https://cdn2.shipspotting.com/photos/small/4/3/2/111234.jpg",
-      page:"https://www.shipspotting.com/photos/111234",
-      photographer:"Gerolf Drebes",
-      captured:"25/08/2005"
+      src:"https://www.shipspotting.com/photos/small/4/3/2/111234.jpg",
+      page:"https://www.shipspotting.com/photos/111234"
     }
   };
   const $=id=>document.getElementById(id);
@@ -29,7 +25,7 @@
     const name=String(ship.buque||"Buque").replace(/\s*\(.*?\)\s*$/,"").trim();
     return '<td class="auto-vessel-photo-cell" data-label="Fotografía"><a class="auto-vessel-photo-link" href="'+esc(photo.page)+'" target="_blank" rel="noopener" aria-label="Ver fotografía de '+esc(name)+' en ShipSpotting">'+
       '<img class="auto-vessel-photo" src="'+esc(photo.src)+'" alt="'+esc(name)+' — fotografía histórica" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true;this.parentElement.querySelector(\'.auto-vessel-photo-fallback\').hidden=false">'+
-      '<span class="auto-vessel-photo-fallback" hidden>🚢</span></a><small class="auto-vessel-photo-credit">© '+esc(photo.photographer)+' · '+esc(photo.captured)+' · ShipSpotting</small></td>';
+      '<span class="auto-vessel-photo-fallback" hidden>🚢</span></a></td>';
   }
   async function loadAutomotiveVessels(){
     const list=$("auto-vessel-list"),count=$("auto-vessel-count"),updated=$("auto-vessel-updated");
