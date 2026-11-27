@@ -52,7 +52,7 @@
           '</tr>';
       }).join("");
       list.innerHTML='<div class="auto-vessel-table-wrap"><table class="auto-vessel-table" aria-label="Relación de buques automotrices atracados en el Puerto de Veracruz">'+
-        '<thead><tr><th>Fotografía</th><th>Buque</th><th>Muelle</th><th>Agencia</th><th>Fecha</th><th>Descripción Carga</th></tr></thead>'+
+        '<thead><tr><th colspan="2">Buque</th><th>Muelle</th><th>Agencia</th><th>Fecha</th><th>Descripción Carga</th></tr></thead>'+
         '<tbody>'+rows+'</tbody></table></div>';
     }catch(error){
       console.warn("Buques automotrices:",error);
