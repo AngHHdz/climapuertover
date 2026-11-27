@@ -21,7 +21,10 @@
   const set = (id, value) => { const el=$(id); if(el) el.textContent=value ?? "--"; };
   let portLogData={disponible:false,bahiaNorte:[],bahiaSur:[],actualizado:null};
   let portLogLoading=false;
+  const PORT_STALE_MS=2*60*60*1000;
   function getBayNavigationStatus(items, type, bay){
+    // Un dato viejo nunca se muestra como actual: es mejor "Sin confirmar" que un estado equivocado.
+    if(portLogData.stale)return "Sin confirmar";
     // El último movimiento de MEDI-PORT determina el estado; CALT queda como respaldo.
     const eventNorm=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
     const relevant=(items||[]).filter(item=>{
@@ -67,13 +70,33 @@
     if(portLogLoading)return;
     portLogLoading=true;
     try{
-      const response=await fetch("https://raw.githubusercontent.com/AngHHdz/consultasclimaver/main/bitacora.json?ts="+Date.now(),{cache:"no-store",signal:AbortSignal.timeout(15000)});
-      if(!response.ok)throw new Error("HTTP "+response.status);
-      const data=await response.json();
+      let data=null;
+      // 1) En vivo (Worker): MEDI-PORT + CALT consultados en el momento.
+      if(config.portLiveUrl){
+        try{
+          const r=await fetch(config.portLiveUrl,{cache:"no-store",signal:AbortSignal.timeout(15000)});
+          if(r.ok){const j=await r.json();if(j?.disponible)data=j;}
+        }catch(error){console.warn("Estado del puerto en vivo no disponible:",error);}
+      }
+      // 2) Respaldo: bitacora.json publicado por GitHub Actions.
+      if(!data){
+        const response=await fetch("https://raw.githubusercontent.com/AngHHdz/consultasclimaver/main/bitacora.json?ts="+Date.now(),{cache:"no-store",signal:AbortSignal.timeout(15000)});
+        if(!response.ok)throw new Error("HTTP "+response.status);
+        data=await response.json();
+      }
       portLogData={...data,disponible:Boolean(data.disponible)};
+      // Antigüedad de la última lectura EXITOSA (no de la última vez que se intentó).
+      const ref=Date.parse(data.actualizado||data.consultado||"");
+      portLogData.stale=!data.vivo&&(!Number.isFinite(ref)||Date.now()-ref>PORT_STALE_MS);
+      const strip=document.querySelector(".port-status-strip");
+      if(strip){
+        const t=Number.isFinite(ref)?new Intl.DateTimeFormat("es-MX",{timeZone:"America/Mexico_City",day:"2-digit",month:"2-digit",hour:"numeric",minute:"2-digit",hour12:true}).format(new Date(ref)):"sin fecha";
+        strip.title=(data.vivo?"En vivo":portLogData.stale?"Dato desactualizado (sin confirmar)":"Dato de respaldo")+" · última lectura "+t+" (Veracruz)";
+      }
     }catch(error){
       console.warn("Bitácora Mediport no disponible:",error);
-      portLogData={...portLogData,disponible:false,error:error.message};
+      // Sin ninguna fuente: no se puede afirmar nada.
+      portLogData={...portLogData,disponible:false,stale:true,error:error.message};
     }finally{
       portLogLoading=false;
       renderPortLog();
@@ -495,7 +518,7 @@
       const label=$("connection-label");if(label)label.style.color="#e47b75";
       console.error("Open-Meteo:",error);
     }
-    if(config.officialAlertsApiUrl){
+    if(config.officialAlertsApiUrl&&$("official-alerts")){
       try{renderOfficialAlerts(await fetchJson(config.officialAlertsApiUrl));}
       catch(error){set("official-alert-status","FUENTE NO DISPONIBLE");console.error("Official PC alerts:",error);}
     }
