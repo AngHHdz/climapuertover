@@ -21,20 +21,18 @@
   const set = (id, value) => { const el=$(id); if(el) el.textContent=value ?? "--"; };
   let portLogData={disponible:false,bahiaNorte:[],bahiaSur:[],actualizado:null};
   function getBayNavigationStatus(items, type, bay){
-    // MEDI-PORT publica la bitácora cronológica de aperturas y cierres.
-    // El último movimiento específico de la bahía/tipo es el estado efectivo.
-    // CALT se conserva como respaldo únicamente si no hay movimiento válido.
-    const eventNorm=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
+    // El último movimiento de MEDI-PORT determina el estado; CALT queda como respaldo.
+    const eventNorm=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
     const relevant=(items||[]).filter(item=>{
       const event=eventNorm(item.evento);
       return event.includes(type==="minor"?"navegacion menor":"navegacion mayor") &&
         (event.includes("apertura")||event.includes("cierre"));
     });
     const eventTime=item=>{
-      const m=String(item?.fecha||"").match(/(\\d{1,2})[\\/-](\\d{1,2})[\\/-](\\d{2,4})/);
+      const m=String(item?.fecha||"").match(/(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})/);
       if(!m)return 0;
       let year=Number(m[3]);if(year<100)year+=2000;
-      const hm=String(item?.hora||"").match(/(\\d{1,2}):(\\d{2})/);
+      const hm=String(item?.hora||"").match(/(\d{1,2}):(\d{2})/);
       return new Date(year,Number(m[2])-1,Number(m[1]),hm?Number(hm[1]):0,hm?Number(hm[2]):0).getTime()||0;
     };
     relevant.sort((a,b)=>eventTime(b)-eventTime(a)||Number(b.folio||0)-Number(a.folio||0));
