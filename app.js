@@ -20,6 +20,7 @@
   const $ = id => document.getElementById(id);
   const set = (id, value) => { const el=$(id); if(el) el.textContent=value ?? "--"; };
   let portLogData={disponible:false,bahiaNorte:[],bahiaSur:[],actualizado:null};
+  let portLogLoading=false;
   function getBayNavigationStatus(items, type, bay){
     // El último movimiento de MEDI-PORT determina el estado; CALT queda como respaldo.
     const eventNorm=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
@@ -63,16 +64,20 @@
     }
   }
   async function initPortLog(){
+    if(portLogLoading)return;
+    portLogLoading=true;
     try{
-      const response=await fetch("https://raw.githubusercontent.com/AngHHdz/consultasclimaver/main/bitacora.json?ts="+Date.now(),{cache:"no-store"});
+      const response=await fetch("https://raw.githubusercontent.com/AngHHdz/consultasclimaver/main/bitacora.json?ts="+Date.now(),{cache:"no-store",signal:AbortSignal.timeout(15000)});
       if(!response.ok)throw new Error("HTTP "+response.status);
       const data=await response.json();
       portLogData={...data,disponible:Boolean(data.disponible)};
     }catch(error){
       console.warn("Bitácora Mediport no disponible:",error);
-      portLogData={disponible:false,bahiaNorte:[],bahiaSur:[],actualizado:null,error:error.message};
+      portLogData={...portLogData,disponible:false,error:error.message};
+    }finally{
+      portLogLoading=false;
+      renderPortLog();
     }
-    renderPortLog();
   }
 
   const weatherCodes = {0:"Despejado",1:"Principalmente despejado",2:"Nubes y claros",3:"Nublado",45:"Niebla",48:"Niebla",51:"Llovizna ligera",53:"Llovizna",55:"Llovizna intensa",56:"Llovizna helada",57:"Llovizna helada intensa",61:"Lluvia ligera",63:"Lluvia",65:"Lluvia intensa",66:"Lluvia helada",67:"Lluvia helada intensa",71:"Nieve ligera",73:"Nieve",75:"Nieve intensa",77:"Granos de nieve",80:"Chubascos",81:"Chubascos",82:"Chubascos intensos",85:"Chubascos de nieve",86:"Chubascos de nieve intensos",95:"Tormenta eléctrica",96:"Tormenta con granizo",99:"Tormenta intensa con granizo"};
@@ -423,7 +428,7 @@
     });
   }
   async function fetchJson(url){
-    const response=await fetch(url,{cache:"no-store"});
+    const response=await fetch(url,{cache:"no-store",signal:AbortSignal.timeout(15000)});
     if(!response.ok)throw new Error("HTTP "+response.status);
     return response.json();
   }
