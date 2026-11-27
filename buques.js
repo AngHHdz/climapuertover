@@ -23,7 +23,7 @@
         return;
       }
       const rows=data.buques.map(ship=>{
-        const name=String(ship.buque||"—").replace(/\\s*\\(\\s*Reg\\.\\s*\\d+\\s*\\)/i,"").trim();
+        const name=String(ship.buque||"—").replace(/\s*\(\s*Reg\\.\s*\\d+\s*\)/i,"").trim();
         return '<tr>'+
           '<td data-label="Buque">'+esc(name)+'</td>'+
           '<td data-label="Muelle">'+esc(ship.muelle||"—")+'</td>'+
