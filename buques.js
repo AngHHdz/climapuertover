@@ -22,18 +22,24 @@
         list.innerHTML='<div class="auto-vessel-empty">No hay buques con carga automotriz registrados en la última consulta.</div>';
         return;
       }
-      list.innerHTML=data.buques.map(ship=>`
-        <article class="auto-vessel-card">
-          <div class="auto-vessel-table-wrap"><table class="auto-vessel-table" aria-label="Datos operativos de ${esc(ship.buque)}">
-            <thead><tr><th>Viaje</th><th>Buque</th><th>Muelle</th><th>Agencia</th><th>Fecha</th><th>Maniobrista</th><th>Descripción Carga</th></tr></thead>
-            <tbody><tr><td>${esc(ship.viaje||"—")}</td><td>${esc(ship.buque||"—")}</td><td>${esc(ship.muelle||"—")}</td><td>${esc(ship.agencia||"—")}</td><td>${esc(ship.fecha||"—")}</td><td>${esc(ship.maniobrista||"—")}</td><td>${esc(ship.descripcionCarga||"—")}</td></tr></tbody>
-          </table></div>
-        </article>`).join("");
+      const rows=data.buques.map(ship=>{
+        const name=String(ship.buque||"—").replace(/\\s*\\(\\s*Reg\\.\\s*\\d+\\s*\\)/i,"").trim();
+        return '<tr>'+
+          '<td data-label="Buque">'+esc(name)+'</td>'+
+          '<td data-label="Muelle">'+esc(ship.muelle||"—")+'</td>'+
+          '<td data-label="Agencia">'+esc(ship.agencia||"—")+'</td>'+
+          '<td data-label="Fecha">'+esc(ship.fecha||"—")+'</td>'+
+          '<td data-label="Descripción Carga">'+esc(ship.descripcionCarga||"AUTOMOVILES")+'</td>'+
+          '</tr>';
+      }).join("");
+      list.innerHTML='<div class="auto-vessel-table-wrap"><table class="auto-vessel-table" aria-label="Relación de buques automotrices atracados en el Puerto de Veracruz">'+
+        '<thead><tr><th>Buque</th><th>Muelle</th><th>Agencia</th><th>Fecha</th><th>Descripción Carga</th></tr></thead>'+
+        '<tbody>'+rows+'</tbody></table></div>';
     }catch(error){
       console.warn("Buques automotrices:",error);
       count.textContent="—";
       updated.textContent="No se pudo actualizar MEDI-PORT";
-      list.innerHTML='<div class="auto-vessel-empty">No fue posible consultar el registro de buques. <a href="https://www.mediport.com.mx/mediportV2/Reportes/BuquesAtracados.aspx" target="_blank" rel="noopener">Consultar MEDI-PORT ↗</a></div>';
+      list.innerHTML='<div class="auto-vessel-empty">No fue posible consultar el registro de buques. <a href="https://www.mediport.com.mx/tableroOperativo/TablerosPublicos/atracados.aspx" target="_blank" rel="noopener">Consultar MEDI-PORT ↗</a></div>';
     }
   }
   loadAutomotiveVessels();
