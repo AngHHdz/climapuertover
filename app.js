@@ -21,17 +21,36 @@
   const set = (id, value) => { const el=$(id); if(el) el.textContent=value ?? "--"; };
   let portLogData={disponible:false,bahiaNorte:[],bahiaSur:[],actualizado:null};
   function getBayNavigationStatus(items, type, bay){
-    // CALT es la fuente primaria. Mediport solo se consulta si CALT no entregó un estado válido.
-    const caltValue=portLogData.calt?.disponible?portLogData.calt?.estados?.[bay]?.[type]?.estado:null;
-    if(["Abierto","Cerrado","Parcial"].includes(caltValue))return caltValue;
+    // Compara la fecha efectiva de ambas fuentes: una lectura CALT antigua no debe
+    // ocultar una apertura/cierre posterior ya publicado en la bitácora MEDI-PORT.
+    const calt=portLogData.calt?.disponible?portLogData.calt?.estados?.[bay]?.[type]:null;
+    const caltValue=["Abierto","Cerrado","Parcial"].includes(calt?.estado)?calt.estado:null;
+    const eventNorm=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
     const match=(items||[]).find(item=>{
-      const event=String(item.evento||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+      const event=eventNorm(item.evento);
       return event.includes(type==="minor"?"navegacion menor":"navegacion mayor");
     });
-    if(!match)return "Sin dato";
-    const event=String(match.evento||"").toUpperCase();
-    if(event.includes("CIERRE"))return "Cerrado";
-    if(event.includes("APERTURA"))return "Abierto";
+    const eventTime=item=>{
+      if(!item)return 0;
+      const m=String(item.fecha||"").match(/(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})/);
+      if(!m)return 0;
+      let year=Number(m[3]);if(year<100)year+=2000;
+      const hm=String(item.hora||"").match(/(\d{1,2}):(\d{2})/);
+      return new Date(year,Number(m[2])-1,Number(m[1]),hm?Number(hm[1]):0,hm?Number(hm[2]):0).getTime()||0;
+    };
+    const logTime=eventTime(match);
+    const caltTime=Date.parse(calt?.actualizado||"")||eventTime(calt);
+    if(match&&logTime>0&&(!caltValue||logTime>=caltTime)){
+      const event=String(match.evento||"").toUpperCase();
+      if(event.includes("CIERRE"))return "Cerrado";
+      if(event.includes("APERTURA"))return "Abierto";
+    }
+    if(caltValue)return caltValue;
+    if(match){
+      const event=String(match.evento||"").toUpperCase();
+      if(event.includes("CIERRE"))return "Cerrado";
+      if(event.includes("APERTURA"))return "Abierto";
+    }
     return "Sin dato";
   }
   function renderPortLog(){
