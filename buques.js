@@ -41,19 +41,33 @@
         list.innerHTML='<div class="auto-vessel-empty">No hay buques con carga automotriz registrados en la última consulta.</div>';
         return;
       }
+      const cards=data.buques.map(ship=>{
+        const name=String(ship.buque||"—").replace(/\s*\(.*?\)\s*$/,"").trim();
+        const photo=VESSEL_PHOTOS[String(ship.imo||"")];
+        const image=photo
+          ? '<a class="auto-vessel-photo-link" href="'+esc(photo.page)+'" target="_blank" rel="noopener"><img class="auto-vessel-photo" src="'+esc(photo.src)+'" alt="'+esc(name)+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="auto-vessel-photo-fallback" hidden>🚢</span></a>'
+          : '<span class="auto-vessel-no-photo">🚢</span>';
+        return '<article class="auto-vessel-mobile-card">'+
+          '<div class="auto-vessel-mobile-identity"><div class="auto-vessel-mobile-photo"><small>FOTOGRAFÍA</small>'+image+'</div>'+
+          '<div class="auto-vessel-mobile-name"><small>BUQUE</small><strong>'+esc(name)+'</strong></div></div>'+
+          '<div class="auto-vessel-mobile-details">'+
+          '<div><small>MUELLE</small><span>'+esc(ship.muelle||"—")+'</span></div>'+
+          '<div><small>AGENCIA</small><span>'+esc(ship.agencia||"—")+'</span></div>'+
+          '<div><small>FECHA</small><span>'+esc(ship.fecha||"—")+'</span></div>'+
+          '<div><small>DESCRIPCIÓN DE CARGA</small><span>'+esc(ship.descripcionCarga||"AUTOMOVILES")+'</span></div>'+
+          '</div></article>';
+      }).join("");
       const rows=data.buques.map(ship=>{
         const name=String(ship.buque||"—").replace(/\s*\(.*?\)\s*$/,"").trim();
-        return '<tr>'+photoCell(ship)+
-          '<td data-label="Buque">'+esc(name)+'</td>'+
+        return '<tr>'+photoCell(ship)+'<td data-label="Buque">'+esc(name)+'</td>'+
           '<td data-label="Muelle">'+esc(ship.muelle||"—")+'</td>'+
           '<td data-label="Agencia">'+esc(ship.agencia||"—")+'</td>'+
           '<td data-label="Fecha">'+esc(ship.fecha||"—")+'</td>'+
-          '<td data-label="Descripción Carga">'+esc(ship.descripcionCarga||"AUTOMOVILES")+'</td>'+
-          '</tr>';
+          '<td data-label="Descripción Carga">'+esc(ship.descripcionCarga||"AUTOMOVILES")+'</td></tr>';
       }).join("");
-      list.innerHTML='<div class="auto-vessel-table-wrap"><table class="auto-vessel-table" aria-label="Relación de buques automotrices atracados en el Puerto de Veracruz">'+
-        '<thead><tr><th colspan="2">Buque</th><th>Muelle</th><th>Agencia</th><th>Fecha</th><th>Descripción Carga</th></tr></thead>'+
-        '<tbody>'+rows+'</tbody></table></div>';
+      list.innerHTML='<div class="auto-vessel-desktop-table"><div class="auto-vessel-table-wrap"><table class="auto-vessel-table" aria-label="Relación de buques automotrices atracados en el Puerto de Veracruz">'+
+        '<thead><tr><th colspan="2">Buque</th><th>Muelle</th><th>Agencia</th><th>Fecha</th><th>Descripción Carga</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>'+
+        '<div class="auto-vessel-mobile-list" aria-label="Buques automotrices atracados">'+cards+'</div>';
     }catch(error){
       console.warn("Buques automotrices:",error);
       count.textContent="—";
