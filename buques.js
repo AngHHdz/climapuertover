@@ -16,6 +16,81 @@
       page:"https://www.shipspotting.com/photos/3434200"
     }
   };
+  /* ── Fotos por IMO ──
+     1) Tabla curada (VESSEL_PHOTOS). 2) Wikimedia Commons: categoría "IMO <n>" y, si no existe, búsqueda
+     que debe contener el IMO. Se guarda en localStorage (aciertos 7 días, fallos 6 h) y se enlaza a la
+     ficha original para cumplir atribución. Sin IMO o sin foto verificada: ícono 🚢 (nunca una foto adivinada). */
+  const COMMONS="https://commons.wikimedia.org/w/api.php";
+  const HIT_TTL=7*24*3600*1000,MISS_TTL=6*3600*1000;
+  const photoMemo=new Map();
+  const stripTags=v=>String(v||"").replace(/<[^>]*>/g," ").replace(/&amp;/g,"&").replace(/\\s+/g," ").trim();
+  const validImo=v=>/^\\d{7}$/.test(String(v||"").trim());
+  function cacheRead(imo){
+    try{const v=JSON.parse(localStorage.getItem("cp-photo-"+imo)||"null");
+      if(v&&Date.now()-v.ts<(v.src?HIT_TTL:MISS_TTL))return v;}catch{}
+    return null;
+  }
+  function cacheWrite(imo,value){try{localStorage.setItem("cp-photo-"+imo,JSON.stringify({...value,ts:Date.now()}));}catch{}}
+  async function commonsPages(params){
+    const url=new URL(COMMONS);
+    Object.entries({action:"query",format:"json",origin:"*",prop:"imageinfo",iiprop:"url|extmetadata|mime",iiurlwidth:360,...params}).forEach(([k,v])=>url.searchParams.set(k,v));
+    const response=await fetch(url,{signal:AbortSignal.timeout(10000)});
+    if(!response.ok)throw new Error("Commons HTTP "+response.status);
+    const data=await response.json();
+    return Object.values(data?.query?.pages||{}).sort((a,b)=>(a.index||0)-(b.index||0));
+  }
+  function pickCommons(pages,imo,mustMention){
+    for(const page of pages){
+      const info=page.imageinfo?.[0];
+      if(!info?.thumburl||!/^image\\/(jpeg|png|webp)$/.test(info.mime||""))continue;
+      const meta=info.extmetadata||{};
+      if(mustMention){
+        const text=stripTags([page.title,meta.ObjectName?.value,meta.ImageDescription?.value,meta.Categories?.value].join(" "));
+        if(!new RegExp("(^|\\\\D)"+imo+"(\\\\D|$)").test(text))continue;
+      }
+      const author=stripTags(meta.Artist?.value).slice(0,60),license=stripTags(meta.LicenseShortName?.value);
+      return {src:info.thumburl,page:info.descriptionurl,credit:[author,license,"Wikimedia Commons"].filter(Boolean).join(" · ")};
+    }
+    return null;
+  }
+  async function lookupPhoto(imo){
+    if(VESSEL_PHOTOS[imo])return {...VESSEL_PHOTOS[imo],credit:"ShipSpotting"};
+    const cached=cacheRead(imo);
+    if(cached)return cached.src?cached:null;
+    let found=null;
+    try{
+      found=pickCommons(await commonsPages({generator:"categorymembers",gcmtitle:"Category:IMO "+imo,gcmtype:"file",gcmlimit:8}),imo,false);
+      if(!found)found=pickCommons(await commonsPages({generator:"search",gsrnamespace:6,gsrsearch:'"'+imo+'"',gsrlimit:10}),imo,true);
+    }catch(error){console.warn("Foto por IMO "+imo+":",error);return null;}   // error de red: no se cachea el fallo
+    cacheWrite(imo,found||{});
+    return found;
+  }
+  function resolvePhoto(imo){
+    if(!photoMemo.has(imo))photoMemo.set(imo,lookupPhoto(imo));
+    return photoMemo.get(imo);
+  }
+  function photoLink(photo,name){
+    const a=document.createElement("a");
+    a.className="auto-vessel-photo-link";a.href=photo.page;a.target="_blank";a.rel="noopener";
+    a.title="Foto: "+photo.credit;a.setAttribute("aria-label","Ver fotografía de "+name+" ("+photo.credit+")");
+    const img=document.createElement("img");
+    img.className="auto-vessel-photo";img.src=photo.src;img.alt=name+" — fotografía";img.loading="lazy";img.referrerPolicy="no-referrer";
+    a.appendChild(img);
+    return {a,img};
+  }
+  // Rellena los 🚢 pendientes con la foto de su IMO (una consulta por IMO, aunque aparezca en tabla y tarjetas).
+  async function hydratePhotos(root){
+    const slots=[...root.querySelectorAll("[data-photo-imo]")];
+    for(const imo of new Set(slots.map(el=>el.dataset.photoImo))){
+      const photo=await resolvePhoto(imo);
+      if(!photo)continue;
+      for(const slot of slots.filter(el=>el.dataset.photoImo===imo&&el.isConnected)){
+        const {a,img}=photoLink(photo,slot.dataset.photoName||"Buque");
+        img.addEventListener("error",()=>a.replaceWith(slot),{once:true});
+        slot.replaceWith(a);
+      }
+    }
+  }
   const STALE_MS=60*60*1000;
   let loading=false;
   const ageLabel=ms=>{const m=Math.max(1,Math.round(ms/60000));return m<60?m+" min":Math.floor(m/60)+" h "+String(m%60).padStart(2,"0")+" min";};
@@ -41,7 +116,8 @@
   };
   function photoCell(ship){
     const photo=VESSEL_PHOTOS[String(ship.imo||"")];
-    if(!photo)return '<td class="auto-vessel-photo-cell" data-label="Fotografía"><span class="auto-vessel-no-photo" aria-label="Fotografía no disponible">🚢</span></td>';
+    const pending=validImo(ship.imo)?' data-photo-imo="'+esc(String(ship.imo).trim())+'" data-photo-name="'+esc(String(ship.buque||"Buque").replace(/\\s*\\(.*?\\)\\s*$/,"").trim())+'"':"";
+    if(!photo)return '<td class="auto-vessel-photo-cell" data-label="Fotografía"><span class="auto-vessel-no-photo" aria-label="Fotografía no disponible"'+pending+'>🚢</span></td>';
     const name=String(ship.buque||"Buque").replace(/\s*\(.*?\)\s*$/,"").trim();
     return '<td class="auto-vessel-photo-cell" data-label="Fotografía"><a class="auto-vessel-photo-link" href="'+esc(photo.page)+'" target="_blank" rel="noopener" aria-label="Ver fotografía de '+esc(name)+' en ShipSpotting">'+
       '<img class="auto-vessel-photo" src="'+esc(photo.src)+'" alt="'+esc(name)+' — fotografía histórica" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true;this.parentElement.querySelector(\'.auto-vessel-photo-fallback\').hidden=false">'+
@@ -71,7 +147,7 @@
         const photo=VESSEL_PHOTOS[String(ship.imo||"")];
         const image=photo
           ? '<a class="auto-vessel-photo-link" href="'+esc(photo.page)+'" target="_blank" rel="noopener"><img class="auto-vessel-photo" src="'+esc(photo.src)+'" alt="'+esc(name)+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="auto-vessel-photo-fallback" hidden>🚢</span></a>'
-          : '<span class="auto-vessel-no-photo">🚢</span>';
+          : '<span class="auto-vessel-no-photo"'+(validImo(ship.imo)?' data-photo-imo="'+esc(String(ship.imo).trim())+'" data-photo-name="'+esc(name)+'"':"")+'>🚢</span>';
         return '<article class="auto-vessel-mobile-card">'+
           '<div class="auto-vessel-mobile-identity"><div class="auto-vessel-mobile-photo"><small>FOTOGRAFÍA</small>'+image+'</div>'+
           '<div class="auto-vessel-mobile-name"><small>BUQUE</small><strong>'+esc(name)+'</strong></div></div>'+
@@ -93,6 +169,7 @@
       list.innerHTML='<div class="auto-vessel-desktop-table"><div class="auto-vessel-table-wrap"><table class="auto-vessel-table" aria-label="Relación de buques automotrices atracados en el Puerto de Veracruz">'+
         '<thead><tr><th colspan="2">Buque</th><th>Muelle</th><th>Agencia</th><th>Fecha</th><th>Descripción Carga</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>'+
         '<div class="auto-vessel-mobile-list" aria-label="Buques automotrices atracados">'+cards+'</div>';
+      hydratePhotos(list).catch(error=>console.warn("Fotos de buques:",error));
     }catch(error){
       console.warn("Buques automotrices:",error);
       count.textContent="—";
