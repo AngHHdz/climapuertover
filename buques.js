@@ -10,6 +10,10 @@
     "9293624":{
       src:"https://www.shipspotting.com/photos/small/4/3/2/111234.jpg",
       page:"https://www.shipspotting.com/photos/111234"
+    },
+    "9748289":{
+      src:"https://res.cloudinary.com/vesseljoin/image/upload/v1624873748/Vessels_images/636017767_9748289_82800e5d-57f2-4738-f2e1-32a70b23c9d3_09.jpeg",
+      page:"https://www.shipspotting.com/photos/3434200"
     }
   };
   const STALE_MS=60*60*1000;
