@@ -1591,3 +1591,10 @@ main.page>.weather-board{--B:main.page>.weather-board}
  #buques-automotrices .auto-vessel-table td::before{display:none!important;content:none!important}
  #buques-automotrices .auto-vessel-photo-link,#buques-automotrices .auto-vessel-photo{height:82px!important}
 }
+
+/* Encabezado único para fotografía + nombre del buque */
+#buques-automotrices .auto-vessel-table thead th:first-child{width:34%!important;text-align:center!important}
+#buques-automotrices .auto-vessel-table thead th:nth-child(2){width:9%!important}
+#buques-automotrices .auto-vessel-table thead th:nth-child(3){width:17%!important}
+#buques-automotrices .auto-vessel-table thead th:nth-child(4){width:18%!important}
+#buques-automotrices .auto-vessel-table thead th:nth-child(5){width:22%!important}
