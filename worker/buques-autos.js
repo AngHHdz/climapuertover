@@ -9,7 +9,7 @@
  */
 const PAGE = "https://www.mediport.com.mx/tableroOperativo/TablerosPublicos/atracados.aspx";
 const API = "https://www.mediport.com.mx/tableroOperativo/Tableros/buquesAtracados.aspx/consultaBuquesAtracados";
-const TTL = 60;
+const TTL = 45;
 const CAR_TEXT = /autom[oó]vil|veh[ií]cul|\bautos?\b|camioneta|ro-?ro/i;
 const isAutomotive = r => String(r.carga) === "21" || CAR_TEXT.test(String(r.descripcion_carga || ""));
 const clean = v => String(v ?? "").trim();
@@ -29,20 +29,33 @@ export default {
     if (hit) { const r = new Response(hit.body, hit); Object.entries(cors).forEach(([k, v]) => r.headers.set(k, v)); return r; }
 
     try {
-      const up = await fetch(API, {
-        method: "POST",
-        headers: {
-          "User-Agent": "Mozilla/5.0 (compatible; CLIMAPUERTO/1.0)",
-          "Content-Type": "application/json; charset=utf-8",
-          "Accept": "application/json, text/javascript, */*; q=0.01",
-          "X-Requested-With": "XMLHttpRequest",
-          "Origin": "https://www.mediport.com.mx",
-          "Referer": PAGE
-        },
-        body: JSON.stringify({ pNidApi: 1 })
-      });
-      if (!up.ok) throw new Error("MEDI-PORT HTTP " + up.status);
-      const payload = await up.json();
+      let payload, lastError;
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+          const up = await fetch(API, {
+            method: "POST",
+            headers: {
+              "User-Agent": "Mozilla/5.0 (compatible; CLIMAPUERTO/1.0)",
+              "Content-Type": "application/json; charset=utf-8",
+              "Accept": "application/json, text/javascript, */*; q=0.01",
+              "X-Requested-With": "XMLHttpRequest",
+              "Origin": "https://www.mediport.com.mx",
+              "Referer": PAGE
+            },
+            body: JSON.stringify({ pNidApi: 1 }),
+            signal: AbortSignal.timeout(12000)
+          });
+          if (!up.ok) throw new Error("MEDI-PORT HTTP " + up.status);
+          payload = await up.json();
+          if (Number(payload?.d?.estado) !== 1 || !Array.isArray(payload?.d?.datos))
+            throw new Error(payload?.d?.mensaje || "Respuesta sin registros válidos");
+          break;
+        } catch (error) {
+          lastError = error;
+          if (attempt < 3) await new Promise(resolve => setTimeout(resolve, attempt * 1500));
+        }
+      }
+      if (!payload) throw lastError || new Error("MEDI-PORT sin respuesta");
       const records = payload?.d?.datos;
       if (Number(payload?.d?.estado) !== 1 || !Array.isArray(records))
         throw new Error(payload?.d?.mensaje || "Respuesta sin registros válidos");
