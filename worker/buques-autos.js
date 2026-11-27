@@ -9,15 +9,18 @@
  */
 const PAGE = "https://www.mediport.com.mx/tableroOperativo/TablerosPublicos/atracados.aspx";
 const API = "https://www.mediport.com.mx/tableroOperativo/Tableros/buquesAtracados.aspx/consultaBuquesAtracados";
-const TTL = 120;
+const TTL = 60;
 const CAR_TEXT = /autom[oó]vil|veh[ií]cul|\bautos?\b|camioneta|ro-?ro/i;
 const isAutomotive = r => String(r.carga) === "21" || CAR_TEXT.test(String(r.descripcion_carga || ""));
 const clean = v => String(v ?? "").trim();
 
 export default {
   async fetch(request, env, ctx) {
-    const cors = { "Access-Control-Allow-Origin": env.ALLOW_ORIGIN || "*", "Access-Control-Allow-Methods": "GET, OPTIONS", "Vary": "Origin" };
-    if (request.method === "OPTIONS") return new Response(null, { headers: cors });
+    const cors = { "Access-Control-Allow-Origin": env.ALLOW_ORIGIN || "https://climaptover.pages.dev", "Access-Control-Allow-Methods": "GET, OPTIONS", "Vary": "Origin" };
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+    const origin = request.headers.get("Origin") || "";
+    const allowed = env.ALLOW_ORIGIN || "https://climaptover.pages.dev";
+    if (origin && allowed !== "*" && origin !== allowed) return new Response("Origen no permitido", { status: 403, headers: cors });
     if (request.method !== "GET") return new Response("Método no permitido", { status: 405, headers: cors });
 
     const cache = caches.default;
@@ -41,7 +44,7 @@ export default {
       if (!up.ok) throw new Error("MEDI-PORT HTTP " + up.status);
       const payload = await up.json();
       const records = payload?.d?.datos;
-      if (Number(payload?.d?.estado) !== 1 || !Array.isArray(records) || !records.length)
+      if (Number(payload?.d?.estado) !== 1 || !Array.isArray(records))
         throw new Error(payload?.d?.mensaje || "Respuesta sin registros válidos");
 
       const buques = records.filter(isAutomotive).map(r => ({
