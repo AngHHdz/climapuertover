@@ -1944,9 +1944,12 @@ main.page>.weather-board{--B:main.page>.weather-board}
   #buques-automotrices .auto-vessel-table td:nth-child(1){width:110px!important}
   #buques-automotrices .auto-vessel-table td:nth-child(2){width:100px!important}
   #buques-automotrices .auto-vessel-table td:nth-child(3){width:60px!important}
-  #buques-automotrices .auto-vessel-table td:nth-child(4){width:115px!important}
-  #buques-automotrices .auto-vessel-table td:nth-child(5){width:120px!important}
-  #buques-automotrices .auto-vessel-table td:nth-child(6){width:145px!important}
+  #buques-automotrices .auto-vessel-table td:nth-child(4){width:105px!important}
+  #buques-automotrices .auto-vessel-table td:nth-child(5){
+    width:135px!important;font-size:clamp(9px,.78vw,10px)!important;
+    letter-spacing:-.035em!important;padding-left:2px!important;padding-right:2px!important;
+  }
+  #buques-automotrices .auto-vessel-table td:nth-child(6){width:140px!important}
   #buques-automotrices .auto-vessel-photo-link,
   #buques-automotrices .auto-vessel-photo{
     display:block!important;width:100%!important;height:92px!important;
