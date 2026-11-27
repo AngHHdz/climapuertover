@@ -1555,3 +1555,39 @@ main.page>.weather-board{--B:main.page>.weather-board}
  #buques-automotrices .auto-vessel-table td:nth-child(5),
  #buques-automotrices .auto-vessel-table td:nth-child(6){grid-column:1/-1!important}
 }
+
+/* Legibilidad de la tabla automotriz: evitar cortes dentro de palabras */
+#buques-automotrices .auto-vessel-table-wrap{overflow:hidden!important}
+#buques-automotrices .auto-vessel-table{display:table!important;width:100%!important;table-layout:fixed!important;border-collapse:collapse!important}
+#buques-automotrices .auto-vessel-table thead{display:table-header-group!important}
+#buques-automotrices .auto-vessel-table tbody{display:table-row-group!important}
+#buques-automotrices .auto-vessel-table tr{display:table-row!important}
+#buques-automotrices .auto-vessel-table th,
+#buques-automotrices .auto-vessel-table td{display:table-cell!important;min-width:0!important;max-width:none!important;word-break:normal!important;overflow-wrap:normal!important;hyphens:none!important;vertical-align:middle!important;text-align:center!important}
+#buques-automotrices .auto-vessel-table th{padding:10px 5px!important;font-size:clamp(10px,1.15vw,15px)!important;line-height:1.15!important;white-space:normal!important}
+#buques-automotrices .auto-vessel-table td{padding:10px 5px!important;font-size:clamp(10px,1.05vw,14px)!important;line-height:1.2!important;white-space:normal!important}
+#buques-automotrices .auto-vessel-table th:nth-child(1),#buques-automotrices .auto-vessel-table td:nth-child(1){width:20%!important}
+#buques-automotrices .auto-vessel-table th:nth-child(2),#buques-automotrices .auto-vessel-table td:nth-child(2){width:14%!important}
+#buques-automotrices .auto-vessel-table th:nth-child(3),#buques-automotrices .auto-vessel-table td:nth-child(3){width:9%!important}
+#buques-automotrices .auto-vessel-table th:nth-child(4),#buques-automotrices .auto-vessel-table td:nth-child(4){width:17%!important}
+#buques-automotrices .auto-vessel-table th:nth-child(5),#buques-automotrices .auto-vessel-table td:nth-child(5){width:18%!important}
+#buques-automotrices .auto-vessel-table th:nth-child(6),#buques-automotrices .auto-vessel-table td:nth-child(6){width:22%!important}
+#buques-automotrices .auto-vessel-photo-cell{padding:5px!important}
+#buques-automotrices .auto-vessel-photo-link{height:100px!important}
+#buques-automotrices .auto-vessel-photo{height:100px!important;object-fit:contain!important}
+@media(max-width:760px){
+ #buques-automotrices .auto-vessel-table{display:table!important;width:100%!important;table-layout:fixed!important}
+ #buques-automotrices .auto-vessel-table thead{display:table-header-group!important}
+ #buques-automotrices .auto-vessel-table tbody{display:table-row-group!important}
+ #buques-automotrices .auto-vessel-table tr{display:table-row!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important}
+ #buques-automotrices .auto-vessel-table th,
+ #buques-automotrices .auto-vessel-table td{display:table-cell!important;padding:7px 3px!important;font-size:clamp(9px,1.7vw,12px)!important;white-space:normal!important;word-break:normal!important;overflow-wrap:normal!important}
+ #buques-automotrices .auto-vessel-table th:nth-child(1),#buques-automotrices .auto-vessel-table td:nth-child(1){width:20%!important}
+ #buques-automotrices .auto-vessel-table th:nth-child(2),#buques-automotrices .auto-vessel-table td:nth-child(2){width:14%!important}
+ #buques-automotrices .auto-vessel-table th:nth-child(3),#buques-automotrices .auto-vessel-table td:nth-child(3){width:9%!important}
+ #buques-automotrices .auto-vessel-table th:nth-child(4),#buques-automotrices .auto-vessel-table td:nth-child(4){width:17%!important}
+ #buques-automotrices .auto-vessel-table th:nth-child(5),#buques-automotrices .auto-vessel-table td:nth-child(5){width:18%!important}
+ #buques-automotrices .auto-vessel-table th:nth-child(6),#buques-automotrices .auto-vessel-table td:nth-child(6){width:22%!important}
+ #buques-automotrices .auto-vessel-table td::before{display:none!important;content:none!important}
+ #buques-automotrices .auto-vessel-photo-link,#buques-automotrices .auto-vessel-photo{height:82px!important}
+}
