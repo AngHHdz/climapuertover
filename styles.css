@@ -1428,3 +1428,50 @@ main.page>.weather-board{--B:main.page>.weather-board}
  .auto-vessel-map{height:320px}
  .auto-map-footer{align-items:flex-start;flex-direction:column;gap:6px}
 }
+
+
+/* Ajustes específicos del monitor automotriz en móvil */
+@media(max-width:760px){
+  #buques-automotrices{padding:18px 13px 16px;margin-top:18px;border-radius:18px}
+  #buques-automotrices .auto-vessels-heading{display:flex;flex-direction:column;gap:14px;align-items:stretch}
+  #buques-automotrices .auto-vessels-heading>div:first-child{min-width:0}
+  #buques-automotrices .auto-vessels-kicker{font-size:9px;letter-spacing:.12em;line-height:1.5}
+  #buques-automotrices .auto-vessels-heading h2{font-size:clamp(27px,7vw,34px);line-height:1.02;margin:7px 0}
+  #buques-automotrices .auto-vessels-heading p{font-size:12px;line-height:1.5;max-width:none;margin:0}
+  #buques-automotrices .auto-vessels-summary{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;justify-items:start;padding:11px 13px;border:1px solid rgba(211,232,244,.14);border-radius:13px;background:rgba(255,255,255,.04)}
+  #buques-automotrices .auto-vessels-summary strong{grid-row:1/3;font-size:38px}
+  #buques-automotrices .auto-vessels-summary span{margin:0;font-size:9px}
+  #buques-automotrices .auto-vessels-summary small{margin:3px 0 0;font-size:10px}
+  #buques-automotrices .auto-vessels-content{display:grid;grid-template-columns:minmax(0,1fr);gap:13px}
+  #buques-automotrices .auto-vessel-list{min-height:0;padding:10px;gap:10px}
+  #buques-automotrices .auto-vessel-card{padding:10px;border-radius:12px}
+  #buques-automotrices .auto-vessel-table-wrap{overflow:visible}
+  #buques-automotrices .auto-vessel-table{display:block;width:100%;font-size:12px;white-space:normal;table-layout:auto}
+  #buques-automotrices .auto-vessel-table thead{display:none}
+  #buques-automotrices .auto-vessel-table tbody{display:block;width:100%}
+  #buques-automotrices .auto-vessel-table tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  #buques-automotrices .auto-vessel-table td{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-width:0;padding:8px 9px;border:1px solid rgba(255,255,255,.13);border-radius:8px;text-align:left;line-height:1.3;overflow-wrap:anywhere;font-size:12px}
+  #buques-automotrices .auto-vessel-table td::before{display:block;margin-bottom:4px;color:#9dcddd;font-size:9px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
+  #buques-automotrices .auto-vessel-table td:nth-child(1)::before{content:"Viaje"}
+  #buques-automotrices .auto-vessel-table td:nth-child(2)::before{content:"Buque"}
+  #buques-automotrices .auto-vessel-table td:nth-child(3)::before{content:"Muelle"}
+  #buques-automotrices .auto-vessel-table td:nth-child(4)::before{content:"Agencia"}
+  #buques-automotrices .auto-vessel-table td:nth-child(5)::before{content:"Fecha"}
+  #buques-automotrices .auto-vessel-table td:nth-child(6)::before{content:"Maniobrista"}
+  #buques-automotrices .auto-vessel-table td:nth-child(7){grid-column:1/-1}
+  #buques-automotrices .auto-vessel-table td:nth-child(7)::before{content:"Descripción de carga"}
+  #buques-automotrices .auto-vessel-map-card{height:350px;min-height:350px;border-radius:14px}
+  #buques-automotrices .auto-map-title{padding:12px;align-items:flex-start}
+  #buques-automotrices .auto-map-title h3{font-size:21px;line-height:1.1}
+  #buques-automotrices .auto-map-title small{font-size:9px;letter-spacing:.12em}
+  #buques-automotrices .auto-map-live{white-space:nowrap;font-size:9px;margin-top:3px}
+  #buques-automotrices .auto-vessel-map{height:auto;min-height:0;flex:1}
+  #buques-automotrices .auto-map-footer{padding:9px 11px;font-size:10px;line-height:1.4}
+  #buques-automotrices .auto-vessels-source{font-size:10px;line-height:1.5;margin-top:12px}
+}
+@media(max-width:380px){
+  #buques-automotrices .auto-vessel-table tr{grid-template-columns:minmax(0,1fr)}
+  #buques-automotrices .auto-vessel-table td:nth-child(7){grid-column:auto}
+  #buques-automotrices .auto-vessels-heading h2{font-size:27px}
+  #buques-automotrices .auto-vessel-map-card{height:320px;min-height:320px}
+}
