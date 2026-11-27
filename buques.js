@@ -95,5 +95,5 @@
     }
   }
   loadAutomotiveVessels();
-  setInterval(loadAutomotiveVessels,15*60*1000);
+  setInterval(loadAutomotiveVessels,60*1000);
 })();
