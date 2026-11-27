@@ -17,17 +17,18 @@
     }
   };
   const STALE_MS=60*60*1000;
+  let loading=false;
   const ageLabel=ms=>{const m=Math.max(1,Math.round(ms/60000));return m<60?m+" min":Math.floor(m/60)+" h "+String(m%60).padStart(2,"0")+" min";};
   // 1) En vivo (Worker) si está configurado; 2) respaldo: JSON publicado por GitHub Actions.
   async function fetchVessels(){
     const live=(window.CLIMAPUERTO_CONFIG||{}).buquesLiveUrl;
     if(live){
       try{
-        const r=await fetch(live,{cache:"no-store"});
+        const r=await fetch(live,{cache:"no-store",signal:AbortSignal.timeout(12000)});
         if(r.ok){const d=await r.json();if(d.disponible&&Array.isArray(d.buques))return d;}
       }catch(error){console.warn("Buques en vivo no disponible:",error);}
     }
-    const response=await fetch(DATA_URL+"?v="+Date.now(),{cache:"no-store"});
+    const response=await fetch(DATA_URL+"?v="+Date.now(),{cache:"no-store",signal:AbortSignal.timeout(12000)});
     if(!response.ok)throw new Error("HTTP "+response.status);
     return response.json();
   }
@@ -48,7 +49,8 @@
   }
   async function loadAutomotiveVessels(){
     const list=$("auto-vessel-list"),count=$("auto-vessel-count"),updated=$("auto-vessel-updated");
-    if(!list)return;
+    if(!list||loading)return;
+    loading=true;
     try{
       const data=await fetchVessels();
       if(!Array.isArray(data.buques))throw new Error("Formato de datos inválido");
@@ -95,9 +97,9 @@
       console.warn("Buques automotrices:",error);
       count.textContent="—";
       updated.textContent="No se pudo actualizar MEDI-PORT";
-      list.innerHTML='<div class="auto-vessel-empty">No fue posible consultar el registro de buques. <a href="https://www.mediport.com.mx/tableroOperativo/TablerosPublicos/atracados.aspx" target="_blank" rel="noopener">Consultar MEDI-PORT ↗</a></div>';
-    }
+      if(!list.children.length||list.querySelector(".auto-vessel-empty"))list.innerHTML='<div class="auto-vessel-empty">No fue posible consultar el registro de buques. <a href="https://www.mediport.com.mx/tableroOperativo/TablerosPublicos/atracados.aspx" target="_blank" rel="noopener">Consultar MEDI-PORT ↗</a></div>';
+    }finally{loading=false;}
   }
   loadAutomotiveVessels();
-  setInterval(loadAutomotiveVessels,60*1000);
+  setInterval(()=>{if(!document.hidden)loadAutomotiveVessels();},60*1000);
 })();
