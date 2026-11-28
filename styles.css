@@ -2094,3 +2094,40 @@ main.page>.weather-board{--B:main.page>.weather-board}
   }
 }
 /* FIN AJUSTE TABLA DE BUQUES */
+
+
+/* Visor de fotografías de buques: ampliación superpuesta sin salir de ClimaPuerto */
+#buques-automotrices .auto-vessel-photo-link{
+  appearance:none!important;-webkit-appearance:none!important;
+  border:0!important;padding:0!important;margin:0!important;
+  cursor:zoom-in!important;font:inherit!important;color:inherit!important;
+}
+.auto-vessel-lightbox[hidden]{display:none!important}
+.auto-vessel-lightbox{
+  position:fixed!important;inset:0!important;z-index:99999!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:center!important;gap:14px!important;padding:56px 20px 24px!important;
+  background:rgba(2,8,14,.94)!important;backdrop-filter:blur(12px)!important;
+}
+.auto-vessel-lightbox-image{
+  display:block!important;max-width:min(94vw,1400px)!important;
+  max-height:calc(100vh - 125px)!important;width:auto!important;height:auto!important;
+  object-fit:contain!important;border-radius:12px!important;
+  box-shadow:0 18px 70px rgba(0,0,0,.55)!important;
+}
+.auto-vessel-lightbox-caption{
+  color:#eaf5fb!important;text-align:center!important;font-size:13px!important;
+  line-height:1.4!important;max-width:90vw!important;
+}
+.auto-vessel-lightbox-close{
+  position:absolute!important;top:16px!important;right:18px!important;
+  width:44px!important;height:44px!important;border:1px solid rgba(255,255,255,.3)!important;
+  border-radius:50%!important;background:rgba(255,255,255,.12)!important;
+  color:#fff!important;font-size:30px!important;line-height:1!important;
+  cursor:pointer!important;
+}
+body.auto-vessel-lightbox-open{overflow:hidden!important}
+@media(max-width:600px){
+  .auto-vessel-lightbox{padding:58px 10px 20px!important}
+  .auto-vessel-lightbox-image{max-width:96vw!important;max-height:calc(100vh - 120px)!important}
+}
