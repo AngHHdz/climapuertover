@@ -189,8 +189,8 @@
   }
   const photoCell=ship=>'<td class="auto-vessel-photo-cell" data-label="Fotografía">'+photoMarkup(ship)+'</td>';
   const nameCell=ship=>'<td class="auto-vessel-name-cell" data-label="Buque"><strong>'+esc(cleanName(ship.buque))+'</strong>'+(validImo(ship.imo)?'<small>IMO '+esc(String(ship.imo).trim())+'</small>':"")+'</td>';
-  // Fecha en dos líneas (día / hora) para que nunca se parta a la mitad de un dato.
-  const dateCell=text=>{const m=String(text||"").trim().match(/^(\S+)\s+(.+)$/);return '<td class="auto-vessel-date-cell" data-label="Fecha">'+(m?'<span>'+esc(m[1])+'</span><span>'+esc(m[2])+'</span>':'<span>'+esc(text||"—")+'</span>')+'</td>';};
+  // Fecha y hora en una sola línea.
+  const dateCell=text=>'<td class="auto-vessel-date-cell" data-label="Fecha"><span>'+esc(text||"—")+'</span></td>';
   async function loadAutomotiveVessels(){
     const list=$("auto-vessel-list"),count=$("auto-vessel-count"),updated=$("auto-vessel-updated");
     if(!list||loading)return;
