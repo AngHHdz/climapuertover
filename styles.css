@@ -2066,3 +2066,31 @@ main.page>.weather-board{--B:main.page>.weather-board}
   #buques-automotrices .auto-vessel-mobile-name strong{font-size:16px!important}
 }
 /* FIN FIX MÓVIL */
+
+
+/* AJUSTE FINAL TABLA DE BUQUES: foto completa y fecha/hora en una sola línea */
+#buques-automotrices .auto-vessel-table td.auto-vessel-date-cell,
+#buques-automotrices .auto-vessel-table td.auto-vessel-date-cell span{
+  white-space:nowrap!important;word-break:keep-all!important;
+  overflow-wrap:normal!important;hyphens:none!important;
+}
+#buques-automotrices .auto-vessel-table td.auto-vessel-date-cell span{display:inline!important}
+#buques-automotrices .auto-vessel-table .auto-vessel-photo-link{
+  display:grid!important;place-items:center!important;overflow:hidden!important;
+  background:rgba(5,18,28,.28)!important;
+}
+#buques-automotrices .auto-vessel-table .auto-vessel-photo{
+  width:100%!important;height:100%!important;
+  object-fit:contain!important;object-position:center center!important;
+}
+@media screen and (max-width:760px){
+  #buques-automotrices .auto-vessel-mobile-details>div:nth-child(3) span{
+    white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;
+    font-size:clamp(11px,3.2vw,14px)!important;
+  }
+  #buques-automotrices .auto-vessel-mobile-photo .auto-vessel-photo{
+    object-fit:contain!important;object-position:center center!important;
+    background:rgba(5,18,28,.28)!important;
+  }
+}
+/* FIN AJUSTE TABLA DE BUQUES */
