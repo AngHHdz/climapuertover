@@ -222,7 +222,7 @@
   // Convierte fechas de MEDI-PORT (dd/mm/yyyy hh:mm) y formatos ISO a timestamp.
   function dockingTimestamp(value){
     const text=String(value||"").trim();
-    const match=text.match(/^(\\d{1,2})[\\/-](\\d{1,2})[\\/-](\\d{4})(?:\\s+(\\d{1,2}):(\\d{2}))?/);
+    const match=text.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);
     if(match){
       const [,day,month,year,hour="0",minute="0"]=match;
       return new Date(Number(year),Number(month)-1,Number(day),Number(hour),Number(minute)).getTime();
