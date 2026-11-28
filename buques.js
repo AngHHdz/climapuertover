@@ -219,6 +219,17 @@
   }
   const photoCell=ship=>'<td class="auto-vessel-photo-cell" data-label="Fotografía">'+photoMarkup(ship)+'</td>';
   const nameCell=ship=>'<td class="auto-vessel-name-cell" data-label="Buque"><strong>'+esc(cleanName(ship.buque))+'</strong>'+(validImo(ship.imo)?'<small>IMO '+esc(String(ship.imo).trim())+'</small>':"")+'</td>';
+  // Convierte fechas de MEDI-PORT (dd/mm/yyyy hh:mm) y formatos ISO a timestamp.
+  function dockingTimestamp(value){
+    const text=String(value||"").trim();
+    const match=text.match(/^(\\d{1,2})[\\/-](\\d{1,2})[\\/-](\\d{4})(?:\\s+(\\d{1,2}):(\\d{2}))?/);
+    if(match){
+      const [,day,month,year,hour="0",minute="0"]=match;
+      return new Date(Number(year),Number(month)-1,Number(day),Number(hour),Number(minute)).getTime();
+    }
+    const parsed=Date.parse(text);
+    return Number.isNaN(parsed)?NaN:parsed;
+  }
   // Fecha y hora en una sola línea.
   const dateCell=text=>'<td class="auto-vessel-date-cell" data-label="Fecha"><span>'+esc(text||"—")+'</span></td>';
   async function loadAutomotiveVessels(){
@@ -228,7 +239,15 @@
     try{
       const data=await fetchVessels();
       if(!Array.isArray(data.buques))throw new Error("Formato de datos inválido");
-      count.textContent=String(data.total??data.buques.length);
+      // El atraque más reciente aparece primero; las fechas no reconocidas quedan al final.
+      const vessels=[...data.buques].sort((a,b)=>{
+        const ta=dockingTimestamp(a.fecha),tb=dockingTimestamp(b.fecha);
+        if(!Number.isFinite(ta)&&!Number.isFinite(tb))return 0;
+        if(!Number.isFinite(ta))return 1;
+        if(!Number.isFinite(tb))return -1;
+        return tb-ta;
+      });
+      count.textContent=String(data.total??vessels.length);
       const ref=Date.parse(data.actualizado||data.consultado||"");
       const age=Number.isFinite(ref)?Date.now()-ref:Infinity;
       const stale=!data.vivo&&(!data.disponible||age>STALE_MS);
@@ -236,11 +255,11 @@
         stale?"⚠ Dato desactualizado"+(Number.isFinite(age)?" (hace "+ageLabel(age)+")":"")+" · verifica en MEDI-PORT":
         "Consulta: "+dateLabel(data.actualizado||data.consultado);
       updated.title=data.totalBuquesAtracados?data.total+" de "+data.totalBuquesAtracados+" buques atracados":"";
-      if(!data.buques.length){
+      if(!vessels.length){
         list.innerHTML='<div class="auto-vessel-empty">No hay buques con carga automotriz registrados en la última consulta.</div>';
         return;
       }
-      const cards=data.buques.map(ship=>{
+      const cards=vessels.map(ship=>{
         const name=cleanName(ship.buque);
         const image=photoMarkup(ship);
         return '<article class="auto-vessel-mobile-card">'+
@@ -253,7 +272,7 @@
           '<div><small>DESCRIPCIÓN DE CARGA</small><span>'+esc(ship.descripcionCarga||"AUTOMOVILES")+'</span></div>'+
           '</div></article>';
       }).join("");
-      const rows=data.buques.map(ship=>'<tr>'+photoCell(ship)+nameCell(ship)+
+      const rows=vessels.map(ship=>'<tr>'+photoCell(ship)+nameCell(ship)+
         '<td data-label="Muelle">'+esc(ship.muelle||"—")+'</td>'+
         '<td data-label="Agencia">'+esc(ship.agencia||"—")+'</td>'+
         dateCell(ship.fecha)+
