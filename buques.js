@@ -42,35 +42,39 @@
   const stripTags=v=>String(v||"").replace(/<[^>]*>/g," ").replace(/&amp;/g,"&").replace(/\s+/g," ").trim();
   const validImo=v=>/^\d{7}$/.test(String(v||"").trim());
 
-  // Índice de fotografías locales: cada archivo debe llamarse IMO.ext dentro de /BUQUES.
-  // Se consulta el contenido de GitHub cada 10 minutos para detectar nuevas fotografías sin editar JS.
-  const LOCAL_INDEX_TTL=10*60*1000;
-  let localPhotoIndex=null,localPhotoIndexAt=0;
-  async function getLocalPhotoIndex(){
-    if(localPhotoIndex&&Date.now()-localPhotoIndexAt<LOCAL_INDEX_TTL)return localPhotoIndex;
-    try{
-      const response=await fetch("https://api.github.com/repos/AngHHdz/climapuertover/contents/BUQUES?ref=main",{cache:"no-store"});
-      if(!response.ok)throw new Error("GitHub BUQUES HTTP "+response.status);
-      const files=await response.json();
-      const index={};
-      for(const file of files){
-        if(file.type!=="file")continue;
-        const match=String(file.name||"").match(/^(\d{7})\.(jpe?g|png|webp|avif)$/i);
-        if(!match)continue;
-        index[match[1]]={src:file.download_url||("https://raw.githubusercontent.com/AngHHdz/climapuertover/main/BUQUES/"+encodeURIComponent(file.name)),page:file.html_url||"https://github.com/AngHHdz/climapuertover/tree/main/BUQUES",credit:"Archivo local BUQUES"};
-      }
-      localPhotoIndex=index;localPhotoIndexAt=Date.now();
-      return index;
-    }catch(error){
-      console.warn("Índice local de fotos BUQUES no disponible:",error);
-      return localPhotoIndex||{};
-    }
+  // Fotografías locales servidas por el propio sitio (Cloudflare Pages).
+  // No se consulta la API de GitHub ni raw.githubusercontent.com: esas URLs requieren
+  // autenticación cuando el repositorio es privado. Los archivos de /BUQUES se publican
+  // junto con la web y se detectan por IMO y extensión.
+  const LOCAL_IMAGE_EXTENSIONS=["jpeg","jpg","png","webp","avif"];
+  const LOCAL_CHECK_TTL=10*60*1000;
+  const localPhotoMemo=new Map();
+  const localPhotoMemoAt=new Map();
+  function testLocalImage(url){
+    return new Promise(resolve=>{
+      const image=new Image();
+      image.onload=()=>resolve(true);
+      image.onerror=()=>resolve(false);
+      image.src=url;
+    });
   }
   async function localPhoto(imo){
     if(!validImo(imo))return null;
-    const index=await getLocalPhotoIndex();
-    return index[String(imo).trim()]||null;
-  }  function cacheRead(imo){
+    const key=String(imo).trim(),now=Date.now();
+    if(localPhotoMemo.has(key)&&now-(localPhotoMemoAt.get(key)||0)<LOCAL_CHECK_TTL)
+      return localPhotoMemo.get(key);
+    for(const ext of LOCAL_IMAGE_EXTENSIONS){
+      const src="/BUQUES/"+key+"."+ext+"?v="+Math.floor(now/LOCAL_CHECK_TTL);
+      if(await testLocalImage(src)){
+        const photo={src,page:"/#buques-automotrices",credit:"Fotografía local"};
+        localPhotoMemo.set(key,photo);localPhotoMemoAt.set(key,Date.now());
+        return photo;
+      }
+    }
+    localPhotoMemo.delete(key);localPhotoMemoAt.set(key,Date.now());
+    return null;
+  }
+  function cacheRead(imo){
     try{const v=JSON.parse(localStorage.getItem("cp-photo-"+imo)||"null");
       if(v&&Date.now()-v.ts<(v.src?HIT_TTL:MISS_TTL))return v;}catch{}
     return null;
