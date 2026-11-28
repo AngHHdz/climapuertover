@@ -36,7 +36,7 @@
   const galleryUrl=imo=>"https://www.shipspotting.com/photos/gallery?imo="+encodeURIComponent(imo);
   const cleanName=v=>String(v||"Buque").replace(/\s*\(.*?\)\s*$/,"").trim()||"Buque";
   const COMMONS="https://commons.wikimedia.org/w/api.php";
-  const HIT_TTL=7*24*3600*1000,MISS_TTL=6*3600*1000;
+  const HIT_TTL=24*3600*1000,MISS_TTL=60*60*1000;   // la foto se vuelve a buscar cada día (cada hora si no había)
   const photoMemo=new Map();
   const stripTags=v=>String(v||"").replace(/<[^>]*>/g," ").replace(/&amp;/g,"&").replace(/\s+/g," ").trim();
   const validImo=v=>/^\d{7}$/.test(String(v||"").trim());
@@ -68,6 +68,21 @@
     }
     return null;
   }
+  // Wikidata: el buque tiene el IMO (P458) y, si existe, su imagen principal (P18) vive en Commons.
+  async function wikidataPhoto(imo){
+    const api=params=>{const u=new URL("https://www.wikidata.org/w/api.php");Object.entries({format:"json",origin:"*",...params}).forEach(([k,v])=>u.searchParams.set(k,v));return u;};
+    const get=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout(10000)});if(!r.ok)throw new Error("Wikidata HTTP "+r.status);return r.json();};
+    const hit=(await get(api({action:"query",list:"search",srsearch:"haswbstatement:P458="+imo,srlimit:1}))).query?.search?.[0];
+    if(!hit?.title)return null;
+    const claims=(await get(api({action:"wbgetclaims",entity:hit.title,property:"P18"}))).claims?.P18||[];
+    for(const claim of claims){
+      const file=claim.mainsnak?.datavalue?.value;
+      if(!file)continue;
+      const photo=pickCommons(await commonsPages({titles:"File:"+file}),imo,false);
+      if(photo)return photo;
+    }
+    return null;
+  }
   async function lookupPhoto(imo){
     const curated=curatedPhoto(imo);
     if(curated)return curated;
@@ -77,6 +92,7 @@
     try{
       found=pickCommons(await commonsPages({generator:"categorymembers",gcmtitle:"Category:IMO "+imo,gcmtype:"file",gcmlimit:8}),imo,false);
       if(!found)found=pickCommons(await commonsPages({generator:"search",gsrnamespace:6,gsrsearch:'"'+imo+'"',gsrlimit:10}),imo,true);
+      if(!found)found=await wikidataPhoto(imo);
     }catch(error){console.warn("Foto por IMO "+imo+":",error);return null;}   // error de red: no se cachea el fallo
     cacheWrite(imo,found||{});
     return found;
