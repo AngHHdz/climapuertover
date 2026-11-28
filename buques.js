@@ -20,6 +20,21 @@
      1) Tabla curada (VESSEL_PHOTOS). 2) Wikimedia Commons: categoría "IMO <n>" y, si no existe, búsqueda
      que debe contener el IMO. Se guarda en localStorage (aciertos 7 días, fallos 6 h) y se enlaza a la
      ficha original para cumplir atribución. Sin IMO o sin foto verificada: ícono 🚢 (nunca una foto adivinada). */
+  /* Para añadir una foto de ShipSpotting basta una línea: IMO → ID de la foto (el número de la URL
+     https://www.shipspotting.com/photos/3897361). La miniatura se deduce del ID; si ShipSpotting
+     publicó la foto en otro host, usa {src:"…",page:"…"} como en los ejemplos de arriba.
+     ShipSpotting no permite consultas automáticas, por eso esta tabla se mantiene a mano. */
+  const SHIPSPOTTING_IDS={};
+  const SS_THUMB=id=>{const d=String(id);return "https://www.shipspotting.com/photos/small/"+d.slice(-1)+"/"+d.slice(-2,-1)+"/"+d.slice(-3,-2)+"/"+d+".jpg";};
+  function curatedPhoto(imo){
+    const key=String(imo||"").trim();
+    if(VESSEL_PHOTOS[key])return {...VESSEL_PHOTOS[key],credit:"ShipSpotting"};
+    const id=SHIPSPOTTING_IDS[key];
+    if(/^\d{4,9}$/.test(String(id||"")))return {src:SS_THUMB(id),page:"https://www.shipspotting.com/photos/"+id,credit:"ShipSpotting"};
+    return null;
+  }
+  const galleryUrl=imo=>"https://www.shipspotting.com/photos/gallery?imo="+encodeURIComponent(imo);
+  const cleanName=v=>String(v||"Buque").replace(/\s*\(.*?\)\s*$/,"").trim()||"Buque";
   const COMMONS="https://commons.wikimedia.org/w/api.php";
   const HIT_TTL=7*24*3600*1000,MISS_TTL=6*3600*1000;
   const photoMemo=new Map();
@@ -54,7 +69,8 @@
     return null;
   }
   async function lookupPhoto(imo){
-    if(VESSEL_PHOTOS[imo])return {...VESSEL_PHOTOS[imo],credit:"ShipSpotting"};
+    const curated=curatedPhoto(imo);
+    if(curated)return curated;
     const cached=cacheRead(imo);
     if(cached)return cached.src?cached:null;
     let found=null;
@@ -114,15 +130,19 @@
     const date=new Date(value);
     return Number.isNaN(date.getTime())?String(value):date.toLocaleString("es-MX",{timeZone:"America/Mexico_City",dateStyle:"short",timeStyle:"short"});
   };
-  function photoCell(ship){
-    const photo=VESSEL_PHOTOS[String(ship.imo||"")];
-    const pending=validImo(ship.imo)?' data-photo-imo="'+esc(String(ship.imo).trim())+'" data-photo-name="'+esc(String(ship.buque||"Buque").replace(/\s*\\(.*?\\)\s*$/,"").trim())+'"':"";
-    if(!photo)return '<td class="auto-vessel-photo-cell" data-label="Fotografía"><span class="auto-vessel-no-photo" aria-label="Fotografía no disponible"'+pending+'>🚢</span></td>';
-    const name=String(ship.buque||"Buque").replace(/\s*\(.*?\)\s*$/,"").trim();
-    return '<td class="auto-vessel-photo-cell" data-label="Fotografía"><a class="auto-vessel-photo-link" href="'+esc(photo.page)+'" target="_blank" rel="noopener" aria-label="Ver fotografía de '+esc(name)+' en ShipSpotting">'+
-      '<img class="auto-vessel-photo" src="'+esc(photo.src)+'" alt="'+esc(name)+' — fotografía histórica" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true;this.parentElement.querySelector(\'.auto-vessel-photo-fallback\').hidden=false">'+
-      '<span class="auto-vessel-photo-fallback" hidden>🚢</span></a></td>';
+  // Foto verificada por IMO, o ícono que abre la galería de ESE IMO en ShipSpotting (nunca una foto adivinada).
+  function photoMarkup(ship,cls){
+    const name=cleanName(ship.buque),imo=validImo(ship.imo)?String(ship.imo).trim():"";
+    const photo=curatedPhoto(imo);
+    if(photo)return '<a class="auto-vessel-photo-link" href="'+esc(photo.page)+'" target="_blank" rel="noopener" title="Foto: '+esc(photo.credit)+'" aria-label="Ver fotografía de '+esc(name)+' ('+esc(photo.credit)+')">'+
+      '<img class="auto-vessel-photo" src="'+esc(photo.src)+'" alt="'+esc(name)+' — fotografía" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="auto-vessel-photo-fallback" hidden>🚢</span></a>';
+    if(imo)return '<a class="auto-vessel-no-photo" data-photo-imo="'+esc(imo)+'" data-photo-name="'+esc(name)+'" href="'+esc(galleryUrl(imo))+'" target="_blank" rel="noopener" title="Buscar fotos de IMO '+esc(imo)+' en ShipSpotting" aria-label="Buscar fotos de '+esc(name)+' (IMO '+esc(imo)+') en ShipSpotting">🚢</a>';
+    return '<span class="auto-vessel-no-photo" aria-label="Fotografía no disponible">🚢</span>';
   }
+  const photoCell=ship=>'<td class="auto-vessel-photo-cell" data-label="Fotografía">'+photoMarkup(ship)+'</td>';
+  const nameCell=ship=>'<td class="auto-vessel-name-cell" data-label="Buque"><strong>'+esc(cleanName(ship.buque))+'</strong>'+(validImo(ship.imo)?'<small>IMO '+esc(String(ship.imo).trim())+'</small>':"")+'</td>';
+  // Fecha en dos líneas (día / hora) para que nunca se parta a la mitad de un dato.
+  const dateCell=text=>{const m=String(text||"").trim().match(/^(\S+)\s+(.+)$/);return '<td class="auto-vessel-date-cell" data-label="Fecha">'+(m?'<span>'+esc(m[1])+'</span><span>'+esc(m[2])+'</span>':'<span>'+esc(text||"—")+'</span>')+'</td>';};
   async function loadAutomotiveVessels(){
     const list=$("auto-vessel-list"),count=$("auto-vessel-count"),updated=$("auto-vessel-updated");
     if(!list||loading)return;
@@ -143,14 +163,11 @@
         return;
       }
       const cards=data.buques.map(ship=>{
-        const name=String(ship.buque||"—").replace(/\s*\(.*?\)\s*$/,"").trim();
-        const photo=VESSEL_PHOTOS[String(ship.imo||"")];
-        const image=photo
-          ? '<a class="auto-vessel-photo-link" href="'+esc(photo.page)+'" target="_blank" rel="noopener"><img class="auto-vessel-photo" src="'+esc(photo.src)+'" alt="'+esc(name)+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="auto-vessel-photo-fallback" hidden>🚢</span></a>'
-          : '<span class="auto-vessel-no-photo"'+(validImo(ship.imo)?' data-photo-imo="'+esc(String(ship.imo).trim())+'" data-photo-name="'+esc(name)+'"':"")+'>🚢</span>';
+        const name=cleanName(ship.buque);
+        const image=photoMarkup(ship);
         return '<article class="auto-vessel-mobile-card">'+
           '<div class="auto-vessel-mobile-identity"><div class="auto-vessel-mobile-photo"><small>FOTOGRAFÍA</small>'+image+'</div>'+
-          '<div class="auto-vessel-mobile-name"><small>BUQUE</small><strong>'+esc(name)+'</strong></div></div>'+
+          '<div class="auto-vessel-mobile-name"><small>BUQUE</small><strong>'+esc(name)+'</strong>'+(validImo(ship.imo)?'<em>IMO '+esc(String(ship.imo).trim())+'</em>':'')+'</div></div>'+
           '<div class="auto-vessel-mobile-details">'+
           '<div><small>MUELLE</small><span>'+esc(ship.muelle||"—")+'</span></div>'+
           '<div><small>AGENCIA</small><span>'+esc(ship.agencia||"—")+'</span></div>'+
@@ -158,15 +175,12 @@
           '<div><small>DESCRIPCIÓN DE CARGA</small><span>'+esc(ship.descripcionCarga||"AUTOMOVILES")+'</span></div>'+
           '</div></article>';
       }).join("");
-      const rows=data.buques.map(ship=>{
-        const name=String(ship.buque||"—").replace(/\s*\(.*?\)\s*$/,"").trim();
-        return '<tr>'+photoCell(ship)+'<td data-label="Buque">'+esc(name)+'</td>'+
-          '<td data-label="Muelle">'+esc(ship.muelle||"—")+'</td>'+
-          '<td data-label="Agencia">'+esc(ship.agencia||"—")+'</td>'+
-          '<td data-label="Fecha">'+esc(ship.fecha||"—")+'</td>'+
-          '<td data-label="Descripción Carga">'+esc(ship.descripcionCarga||"AUTOMOVILES")+'</td></tr>';
-      }).join("");
-      list.innerHTML='<div class="auto-vessel-desktop-table"><div class="auto-vessel-table-wrap"><table class="auto-vessel-table" aria-label="Relación de buques automotrices atracados en el Puerto de Veracruz">'+
+      const rows=data.buques.map(ship=>'<tr>'+photoCell(ship)+nameCell(ship)+
+        '<td data-label="Muelle">'+esc(ship.muelle||"—")+'</td>'+
+        '<td data-label="Agencia">'+esc(ship.agencia||"—")+'</td>'+
+        dateCell(ship.fecha)+
+        '<td data-label="Descripción Carga">'+esc(ship.descripcionCarga||"AUTOMOVILES")+'</td></tr>').join("");
+      list.innerHTML='<div class="auto-vessel-desktop-table"><div class="auto-vessel-table-wrap"><table class="auto-vessel-table" aria-label="Relación de buques automotrices atracados en el Puerto de Veracruz"><colgroup><col class="c-photo"><col class="c-name"><col class="c-dock"><col class="c-agency"><col class="c-date"><col class="c-cargo"></colgroup>'+
         '<thead><tr><th colspan="2">Buque</th><th>Muelle</th><th>Agencia</th><th>Fecha</th><th>Descripción Carga</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>'+
         '<div class="auto-vessel-mobile-list" aria-label="Buques automotrices atracados">'+cards+'</div>';
       hydratePhotos(list).catch(error=>console.warn("Fotos de buques:",error));
