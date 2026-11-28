@@ -158,7 +158,7 @@
     const viewer=ensurePhotoViewer();
     const image=viewer.overlay.querySelector(".auto-vessel-lightbox-image");
     image.src=photo.src;image.alt=name+" — fotografía ampliada";
-    viewer.overlay.querySelector(".auto-vessel-lightbox-caption").textContent=name+" · "+photo.credit;
+    viewer.overlay.querySelector(".auto-vessel-lightbox-caption").textContent=name;
     viewer.overlay.hidden=false;
     document.body.classList.add("auto-vessel-lightbox-open");
     viewer.overlay.querySelector(".auto-vessel-lightbox-close").focus();
@@ -167,7 +167,7 @@
     const button=document.createElement("button");
     button.type="button";
     button.className="auto-vessel-photo-link";
-    button.title="Ampliar fotografía · "+photo.credit;
+    button.title="Ampliar fotografía de "+name;
     button.setAttribute("aria-label","Ampliar fotografía de "+name);
     const img=document.createElement("img");
     img.className="auto-vessel-photo";img.src=photo.src;img.alt=name+" — fotografía";img.loading="lazy";img.referrerPolicy="no-referrer";
