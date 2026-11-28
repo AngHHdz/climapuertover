@@ -136,14 +136,44 @@
     photoMemo.set(imo,task);photoMemoAt.set(imo,now);
     return task;
   }
+  // Visor ampliado dentro de la misma página; nunca navegar al alojamiento de la imagen.
+  let photoViewer;
+  function ensurePhotoViewer(){
+    if(photoViewer)return photoViewer;
+    const overlay=document.createElement("div");
+    overlay.className="auto-vessel-lightbox";
+    overlay.hidden=true;
+    overlay.setAttribute("role","dialog");
+    overlay.setAttribute("aria-modal","true");
+    overlay.setAttribute("aria-label","Fotografía ampliada del buque");
+    overlay.innerHTML='<button type="button" class="auto-vessel-lightbox-close" aria-label="Cerrar fotografía">×</button><img class="auto-vessel-lightbox-image" alt=""><div class="auto-vessel-lightbox-caption"></div>';
+    document.body.appendChild(overlay);
+    const close=()=>{overlay.hidden=true;document.body.classList.remove("auto-vessel-lightbox-open");};
+    overlay.addEventListener("click",event=>{if(event.target===overlay||event.target.closest(".auto-vessel-lightbox-close"))close();});
+    document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!overlay.hidden)close();});
+    photoViewer={overlay,close};
+    return photoViewer;
+  }
+  function openPhotoViewer(photo,name){
+    const viewer=ensurePhotoViewer();
+    const image=viewer.overlay.querySelector(".auto-vessel-lightbox-image");
+    image.src=photo.src;image.alt=name+" — fotografía ampliada";
+    viewer.overlay.querySelector(".auto-vessel-lightbox-caption").textContent=name+" · "+photo.credit;
+    viewer.overlay.hidden=false;
+    document.body.classList.add("auto-vessel-lightbox-open");
+    viewer.overlay.querySelector(".auto-vessel-lightbox-close").focus();
+  }
   function photoLink(photo,name){
-    const a=document.createElement("a");
-    a.className="auto-vessel-photo-link";a.href=photo.page;a.target="_blank";a.rel="noopener";
-    a.title="Foto: "+photo.credit;a.setAttribute("aria-label","Ver fotografía de "+name+" ("+photo.credit+")");
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="auto-vessel-photo-link";
+    button.title="Ampliar fotografía · "+photo.credit;
+    button.setAttribute("aria-label","Ampliar fotografía de "+name);
     const img=document.createElement("img");
     img.className="auto-vessel-photo";img.src=photo.src;img.alt=name+" — fotografía";img.loading="lazy";img.referrerPolicy="no-referrer";
-    a.appendChild(img);
-    return {a,img};
+    button.appendChild(img);
+    button.addEventListener("click",()=>openPhotoViewer(photo,name));
+    return {a:button,img};
   }
   // Rellena los 🚢 pendientes con la foto de su IMO (una consulta por IMO, aunque aparezca en tabla y tarjetas).
   async function hydratePhotos(root){
