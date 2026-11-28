@@ -2000,3 +2000,69 @@ main.page>.weather-board{--B:main.page>.weather-board}
     object-fit:cover!important;object-position:center!important;
   }
 }
+
+
+/* FIX DEFINITIVO MÓVIL — tarjetas de buques: impedir columnas colapsadas y texto vertical */
+@media screen and (max-width:760px){
+  #buques-automotrices .auto-vessel-mobile-list,
+  #buques-automotrices .auto-vessel-mobile-card{
+    width:100%!important;max-width:100%!important;min-width:0!important;
+  }
+  #buques-automotrices .auto-vessel-mobile-identity{
+    display:grid!important;
+    grid-template-columns: minmax(108px, 38%) minmax(0, 1fr)!important;
+    align-items:stretch!important;
+    width:100%!important;min-width:0!important;
+  }
+  #buques-automotrices .auto-vessel-mobile-photo,
+  #buques-automotrices .auto-vessel-mobile-name{
+    writing-mode:horizontal-tb!important;
+    text-orientation:mixed!important;
+    min-width:0!important;width:auto!important;max-width:100%!important;
+    overflow:visible!important;
+  }
+  #buques-automotrices .auto-vessel-mobile-photo small,
+  #buques-automotrices .auto-vessel-mobile-name small{
+    display:block!important;width:100%!important;
+    writing-mode:horizontal-tb!important;text-orientation:mixed!important;
+    white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;
+    font-size:10px!important;letter-spacing:.04em!important;
+  }
+  #buques-automotrices .auto-vessel-mobile-name{
+    align-items:flex-start!important;text-align:left!important;
+    justify-content:center!important;padding:14px 12px!important;
+  }
+  #buques-automotrices .auto-vessel-mobile-name strong{
+    display:block!important;width:100%!important;max-width:100%!important;
+    writing-mode:horizontal-tb!important;text-orientation:mixed!important;
+    white-space:normal!important;word-break:keep-all!important;
+    overflow-wrap:break-word!important;hyphens:none!important;
+    text-align:left!important;font-size:clamp(16px,4.8vw,22px)!important;
+    line-height:1.2!important;letter-spacing:0!important;
+  }
+  #buques-automotrices .auto-vessel-mobile-name em{
+    display:block!important;width:100%!important;text-align:left!important;
+    white-space:nowrap!important;word-break:keep-all!important;
+  }
+  #buques-automotrices .auto-vessel-mobile-photo .auto-vessel-photo-link,
+  #buques-automotrices .auto-vessel-mobile-photo .auto-vessel-photo,
+  #buques-automotrices .auto-vessel-mobile-photo .auto-vessel-no-photo{
+    display:flex!important;width:100%!important;max-width:100%!important;
+    height:104px!important;min-height:104px!important;max-height:104px!important;
+    object-fit:cover!important;object-position:center!important;
+  }
+  #buques-automotrices .auto-vessel-mobile-details>div,
+  #buques-automotrices .auto-vessel-mobile-details small,
+  #buques-automotrices .auto-vessel-mobile-details span{
+    writing-mode:horizontal-tb!important;text-orientation:mixed!important;
+    word-break:keep-all!important;overflow-wrap:break-word!important;hyphens:none!important;
+  }
+}
+@media screen and (max-width:380px){
+  #buques-automotrices .auto-vessel-mobile-identity{
+    grid-template-columns:108px minmax(0,1fr)!important;
+  }
+  #buques-automotrices .auto-vessel-mobile-name{padding:12px 9px!important}
+  #buques-automotrices .auto-vessel-mobile-name strong{font-size:16px!important}
+}
+/* FIN FIX MÓVIL */
