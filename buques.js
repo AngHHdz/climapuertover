@@ -40,7 +40,36 @@
   const photoMemo=new Map();
   const stripTags=v=>String(v||"").replace(/<[^>]*>/g," ").replace(/&amp;/g,"&").replace(/\s+/g," ").trim();
   const validImo=v=>/^\d{7}$/.test(String(v||"").trim());
-  function cacheRead(imo){
+
+  // Índice de fotografías locales: cada archivo debe llamarse IMO.ext dentro de /BUQUES.
+  // Se consulta el contenido de GitHub cada 10 minutos para detectar nuevas fotografías sin editar JS.
+  const LOCAL_INDEX_TTL=10*60*1000;
+  let localPhotoIndex=null,localPhotoIndexAt=0;
+  async function getLocalPhotoIndex(){
+    if(localPhotoIndex&&Date.now()-localPhotoIndexAt<LOCAL_INDEX_TTL)return localPhotoIndex;
+    try{
+      const response=await fetch("https://api.github.com/repos/AngHHdz/climapuertover/contents/BUQUES?ref=main",{cache:"no-store"});
+      if(!response.ok)throw new Error("GitHub BUQUES HTTP "+response.status);
+      const files=await response.json();
+      const index={};
+      for(const file of files){
+        if(file.type!=="file")continue;
+        const match=String(file.name||"").match(/^(\\d{7})\\.(jpe?g|png|webp|avif)$/i);
+        if(!match)continue;
+        index[match[1]]={src:file.download_url||("https://raw.githubusercontent.com/AngHHdz/climapuertover/main/BUQUES/"+encodeURIComponent(file.name)),page:file.html_url||"https://github.com/AngHHdz/climapuertover/tree/main/BUQUES",credit:"Archivo local BUQUES"};
+      }
+      localPhotoIndex=index;localPhotoIndexAt=Date.now();
+      return index;
+    }catch(error){
+      console.warn("Índice local de fotos BUQUES no disponible:",error);
+      return localPhotoIndex||{};
+    }
+  }
+  async function localPhoto(imo){
+    if(!validImo(imo))return null;
+    const index=await getLocalPhotoIndex();
+    return index[String(imo).trim()]||null;
+  }  function cacheRead(imo){
     try{const v=JSON.parse(localStorage.getItem("cp-photo-"+imo)||"null");
       if(v&&Date.now()-v.ts<(v.src?HIT_TTL:MISS_TTL))return v;}catch{}
     return null;
@@ -84,6 +113,8 @@
     return null;
   }
   async function lookupPhoto(imo){
+    const local=await localPhoto(imo);
+    if(local)return local;
     const curated=curatedPhoto(imo);
     if(curated)return curated;
     const cached=cacheRead(imo);
@@ -149,10 +180,7 @@
   // Foto verificada por IMO, o ícono que abre la galería de ESE IMO en ShipSpotting (nunca una foto adivinada).
   function photoMarkup(ship,cls){
     const name=cleanName(ship.buque),imo=validImo(ship.imo)?String(ship.imo).trim():"";
-    const photo=curatedPhoto(imo);
-    if(photo)return '<a class="auto-vessel-photo-link" href="'+esc(photo.page)+'" target="_blank" rel="noopener" title="Foto: '+esc(photo.credit)+'" aria-label="Ver fotografía de '+esc(name)+' ('+esc(photo.credit)+')">'+
-      '<img class="auto-vessel-photo" src="'+esc(photo.src)+'" alt="'+esc(name)+' — fotografía" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="auto-vessel-photo-fallback" hidden>🚢</span></a>';
-    if(imo)return '<a class="auto-vessel-no-photo" data-photo-imo="'+esc(imo)+'" data-photo-name="'+esc(name)+'" href="'+esc(galleryUrl(imo))+'" target="_blank" rel="noopener" title="Buscar fotos de IMO '+esc(imo)+' en ShipSpotting" aria-label="Buscar fotos de '+esc(name)+' (IMO '+esc(imo)+') en ShipSpotting">🚢</a>';
+    if(imo)return '<span class="auto-vessel-no-photo" data-photo-imo="'+esc(imo)+'" data-photo-name="'+esc(name)+'" aria-label="Buscando fotografía del buque">🚢</span>';
     return '<span class="auto-vessel-no-photo" aria-label="Fotografía no disponible">🚢</span>';
   }
   const photoCell=ship=>'<td class="auto-vessel-photo-cell" data-label="Fotografía">'+photoMarkup(ship)+'</td>';
