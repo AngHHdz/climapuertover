@@ -38,6 +38,7 @@
   const COMMONS="https://commons.wikimedia.org/w/api.php";
   const HIT_TTL=24*3600*1000,MISS_TTL=60*60*1000;   // la foto se vuelve a buscar cada día (cada hora si no había)
   const photoMemo=new Map();
+  const photoMemoAt=new Map();
   const stripTags=v=>String(v||"").replace(/<[^>]*>/g," ").replace(/&amp;/g,"&").replace(/\s+/g," ").trim();
   const validImo=v=>/^\d{7}$/.test(String(v||"").trim());
 
@@ -54,7 +55,7 @@
       const index={};
       for(const file of files){
         if(file.type!=="file")continue;
-        const match=String(file.name||"").match(/^(\\d{7})\\.(jpe?g|png|webp|avif)$/i);
+        const match=String(file.name||"").match(/^(\d{7})\.(jpe?g|png|webp|avif)$/i);
         if(!match)continue;
         index[match[1]]={src:file.download_url||("https://raw.githubusercontent.com/AngHHdz/climapuertover/main/BUQUES/"+encodeURIComponent(file.name)),page:file.html_url||"https://github.com/AngHHdz/climapuertover/tree/main/BUQUES",credit:"Archivo local BUQUES"};
       }
@@ -129,8 +130,11 @@
     return found;
   }
   function resolvePhoto(imo){
-    if(!photoMemo.has(imo))photoMemo.set(imo,lookupPhoto(imo));
-    return photoMemo.get(imo);
+    const now=Date.now();
+    if(photoMemo.has(imo)&&now-(photoMemoAt.get(imo)||0)<LOCAL_INDEX_TTL)return photoMemo.get(imo);
+    const task=lookupPhoto(imo).then(photo=>{if(!photo)photoMemo.delete(imo);return photo;});
+    photoMemo.set(imo,task);photoMemoAt.set(imo,now);
+    return task;
   }
   function photoLink(photo,name){
     const a=document.createElement("a");
