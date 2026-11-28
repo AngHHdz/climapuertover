@@ -1965,3 +1965,38 @@ main.page>.weather-board{--B:main.page>.weather-board}
  #buques-automotrices .auto-vessel-mobile-name em{white-space:normal;overflow-wrap:anywhere;text-align:center}
  #buques-automotrices .auto-vessel-mobile-photo a.auto-vessel-no-photo{display:flex!important;align-items:center;justify-content:center;width:100%!important;height:112px!important;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);font-size:42px!important}
 }
+
+
+/* Buques: miniaturas con proporción natural y datos en una sola línea en escritorio/tablet */
+@media (min-width:761px){
+  #buques-automotrices .auto-vessel-table-wrap{overflow:hidden!important}
+  #buques-automotrices .auto-vessel-table{
+    width:100%!important;min-width:0!important;table-layout:fixed!important;
+    font-size:clamp(10px,.88vw,12px)!important;
+  }
+  #buques-automotrices .auto-vessel-table th,
+  #buques-automotrices .auto-vessel-table td{
+    white-space:nowrap!important;overflow-wrap:normal!important;word-break:keep-all!important;
+    padding:9px 5px!important;line-height:1.2!important;
+  }
+  /* Las dos primeras columnas comparten el encabezado "Buque". */
+  #buques-automotrices .auto-vessel-table col.c-photo{width:17%!important}
+  #buques-automotrices .auto-vessel-table col.c-name{width:19%!important}
+  #buques-automotrices .auto-vessel-table col.c-dock{width:8%!important}
+  #buques-automotrices .auto-vessel-table col.c-agency{width:19%!important}
+  #buques-automotrices .auto-vessel-table col.c-date{width:17%!important}
+  #buques-automotrices .auto-vessel-table col.c-cargo{width:20%!important}
+  #buques-automotrices .auto-vessel-table td.auto-vessel-name-cell strong,
+  #buques-automotrices .auto-vessel-table td[data-label="Agencia"],
+  #buques-automotrices .auto-vessel-table td[data-label="Descripción Carga"]{font-size:clamp(10px,.82vw,12px)!important}
+  #buques-automotrices .auto-vessel-table td.auto-vessel-name-cell small{display:block;margin-top:3px;white-space:nowrap!important}
+  #buques-automotrices .auto-vessel-table td.auto-vessel-photo-cell{width:auto!important;min-width:0!important;padding:7px!important}
+  #buques-automotrices .auto-vessel-photo-link{
+    width:100%!important;height:auto!important;aspect-ratio:4/3!important;
+    max-height:112px!important;border-radius:8px!important;
+  }
+  #buques-automotrices .auto-vessel-photo{
+    display:block!important;width:100%!important;height:100%!important;max-height:none!important;
+    object-fit:cover!important;object-position:center!important;
+  }
+}
