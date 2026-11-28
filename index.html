@@ -38,14 +38,12 @@
   </section>
   <section class="glass"><div class="card-head" id="daily-title">Pronóstico de 5 días</div><div id="daily" class="daily-list"><div class="empty-state">Cargando pronóstico diario…</div></div></section>
   <section class="glass marine-card" aria-label="Condiciones marítimas del Puerto de Veracruz"><div class="marine-heading"><div><small>CONDICIONES MARÍTIMAS · GOLFO DE MÉXICO</small><h2>Oleaje y marejada</h2></div><span id="marine-state" class="marine-state">Consultando…</span></div><div class="marine-metrics"><div><small>Oleaje significativo</small><b id="marine-wave">-- m</b></div><div><small>Mar de fondo</small><b id="marine-swell">-- m</b></div><div><small>Dirección del oleaje</small><b id="marine-direction">--</b></div><div><small>Periodo</small><b id="marine-period">-- s</b></div></div><div class="marine-footer"><span id="marine-updated">Consultando Marine API…</span><span>Datos de Open-Meteo Marine · pronóstico, no aviso náutico</span></div><div id="marine-hourly" class="marine-hourly" aria-label="Pronóstico horario de oleaje"></div></section>
-  
 </aside>
 <section class="hourly-gust-section" aria-label="Rachas de viento por hora">
   <div class="hourly-gust-heading"><div><span class="hourly-gust-kicker">PRONÓSTICO DE VIENTO</span><h2>Rachas por hora</h2><p>Próximas 24 horas · km/h</p></div><strong id="hourly-gust-summary">Calculando…</strong></div>
   <div class="hourly-gust-legend"><span><i class="gust-green"></i> &lt;30 km/h</span><span><i class="gust-yellow"></i> 30–49 km/h</span><span><i class="gust-red"></i> ≥50 km/h</span></div>
   <div class="hourly-gust-chart" id="hourly-gust-chart" role="img" aria-label="Gráfica de rachas máximas pronosticadas por hora"><div class="empty-state">Cargando rachas por hora…</div></div>
 </section>
-
 </section>
 <section class="share-weather-modal" id="share-weather-modal" role="dialog" aria-modal="true" aria-labelledby="share-title" hidden>
   <div class="share-weather-backdrop" data-close-share></div>
@@ -53,15 +51,8 @@
     <div class="share-toolbar"><span>VISTA SIMPLIFICADA · CLIMAPUERTO</span><div><button type="button" id="download-share-png" class="share-action">Descargar imagen PNG</button><button type="button" id="close-share-weather" class="share-action secondary">Cerrar ✕</button></div></div>
     <article class="share-weather-card" id="share-weather-card">
       <div class="share-card-top"><div><div class="share-brand">CLIMA PUERTO</div><div class="share-location">⌖ Veracruz, Veracruz, México · Puerto de Veracruz</div></div><div class="share-date" id="share-date">--</div></div>
-      <div class="share-main">
-        <div class="share-condition"><div class="share-temp"><span id="share-temp-value">--</span><sup>°C</sup></div><h2 id="share-title">Condiciones actuales</h2><p id="share-feels">Sensación térmica: --</p><p class="share-range" id="share-range">Máx. -- · Mín. --</p></div>
-        <img id="share-mascot" src="CLIMA/NUBES%20Y%20CLAROS.png" alt="">
-      </div>
-      <div class="share-metrics">
-        <div><span>VIENTO</span><b id="share-wind">--</b><small id="share-direction">Dirección --</small></div>
-        <div><span>HUMEDAD</span><b id="share-humidity">--</b><small>Humedad relativa</small></div>
-        <div><span>ÚLTIMA ACTUALIZACIÓN</span><b id="share-gust-last">--</b><small>Rachas máx. hoy: <strong id="share-gust">--</strong></small></div>
-      </div>
+      <div class="share-main"><div class="share-condition"><div class="share-temp"><span id="share-temp-value">--</span><sup>°C</sup></div><h2 id="share-title">Condiciones actuales</h2><p id="share-feels">Sensación térmica: --</p><p class="share-range" id="share-range">Máx. -- · Mín. --</p></div><img id="share-mascot" src="CLIMA/NUBES%20Y%20CLAROS.png" alt=""></div>
+      <div class="share-metrics"><div><span>VIENTO</span><b id="share-wind">--</b><small id="share-direction">Dirección --</small></div><div><span>HUMEDAD</span><b id="share-humidity">--</b><small>Humedad relativa</small></div><div><span>ÚLTIMA ACTUALIZACIÓN</span><b id="share-gust-last">--</b><small>Rachas máx. hoy: <strong id="share-gust">--</strong></small></div></div>
       <div class="share-times"><span id="share-fetched">Consulta realizada: --</span><span id="share-observed">Observación meteorológica: --</span></div>
       <div class="share-port-status" id="share-port-status"><b>ESTADO DE NAVEGACIÓN</b><div><span>Bahía Norte</span><span>Menor: <strong id="share-north-minor">--</strong></span><span>Mayor: <strong id="share-north-major">--</strong></span></div><div><span>Bahía Sur</span><span>Menor: <strong id="share-south-minor">--</strong></span><span>Mayor: <strong id="share-south-major">--</strong></span></div></div>
       <div class="share-foot">Fuente: OPEN-METEO · CLIMAPUERTO</div>
@@ -71,30 +62,18 @@
 </section>
 <section class="wind-map-section" aria-label="Mapa interactivo de viento">
   <div class="wind-map-heading"><div><span class="wind-map-kicker">CONDICIONES ATMOSFÉRICAS</span><h2>Viento en Veracruz</h2><p>Dirección y circulación del viento sobre el Golfo de México.</p></div><div class="wind-map-actions"><a href="mapa-viento.html?overlay=wind" class="wind-map-layer">Viento</a><a href="mapa-viento.html?overlay=gust" class="wind-map-layer">Rachas del viento</a><a href="mapa-viento.html" class="wind-map-open">Abrir mapa completo <span>↗</span></a></div></div>
-  <a class="wind-map-preview" href="mapa-viento.html" aria-label="Abrir mapa interactivo de viento en pantalla completa">
-    <iframe title="Vista previa del mapa de viento en Veracruz" loading="lazy" tabindex="-1" data-src="https://embed.windy.com/embed2.html?lat=19.2&lon=-96.14&detailLat=19.2&detailLon=-96.14&width=1200&height=420&zoom=7&level=surface&overlay=wind&product=ecmwf&menu=&message=true&marker=true&calendar=now&pressure=true&type=map&location=coordinates&metricWind=km%2Fh&metricTemp=%C2%B0C"></iframe>
-    <span class="wind-map-cta">Toca para explorar el mapa <b>↗</b></span>
-  </a>
+  <a class="wind-map-preview" href="mapa-viento.html" aria-label="Abrir mapa interactivo de viento en pantalla completa"><iframe title="Vista previa del mapa de viento en Veracruz" loading="lazy" tabindex="-1" data-src="https://embed.windy.com/embed2.html?lat=19.2&lon=-96.14&detailLat=19.2&detailLon=-96.14&width=1200&height=420&zoom=7&level=surface&overlay=wind&product=ecmwf&menu=&message=true&marker=true&calendar=now&pressure=true&type=map&location=coordinates&metricWind=km%2Fh&metricTemp=%C2%B0C"></iframe><span class="wind-map-cta">Toca para explorar el mapa <b>↗</b></span></a>
 </section>
-
 <section class="auto-vessels-section" id="buques-automotrices" aria-label="Buques de automóviles atracados">
-  <div class="auto-vessels-heading">
-    <div><span class="auto-vessels-kicker">OPERACIÓN PORTUARIA · CARGA AUTOMOTRIZ</span><h2>Buques de automóviles atracados</h2><p>Embarcaciones en el registro público de MEDI-PORT.</p></div>
-    <div class="auto-vessels-summary"><strong id="auto-vessel-count">--</strong><span>BUQUES EN REGISTRO</span><small id="auto-vessel-updated">Consultando MEDI-PORT…</small></div>
-  </div>
-  <div class="auto-vessels-content">
-    <div class="auto-vessel-list" id="auto-vessel-list"><div class="auto-vessel-empty">Consultando buques automotrices…</div></div>
-    <div class="auto-vessel-map-card">
-      <div class="auto-map-title"><div><small>TRÁFICO MARÍTIMO · AIS</small><h3>Mapa del Puerto de Veracruz</h3></div><span class="auto-map-live"><i></i> MarineTraffic</span></div>
-      <div class="auto-vessel-map">
-        <iframe title="Mapa AIS MarineTraffic del Puerto de Veracruz" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" src="https://www.marinetraffic.com/en/ais/embed/zoom:16/centery:19.2090698/centerx:-96.1344051/maptype:1"></iframe>
-      </div>
-      <div class="auto-map-footer"><span>Centro de referencia: 19.2090698, -96.1344051</span><a href="https://www.marinetraffic.com/en/ais/home/centerx:-96.1344051/centery:19.2090698/zoom:16" target="_blank" rel="noopener">Abrir mapa completo ↗</a></div>
+  <div class="auto-vessels-heading"><div><span class="auto-vessels-kicker">OPERACIÓN PORTUARIA · CARGA AUTOMOTRIZ</span><h2>Buques de automóviles atracados</h2><p>Embarcaciones en el registro público de MEDI-PORT.</p></div><div class="auto-vessels-summary"><strong id="auto-vessel-count">--</strong><span>BUQUES EN REGISTRO</span><small id="auto-vessel-updated">Consultando MEDI-PORT…</small></div></div>
+  <div class="auto-vessels-content"><div class="auto-vessel-list" id="auto-vessel-list"><div class="auto-vessel-empty">Consultando buques automotrices…</div></div>
+    <div class="auto-vessel-map-card"><div class="auto-map-title"><div><small>TRÁFICO MARÍTIMO · AIS</small><h3>Mapa del Puerto de Veracruz</h3></div><span class="auto-map-live"><i></i> MarineTraffic</span></div>
+      <div class="auto-vessel-map"><iframe title="Mapa AIS MarineTraffic del Puerto de Veracruz" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" src="https://www.marinetraffic.com/en/ais/embed/zoom:15/centery:19.208604/centerx:-96.133633/maptype:1"></iframe></div>
+      <div class="auto-map-footer"><span>Centro de referencia: 19.208604, -96.133633 · Zoom 15</span><a href="https://www.marinetraffic.com/en/ais/home/centerx:-96.133633/centery:19.208604/zoom:15" target="_blank" rel="noopener">Abrir mapa completo ↗</a></div>
     </div>
   </div>
   <div class="auto-vessels-source">Fuente de atraques: <a href="https://www.mediport.com.mx/tableroOperativo/TablerosPublicos/atracados.aspx" target="_blank" rel="noopener">MEDI-PORT · Buques Atracados</a> <span>·</span> Actualización automática cada 10 minutos</div>
 </section>
-
 <footer><span>CLIMAPUERTO · PUERTO DE VERACRUZ</span><span>DATOS METEOROLÓGICOS: <a href="https://open-meteo.com/" target="_blank" rel="noopener">OPEN-METEO</a> · ACTUALIZACIÓN AUTOMÁTICA</span></footer>
 </main>
 <script src="config.js"></script><script src="app.js?v=fotos-imo-20261127"></script><script src="fx.js?v=solar-twilight-port-20261125"></script><script src="buques.js?v=buques-fecha-foto-completa-20261128"></script>
