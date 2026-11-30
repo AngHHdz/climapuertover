@@ -2521,3 +2521,54 @@ footer{
   position:relative;
   z-index:4;
 }
+
+
+/* CONTRASTE LOCAL · CABECERA DEL PRONÓSTICO Y DATOS MARÍTIMOS */
+.gust-head,
+.gust-head .gust-copy,
+.gust-head .gust-copy *{
+  color:#29485a!important;
+  text-shadow:none!important;
+  opacity:1!important;
+}
+.gust-head .gust-copy small{
+  color:#bd713b!important;font-weight:900!important;
+}
+.gust-head .gust-copy span,
+.gust-head #gust-notice-text{
+  color:#29485a!important;font-size:13px!important;font-weight:800!important;
+}
+.gust-head .gust-copy em{
+  color:#526e7d!important;font-size:9px!important;font-style:normal!important;font-weight:800!important;
+}
+.gust-head .gust-arrow{color:#5c8799!important}
+
+/* Datos marítimos: metadatos, hora de actualización y horas previstas. */
+.marine-card,
+.marine-card *{
+  text-shadow:none!important;
+}
+.marine-card .marine-heading small{
+  color:#a95f31!important;font-weight:900!important;
+}
+.marine-card .marine-heading h2,
+.marine-card .marine-state{
+  color:#29485a!important;
+}
+.marine-card .marine-metrics small{
+  color:#526b79!important;font-size:10px!important;font-weight:700!important;opacity:1!important;
+}
+.marine-card .marine-metrics b{
+  color:#29485a!important;font-weight:800!important;
+}
+.marine-card .marine-footer,
+.marine-card .marine-footer span,
+.marine-card #marine-updated{
+  color:#526b79!important;font-size:9px!important;font-weight:700!important;opacity:1!important;
+}
+.marine-card .marine-hourly small{
+  color:#526b79!important;font-size:10px!important;font-weight:700!important;opacity:1!important;
+}
+.marine-card .marine-hourly b{
+  color:#29485a!important;font-size:13px!important;font-weight:800!important;
+}
