@@ -2131,3 +2131,154 @@ body.auto-vessel-lightbox-open{overflow:hidden!important}
   .auto-vessel-lightbox{padding:58px 10px 20px!important}
   .auto-vessel-lightbox-image{max-width:96vw!important;max-height:calc(100vh - 120px)!important}
 }
+
+
+/* ═══════════════════════════════════════════════════════════════════════
+   CLIMAPUERTO · NUEVA IDENTIDAD VISUAL CLARA
+   Paleta inspirada en ilustraciones meteorológicas: cielo, menta y coral.
+   Se conservan las animaciones, la lógica y las capas atmosféricas.
+   ═══════════════════════════════════════════════════════════════════════ */
+:root{
+  color-scheme:light;
+  --cp-ink:#243747;
+  --cp-muted:#718391;
+  --cp-line:#e5edf1;
+  --cp-paper:#ffffff;
+  --cp-canvas:#f3f7f9;
+  --cp-sky:#dff2f4;
+  --cp-mint:#e6f3c9;
+  --cp-coral:#f39a55;
+  --cp-blue:#75b9d2;
+  --ink:var(--cp-ink);
+  --mut:var(--cp-muted);
+  --glass:rgba(255,255,255,.86);
+  --glass-b:rgba(219,231,237,.9);
+}
+html{background:#f3f7f9!important}
+body{
+  color:var(--cp-ink)!important;
+  background:linear-gradient(145deg,#f8fbfc 0%,#edf5f6 52%,#f7f8f4 100%)!important;
+  transition:background 1.6s ease;
+}
+body[data-weather=partly-cloudy-day]{background:linear-gradient(145deg,#f7fbfc,#e8f4f4 55%,#f7f5ef)!important}
+body[data-weather=cloudy-day],body[data-weather=fog-day]{background:linear-gradient(145deg,#f4f7f8,#e9eff1 60%,#f7f8f7)!important}
+body[data-weather=rain-day],body[data-weather=storm-day]{background:linear-gradient(145deg,#edf4f7,#e2edf2 58%,#f4f7f8)!important}
+body[data-weather*=night]{background:linear-gradient(145deg,#edf2f7,#e7eef4 58%,#f5f7f8)!important}
+.weather-board{
+  color:var(--cp-ink)!important;
+  background:linear-gradient(135deg,#ffffff 0%,#f4fafb 55%,#f8fbf7 100%)!important;
+  border:1px solid rgba(213,229,235,.9);
+  box-shadow:0 24px 70px rgba(63,104,123,.13),inset 0 0 0 1px rgba(255,255,255,.9)!important;
+}
+.scene-sky{background:linear-gradient(135deg,#e8f7f5 0%,#dceff4 52%,#f8e9d9 100%)!important;opacity:.78}
+[data-weather=partly-cloudy-day] .scene-sky{background:linear-gradient(135deg,#d9f0ee,#d9eaf7 55%,#fce5d0)!important}
+[data-weather=cloudy-day] .scene-sky,[data-weather=fog-day] .scene-sky{background:linear-gradient(135deg,#e7f0f1,#dfe9ed 55%,#f4f4ef)!important}
+[data-weather=rain-day] .scene-sky,[data-weather=storm-day] .scene-sky{background:linear-gradient(135deg,#d9e8ed,#cbdfe8 55%,#e4eff0)!important}
+[data-weather*=night] .scene-sky{background:linear-gradient(135deg,#dce8f1,#d6e5ee 55%,#e9edf1)!important}
+[data-weather=norte-day] .scene-sky,[data-weather=norte-night] .scene-sky{background:linear-gradient(135deg,#d9edf0,#cfe5ed 55%,#e8f0ed)!important}
+.scene-photo{opacity:.12!important;mix-blend-mode:multiply!important}
+.scene-vig{background:linear-gradient(90deg,rgba(255,255,255,.16),transparent 60%),linear-gradient(0deg,rgba(255,255,255,.12),transparent 48%),linear-gradient(180deg,rgba(255,255,255,.2),transparent 24%)!important}
+.board-top,.current-weather,.side{color:var(--cp-ink)!important}
+.brand-title{color:#29495a!important;text-shadow:none!important;font-weight:800!important}
+.place{color:#6e8490!important;border-color:#d7e4e9!important}
+.pin{color:#e58c4e!important}
+.date-line,.live-state{color:#718391!important}
+.live-state i{background:#63bd91!important;box-shadow:0 0 10px rgba(99,189,145,.45)!important}
+.share-weather-trigger{
+  color:#fff!important;background:#ed9250!important;border:0!important;
+  border-radius:999px!important;box-shadow:0 7px 18px rgba(225,137,75,.2)!important;
+}
+.current-weather{text-shadow:none!important}
+.temperature{color:#263e50!important;text-shadow:none!important}
+.temperature sup{color:#e88e4d!important}
+.current-weather h1{color:#2b4657!important}
+.place-sub,.meta,.feels-line,.updated{color:#748894!important}
+.meta time{color:#385568!important}
+.hero-clock{color:#40596a!important}
+.hero-clock small{color:#7c909b!important}
+.quick-stats{gap:11px!important}
+.stat-block{
+  color:#304b5c!important;background:rgba(255,255,255,.88)!important;
+  border:1px solid #e1ebee!important;box-shadow:0 8px 22px rgba(62,105,124,.08)!important;
+  backdrop-filter:blur(12px)!important;
+}
+.stat-block span,.stat-block small{color:#758994!important}
+.stat-block b{color:#29485a!important}
+.stat-icon{stroke:#70aebd!important}
+.glass{
+  color:#2c4657!important;background:rgba(255,255,255,.91)!important;
+  border:1px solid #e3ecef!important;backdrop-filter:blur(16px) saturate(1.08)!important;
+  box-shadow:0 12px 30px rgba(64,105,123,.09)!important;
+}
+.card-head{color:#385568!important;border-color:#e8eff1!important}
+.card-head svg{stroke:#e79a59!important}
+.hour-card span,.hour-card small,.day-row .d small,.empty-state{color:#82939d!important}
+.hour-card b,.day-row,.day-row .d,.hi{color:#304b5b!important}
+.hour-card img,.day-row img{filter:drop-shadow(0 3px 6px rgba(73,112,130,.14))!important}
+.range{background:#e8eef0!important}
+.range i{background:linear-gradient(90deg,#9ed8ce,#f1b27b)!important}
+.range u{background:#f19a55!important;box-shadow:0 0 0 3px rgba(241,154,85,.18)!important}
+.port-status-strip{
+  color:#395466!important;background:rgba(255,255,255,.78)!important;
+  border:1px solid #e3ecef!important;border-radius:14px!important;
+  box-shadow:0 5px 16px rgba(68,111,128,.06)!important;
+}
+.port-status-head,.port-status-row{color:#718692!important;border-color:#e8eff1!important}
+.port-status-row b{color:#405c6d!important}
+.port-status-value.is-open{color:#329b75!important}
+.port-status-value.is-closed{color:#d87968!important}
+.port-status-value.is-partial{color:#c58b43!important}
+.port-status-value.is-unknown{color:#8999a2!important}
+.hourly-gust-section,.wind-map-section,.auto-vessels-section{
+  color:#2e4859!important;background:rgba(255,255,255,.9)!important;
+  border:1px solid #e4edf0!important;border-radius:24px!important;
+  box-shadow:0 15px 42px rgba(65,105,123,.08)!important;
+}
+.hourly-gust-heading h2,.wind-map-heading h2,.auto-vessels-heading h2{color:#294657!important}
+.hourly-gust-heading p,.wind-map-heading p,.auto-vessels-heading p{color:#7b8e99!important}
+.hourly-gust-kicker,.wind-map-kicker,.auto-vessels-kicker{color:#d9874d!important}
+.hourly-gust-legend,.hourly-gust-legend span{color:#718692!important}
+.hourly-gust-chart{color:#456273!important}
+.wind-map-layer,.wind-map-open{
+  color:#426174!important;background:#edf5f6!important;border:1px solid #dce9ec!important;
+  border-radius:999px!important;
+}
+.wind-map-open{background:#eaf3d8!important;border-color:#dce9bd!important}
+.wind-map-preview{border:1px solid #e0eaed!important;border-radius:18px!important;overflow:hidden}
+.auto-vessels-summary{
+  color:#3d5969!important;background:#edf6f4!important;border:1px solid #dcebe6!important;
+  border-radius:16px!important;
+}
+.auto-vessels-summary strong{color:#df8c4f!important}
+.auto-vessel-map-card,.auto-vessel-list,.auto-vessel-mobile-card{
+  color:#385466!important;background:#f8fbfc!important;border-color:#e1ebee!important;
+  box-shadow:0 8px 24px rgba(63,103,120,.06)!important;
+}
+.auto-map-title h3,.auto-vessel-mobile-name strong,.auto-vessel-table td{color:#365365!important}
+.auto-map-title small,.auto-map-footer,.auto-vessel-source,.auto-vessels-source{color:#82939d!important}
+.auto-vessel-table th{color:#587080!important;background:#edf4f5!important;border-color:#e1eaed!important}
+.auto-vessel-table td{background:#fff!important;border-color:#e9eff1!important}
+.auto-vessel-mobile-details>div{border-color:#e5edef!important}
+.auto-vessel-mobile-details span{color:#526d7c!important}
+.auto-vessel-mobile-name em,.auto-vessel-name-cell small{color:#7aa7ad!important}
+.auto-vessel-photo-link,.auto-vessel-no-photo{background:#edf3f4!important;border-color:#dce7ea!important}
+footer{color:#81929c!important}
+footer a,.auto-vessels-source a,.auto-map-footer a{color:#d9854b!important}
+.share-weather-dialog{background:#f5f8f9!important;color:#304b5c!important}
+.share-toolbar{color:#506b7b!important}
+.share-weather-card{background:linear-gradient(140deg,#fff,#f0f8f7)!important;color:#2f4a5a!important;border:1px solid #dfeaed!important;box-shadow:0 18px 50px rgba(58,100,120,.13)!important}
+.share-weather-card *{text-shadow:none!important}
+.share-temp,.share-condition h2,.share-metrics b{color:#2f4b5c!important}
+.share-metrics>div{background:#f1f7f5!important;border-color:#e1ece8!important}
+.share-metrics span,.share-metrics small,.share-times,.share-location,.share-date{color:#748994!important}
+.share-foot{color:#84949d!important}
+.share-action{background:#e99150!important;color:#fff!important;border:0!important;border-radius:999px!important}
+.share-action.secondary{background:#eaf0f2!important;color:#536d7c!important}
+button:focus-visible,a:focus-visible{outline:3px solid rgba(231,150,83,.55)!important;outline-offset:3px!important}
+@media(max-width:900px){
+  .weather-board{background:linear-gradient(150deg,#fff,#f2f8f8)!important}
+}
+@media(max-width:560px){
+  .weather-board{border:1px solid #e1eaed!important;box-shadow:0 12px 34px rgba(63,104,123,.1)!important}
+  .board-top{color:#345365!important}
+}
