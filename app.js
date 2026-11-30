@@ -455,6 +455,33 @@
     if(!response.ok)throw new Error("HTTP "+response.status);
     return response.json();
   }
+  const WEATHER_CACHE_KEY="climapuerto-weather-cache-v1";
+  async function fetchWeatherResilient(url){
+    let lastError;
+    for(let attempt=0;attempt<3;attempt++){
+      try{
+        const response=await fetch(url,{cache:"no-store",signal:AbortSignal.timeout(12000)});
+        if(!response.ok)throw new Error("HTTP "+response.status);
+        const data=await response.json();
+        if(data?.error)throw new Error(data.reason||"Open-Meteo devolvió un error");
+        if(!data?.current||!data?.hourly||!data?.daily)throw new Error("Respuesta incompleta de Open-Meteo.");
+        const savedAt=Date.now();
+        try{localStorage.setItem(WEATHER_CACHE_KEY,JSON.stringify({savedAt,data}));}catch(storageError){}
+        return {data,stale:false,savedAt};
+      }catch(error){
+        lastError=error;
+        if(attempt<2)await new Promise(resolve=>setTimeout(resolve,700*(attempt+1)));
+      }
+    }
+    try{
+      const cached=JSON.parse(localStorage.getItem(WEATHER_CACHE_KEY)||"null");
+      const age=Date.now()-Number(cached?.savedAt||0);
+      if(cached?.data?.current&&cached?.data?.hourly&&cached?.data?.daily&&age>=0&&age<=6*60*60*1000){
+        return {data:cached.data,stale:true,savedAt:cached.savedAt,error:lastError};
+      }
+    }catch(storageError){}
+    throw lastError||new Error("No fue posible consultar Open-Meteo.");
+  }
   const marineDirection=degrees=>{
     if(!Number.isFinite(Number(degrees)))return "--";
     const names=["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSO","SO","OSO","O","ONO","NO","NNO"];
@@ -509,10 +536,14 @@
   async function refresh(){
     try{
       if(!config.weatherApiUrl) throw new Error("No está configurada la URL de Open-Meteo.");
-      const raw=await fetchJson(config.weatherApiUrl);
-      if(raw?.error) throw new Error(raw.reason||"Open-Meteo devolvió un error");
-      if(!raw?.current||!raw?.hourly||!raw?.daily) throw new Error("Respuesta incompleta de Open-Meteo.");
-      renderWeather(fromOpenMeteo(raw));
+      const result=await fetchWeatherResilient(config.weatherApiUrl);
+      renderWeather(fromOpenMeteo(result.data));
+      if(result.stale){
+        const ageMinutes=Math.max(1,Math.round((Date.now()-result.savedAt)/60000));
+        set("connection-label","DATOS ANTERIORES · "+ageMinutes+" min");
+        const label=$("connection-label");if(label)label.style.color="#b87935";
+        console.warn("Open-Meteo no respondió; se muestran datos guardados de hace "+ageMinutes+" minutos.",result.error);
+      }
     }catch(error){
       set("connection-label","ERROR AL CARGAR CLIMA");
       const label=$("connection-label");if(label)label.style.color="#e47b75";
