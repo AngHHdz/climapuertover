@@ -193,7 +193,7 @@
     }
   }
   const STALE_MS=60*60*1000;
-  let loading=false;
+  let loading=false,lastSignature="";
   const ageLabel=ms=>{const m=Math.max(1,Math.round(ms/60000));return m<60?m+" min":Math.floor(m/60)+" h "+String(m%60).padStart(2,"0")+" min";};
   // 1) En vivo (Worker) si está configurado; 2) respaldo: JSON publicado por GitHub Actions.
   async function fetchVessels(){
@@ -222,7 +222,9 @@
     return '<span class="auto-vessel-no-photo" aria-label="Fotografía no disponible">🚢</span>';
   }
   const photoCell=ship=>'<td class="auto-vessel-photo-cell" data-label="Fotografía">'+photoMarkup(ship)+'</td>';
-  const nameCell=ship=>'<td class="auto-vessel-name-cell" data-label="Buque"><strong>'+esc(cleanName(ship.buque))+'</strong>'+(validImo(ship.imo)?'<small>IMO '+esc(String(ship.imo).trim())+'</small>':"")+'</td>';
+  const nameCell=ship=>'<td class="auto-vessel-name-cell" data-label="Buque" title="'+esc(cleanName(ship.buque))+'"><strong>'+esc(cleanName(ship.buque))+'</strong></td>'+
+    '<td class="auto-vessel-imo-cell" data-label="IMO">' +(validImo(ship.imo)?esc(String(ship.imo).trim()):"—")+'</td>';
+  const txtCell=(label,value)=>'<td data-label="'+label+'" title="'+esc(value||"") +'">'+esc(value||"—")+'</td>';
   // Convierte fechas de MEDI-PORT (dd/mm/yyyy hh:mm) y formatos ISO a timestamp.
   function dockingTimestamp(value){
     const text=String(value||"").trim();
@@ -235,7 +237,7 @@
     return Number.isNaN(parsed)?NaN:parsed;
   }
   // Fecha y hora en una sola línea.
-  const dateCell=text=>'<td class="auto-vessel-date-cell" data-label="Fecha"><span>'+esc(text||"—")+'</span></td>';
+  const dateCell=text=>'<td class="auto-vessel-date-cell" data-label="Fecha" title="'+esc(text||"")+'"><span>'+esc(text||"—")+'</span></td>';
   async function loadAutomotiveVessels(){
     const list=$("auto-vessel-list"),count=$("auto-vessel-count"),updated=$("auto-vessel-updated");
     if(!list||loading)return;
@@ -259,6 +261,9 @@
         stale?"⚠ Dato desactualizado"+(Number.isFinite(age)?" (hace "+ageLabel(age)+")":"")+" · verifica en MEDI-PORT":
         "Consulta: "+dateLabel(data.actualizado||data.consultado);
       updated.title=data.totalBuquesAtracados?data.total+" de "+data.totalBuquesAtracados+" buques atracados":"";
+      const signature=JSON.stringify(vessels.map(v=>[v.viaje,v.buque,v.imo,v.muelle,v.agencia,v.fecha,v.descripcionCarga]));
+      if(signature===lastSignature&&list.querySelector(".auto-vessel-table"))return;   // sin cambios: las fotos no se reinician
+      lastSignature=signature;
       if(!vessels.length){
         list.innerHTML='<div class="auto-vessel-empty">No hay Buques RoRo registrados en la última consulta.</div>';
         return;
@@ -277,12 +282,10 @@
           '</div></article>';
       }).join("");
       const rows=vessels.map(ship=>'<tr>'+photoCell(ship)+nameCell(ship)+
-        '<td data-label="Muelle">'+esc(ship.muelle||"—")+'</td>'+
-        '<td data-label="Agencia">'+esc(ship.agencia||"—")+'</td>'+
-        dateCell(ship.fecha)+
-        '<td data-label="Descripción Carga">'+esc(ship.descripcionCarga||"AUTOMOVILES")+'</td></tr>').join("");
-      list.innerHTML='<div class="auto-vessel-desktop-table"><div class="auto-vessel-table-wrap"><table class="auto-vessel-table" aria-label="Relación de Buques RoRo atracados en el Puerto de Veracruz"><colgroup><col class="c-photo"><col class="c-name"><col class="c-dock"><col class="c-agency"><col class="c-date"><col class="c-cargo"></colgroup>'+
-        '<thead><tr><th colspan="2">Buque</th><th>Muelle</th><th>Agencia</th><th>Fecha</th><th>Descripción Carga</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>'+
+        txtCell("Muelle",ship.muelle)+txtCell("Agencia",ship.agencia)+dateCell(ship.fecha)+
+        txtCell("Descripción Carga",ship.descripcionCarga||"AUTOMOVILES")+'</tr>').join("");
+      list.innerHTML='<div class="auto-vessel-desktop-table"><div class="auto-vessel-table-wrap"><table class="auto-vessel-table" aria-label="Relación de Buques RoRo atracados en el Puerto de Veracruz"><colgroup><col class="c-photo"><col class="c-name"><col class="c-imo"><col class="c-dock"><col class="c-agency"><col class="c-date"><col class="c-cargo"></colgroup>'+
+        '<thead><tr><th colspan="2">Buque</th><th>IMO</th><th>Muelle</th><th>Agencia</th><th>Fecha</th><th>Descripción Carga</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>'+
         '<div class="auto-vessel-mobile-list" aria-label="Buques RoRo atracados">'+cards+'</div>';
       hydratePhotos(list).catch(error=>console.warn("Fotos de buques:",error));
     }catch(error){
