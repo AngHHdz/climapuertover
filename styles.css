@@ -2461,3 +2461,63 @@ footer{
   .side .daily-list .day-row{font-size:12px!important}
   .side .daily-list .day-row .day-wind-info{font-size:9px!important}
 }
+
+
+/* AJUSTE FINO · TARJETA ÚLTIMA ACTUALIZACIÓN */
+.current-weather>.quick-stats>.stat-block:last-child{
+  grid-template-columns:20px minmax(0,1fr)!important;
+  align-items:center!important;
+  column-gap:5px!important;
+  padding-left:10px!important;padding-right:10px!important;
+  text-align:center!important;
+}
+.current-weather>.quick-stats>.stat-block:last-child>.stat-icon{
+  grid-column:1!important;grid-row:1 / 4!important;
+  width:19px!important;height:19px!important;
+  align-self:center!important;justify-self:center!important;
+}
+.current-weather>.quick-stats>.stat-block:last-child>span,
+.current-weather>.quick-stats>.stat-block:last-child>b,
+.current-weather>.quick-stats>.stat-block:last-child>small{
+  grid-column:2!important;justify-self:stretch!important;
+  text-align:center!important;white-space:normal!important;
+}
+.current-weather>.quick-stats>.stat-block:last-child>span{
+  font-size:11px!important;line-height:1.15!important;
+}
+.current-weather>.quick-stats>.stat-block:last-child>b{
+  font-size:clamp(15px,1.35vw,18px)!important;line-height:1.1!important;
+}
+.current-weather>.quick-stats>.stat-block:last-child>small{
+  font-size:9px!important;line-height:1.15!important;
+}
+.current-weather>.quick-stats>.stat-block:last-child>small strong{
+  font-size:9px!important;
+}
+@media(max-width:560px){
+  .current-weather>.quick-stats>.stat-block:last-child{grid-template-columns:1fr!important;padding:7px 3px!important}
+  .current-weather>.quick-stats>.stat-block:last-child>.stat-icon{display:none!important}
+  .current-weather>.quick-stats>.stat-block:last-child>span{font-size:9px!important}
+  .current-weather>.quick-stats>.stat-block:last-child>b{font-size:13px!important}
+  .current-weather>.quick-stats>.stat-block:last-child>small{font-size:8px!important}
+}
+
+/* RECUPERAR VISIBILIDAD DE LOS EFECTOS ATMOSFÉRICOS.
+   El canvas debe quedar por encima del velo claro, pero debajo del contenido. */
+.weather-board>.scene-fx{
+  z-index:3!important;
+  opacity:.88!important;
+  mix-blend-mode:normal!important;
+}
+.weather-board>.scene-vig{z-index:2!important}
+.weather-board>.scene-sky,
+.weather-board>.scene-photo{z-index:0!important}
+.weather-board>.board-top,
+.weather-board>.current-weather,
+.weather-board>.hero-visual,
+.weather-board>.side,
+.weather-board>.hourly-gust-section,
+.weather-board>.marine-section{
+  position:relative;
+  z-index:4;
+}
