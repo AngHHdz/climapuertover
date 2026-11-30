@@ -2572,3 +2572,49 @@ footer{
 .marine-card .marine-hourly b{
   color:#29485a!important;font-size:13px!important;font-weight:800!important;
 }
+
+
+/* RESUMEN PARA COMPARTIR · DISEÑO CLARO Y LEGIBLE */
+.share-weather-dialog{background:#f3f7f8!important;color:#29485a!important}
+.share-toolbar{color:#486475!important}
+.share-weather-card{
+  color:#29485a!important;
+  background:linear-gradient(135deg,#ffffff 0%,#f3f9f8 58%,#eaf3f2 100%)!important;
+  border:1px solid #d9e7e9!important;
+  box-shadow:0 18px 48px rgba(56,91,107,.16)!important;
+}
+.share-weather-card:before{
+  background:radial-gradient(ellipse at 83% 17%,rgba(174,218,219,.24),transparent 44%)!important;
+  opacity:1!important;
+}
+.share-brand{color:#29485a!important}
+.share-location,.share-date{color:#607987!important;font-weight:600!important}
+.share-temp,.share-condition h2{color:#29485a!important}
+.share-condition p{color:#526e7d!important;font-weight:600!important}
+.share-condition .share-range{color:#718894!important}
+.share-metrics>div{
+  background:rgba(255,255,255,.9)!important;
+  border:1px solid #dce8e9!important;
+  box-shadow:0 6px 18px rgba(62,100,116,.06)!important;
+}
+.share-metrics span{color:#607987!important}
+.share-metrics b{color:#29485a!important}
+.share-metrics small,.share-metrics small strong{color:#526e7d!important}
+.share-times{color:#526e7d!important;font-weight:600!important}
+.share-times span:before{color:#e99150!important}
+.share-port-status{
+  border-top:1px solid #d6e4e7!important;border-bottom:1px solid #d6e4e7!important;
+  color:#526e7d!important;
+}
+.share-port-status>b{color:#29485a!important;font-size:10px!important}
+.share-port-status>div{color:#526e7d!important}
+.share-port-status>div>span:first-child,
+.share-port-status strong{color:#29485a!important}
+.share-foot{color:#718894!important;border-color:#d6e4e7!important}
+.share-hint{color:#607987!important}
+.share-action.secondary{background:#eaf0f2!important;color:#486475!important}
+@media(max-width:560px){
+ .share-weather-card{padding:20px 14px 16px!important}
+ .share-port-status>div{grid-template-columns:1fr 1fr 1fr!important;gap:4px!important;font-size:9px!important}
+ .share-port-status>div>span{min-width:0!important;overflow-wrap:anywhere!important}
+}
