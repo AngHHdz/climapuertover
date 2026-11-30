@@ -2722,3 +2722,28 @@ footer{
  #buques-automotrices .auto-vessel-table td:nth-child(n) span{font-size:clamp(10.5px,1.22cqw,14.5px)!important;letter-spacing:0!important}
  #buques-automotrices .auto-vessel-table td.auto-vessel-name-cell strong{font-weight:800}
 }
+
+
+/* Pronóstico diario desplegable: detalle horario por día */
+#daily .day-forecast-item{display:block;min-width:0;border-bottom:1px solid rgba(86,119,135,.10)}
+#daily .day-forecast-item:last-child{border-bottom:0}
+#daily .day-row.is-expandable{cursor:pointer;position:relative;border-radius:10px;transition:background .2s ease,transform .2s ease}
+#daily .day-row.is-expandable:hover{background:rgba(119,177,194,.11)}
+#daily .day-row.is-expandable:focus-visible{outline:2px solid #79b8c8;outline-offset:2px}
+#daily .day-row.is-expandable .day-expand-indicator{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(89,151,172,.13);color:#426879;font-size:16px;line-height:1;transition:transform .22s ease}
+#daily .day-forecast-item.is-open .day-expand-indicator{transform:rotate(180deg)}
+#daily .day-hourly-panel{padding:7px 8px 13px;margin:0 0 5px;animation:dailyHoursReveal .22s ease both}
+#daily .day-hourly-panel[hidden]{display:none!important}
+#daily .day-hourly-heading{font-size:11px;font-weight:800;color:#456579;margin:2px 0 9px}
+#daily .day-hourly-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;max-height:250px;overflow:auto;padding:2px 2px 7px;scrollbar-width:thin}
+#daily .day-hour-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;padding:9px 6px;border:1px solid rgba(119,157,173,.19);border-radius:12px;background:rgba(235,245,246,.72);color:#35566a;text-align:center}
+#daily .day-hour-card .day-hour-time{font-size:11px;font-weight:800;color:#526f80}
+#daily .day-hour-card img{width:34px;height:34px;object-fit:contain}
+#daily .day-hour-card b{font-size:16px;color:#29495d}
+#daily .day-hour-card small{font-size:9px;line-height:1.35;color:#66808e}
+@keyframes dailyHoursReveal{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){
+ #daily .day-hourly-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:220px}
+ #daily .day-hour-card{padding:8px 5px}
+ #daily .day-row.is-expandable .day-expand-indicator{width:18px;height:18px}
+}
