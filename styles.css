@@ -2618,3 +2618,71 @@ footer{
  .share-port-status>div{grid-template-columns:1fr 1fr 1fr!important;gap:4px!important;font-size:9px!important}
  .share-port-status>div>span{min-width:0!important;overflow-wrap:anywhere!important}
 }
+
+
+/* MODAL RESUMEN COMPARTIBLE · BARRA SUPERIOR SIN RECORTES */
+.share-weather-modal{
+  box-sizing:border-box!important;
+  padding:clamp(10px,2.5vw,22px)!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+}
+.share-weather-dialog{
+  box-sizing:border-box!important;
+  width:min(680px,calc(100vw - 32px))!important;
+  max-width:100%!important;
+  max-height:calc(100dvh - 32px)!important;
+  margin:auto!important;
+  overflow:visible!important;
+}
+.share-toolbar{
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:0!important;
+  display:flex!important;
+  flex-wrap:wrap!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:8px 12px!important;
+  padding:0 2px!important;
+  margin:0 0 12px!important;
+  color:#486475!important;
+  line-height:1.35!important;
+}
+.share-toolbar>span{
+  flex:1 1 190px!important;
+  min-width:0!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  font-size:10px!important;
+}
+.share-toolbar>div{
+  display:flex!important;
+  flex:0 1 auto!important;
+  flex-wrap:wrap!important;
+  justify-content:flex-end!important;
+  gap:7px!important;
+  min-width:0!important;
+}
+.share-toolbar .share-action{
+  box-sizing:border-box!important;
+  min-height:38px!important;
+  padding:9px 13px!important;
+  white-space:nowrap!important;
+  line-height:1.2!important;
+  font-size:11px!important;
+}
+.share-weather-card{
+  box-sizing:border-box!important;
+  width:100%!important;
+}
+@media(max-width:820px){
+  .share-weather-dialog{width:min(680px,calc(100vw - 28px))!important}
+  .share-toolbar{align-items:flex-start!important}
+  .share-toolbar>span{flex-basis:100%!important}
+  .share-toolbar>div{width:100%!important;justify-content:flex-end!important}
+}
+@media(max-width:420px){
+  .share-toolbar>div{display:grid!important;grid-template-columns:1fr 1fr!important}
+  .share-toolbar .share-action{width:100%!important;padding:9px 7px!important;font-size:10px!important}
+}
