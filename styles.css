@@ -2686,3 +2686,39 @@ footer{
   .share-toolbar>div{display:grid!important;grid-template-columns:1fr 1fr!important}
   .share-toolbar .share-action{width:100%!important;padding:9px 7px!important;font-size:10px!important}
 }
+
+
+/* ═══ Buques RoRo: tabla de una sola fila por buque, texto siempre dentro de su celda, fotos sin deformar ═══ */
+#buques-automotrices .auto-vessels-content{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:16px!important}
+@media screen and (min-width:1700px){#buques-automotrices .auto-vessels-content{grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr)!important}}
+@media screen and (min-width:761px){
+ #buques-automotrices .auto-vessel-desktop-table{display:block!important;min-width:0}
+ #buques-automotrices .auto-vessel-mobile-list{display:none!important}
+ #buques-automotrices .auto-vessel-table-wrap{container-type:inline-size;overflow:hidden!important}
+ #buques-automotrices .auto-vessel-table{display:table!important;width:100%!important;min-width:0!important;table-layout:fixed!important;border-collapse:collapse}
+ #buques-automotrices .auto-vessel-table col.c-photo{width:128px}
+ #buques-automotrices .auto-vessel-table col.c-name{width:21%}
+ #buques-automotrices .auto-vessel-table col.c-imo{width:11%}
+ #buques-automotrices .auto-vessel-table col.c-dock{width:7%}
+ #buques-automotrices .auto-vessel-table col.c-agency{width:22%}
+ #buques-automotrices .auto-vessel-table col.c-date{width:17%}
+ #buques-automotrices .auto-vessel-table th,
+ #buques-automotrices .auto-vessel-table td{display:table-cell!important;min-width:0!important;box-sizing:border-box;vertical-align:middle;text-align:center;
+   white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;line-height:1.25;letter-spacing:0;
+   font-size:clamp(10.5px,1.22cqw,14.5px)!important;padding:10px 8px!important}
+ #buques-automotrices .auto-vessel-table td::before{content:none!important}
+ #buques-automotrices .auto-vessel-table td.auto-vessel-name-cell strong,
+ #buques-automotrices .auto-vessel-table td.auto-vessel-date-cell span{display:inline!important;white-space:nowrap!important}
+ #buques-automotrices .auto-vessel-table td.auto-vessel-photo-cell{padding:8px!important;overflow:visible!important}
+ /* Foto: recuadro fijo 4:3; la imagen se ve completa y nunca se estira (contain). */
+ #buques-automotrices .auto-vessel-table .auto-vessel-photo-link,
+ #buques-automotrices .auto-vessel-table .auto-vessel-no-photo{display:grid!important;place-items:center;position:relative;width:112px;max-width:100%;aspect-ratio:4/3;height:auto!important;margin:0 auto;padding:0;border-radius:9px;overflow:hidden}
+ #buques-automotrices .auto-vessel-table .auto-vessel-photo{position:absolute!important;inset:0;display:block;width:100%!important;height:100%!important;max-width:none!important;object-fit:contain!important;object-position:center}
+ #buques-automotrices .auto-vessel-table .auto-vessel-no-photo{font-size:26px;line-height:1}
+}
+@media screen and (min-width:761px){
+ #buques-automotrices .auto-vessel-table td:nth-child(n),
+ #buques-automotrices .auto-vessel-table td:nth-child(n) strong,
+ #buques-automotrices .auto-vessel-table td:nth-child(n) span{font-size:clamp(10.5px,1.22cqw,14.5px)!important;letter-spacing:0!important}
+ #buques-automotrices .auto-vessel-table td.auto-vessel-name-cell strong{font-weight:800}
+}
