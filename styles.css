@@ -1269,7 +1269,7 @@ main.page>.weather-board{--B:main.page>.weather-board}
 
  main.page>.weather-board>.hero-visual{
   grid-area:mascot!important;position:relative!important;inset:auto!important;align-self:center!important;justify-self:center!important;
-  width:clamp(220px,28vw,320px)!important;height:auto!important;max-height:none!important;margin:0!important;aspect-ratio:1/1.18;
+  width:clamp(250px,28vw,350px)!important;height:auto!important;max-height:none!important;margin:0!important;aspect-ratio:1/1.18;
  }
  main.page>.weather-board>.side{
   grid-area:side!important;position:relative!important;display:flex!important;flex-direction:column;justify-content:flex-start;align-self:stretch!important;
@@ -1366,7 +1366,7 @@ main.page>.weather-board{--B:main.page>.weather-board}
 
 /* Mascota recorrida a la izquierda (translate no pisa la animación de flotar) */
 @media(min-width:1150px){
- main.page>.weather-board>.hero-visual{translate:-95px 0}
+ main.page>.weather-board>.hero-visual{translate:-120px 0}
 }
 
 
