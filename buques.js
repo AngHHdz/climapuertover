@@ -135,7 +135,7 @@
   }
   function resolvePhoto(imo){
     const now=Date.now();
-    if(photoMemo.has(imo)&&now-(photoMemoAt.get(imo)||0)<LOCAL_INDEX_TTL)return photoMemo.get(imo);
+    if(photoMemo.has(imo)&&now-(photoMemoAt.get(imo)||0)<HIT_TTL)return photoMemo.get(imo);
     const task=lookupPhoto(imo).then(photo=>{if(!photo)photoMemo.delete(imo);return photo;});
     photoMemo.set(imo,task);photoMemoAt.set(imo,now);
     return task;
@@ -260,7 +260,7 @@
         "Consulta: "+dateLabel(data.actualizado||data.consultado);
       updated.title=data.totalBuquesAtracados?data.total+" de "+data.totalBuquesAtracados+" buques atracados":"";
       if(!vessels.length){
-        list.innerHTML='<div class="auto-vessel-empty">No hay buques con carga automotriz registrados en la última consulta.</div>';
+        list.innerHTML='<div class="auto-vessel-empty">No hay Buques RoRo registrados en la última consulta.</div>';
         return;
       }
       const cards=vessels.map(ship=>{
@@ -281,9 +281,9 @@
         '<td data-label="Agencia">'+esc(ship.agencia||"—")+'</td>'+
         dateCell(ship.fecha)+
         '<td data-label="Descripción Carga">'+esc(ship.descripcionCarga||"AUTOMOVILES")+'</td></tr>').join("");
-      list.innerHTML='<div class="auto-vessel-desktop-table"><div class="auto-vessel-table-wrap"><table class="auto-vessel-table" aria-label="Relación de buques automotrices atracados en el Puerto de Veracruz"><colgroup><col class="c-photo"><col class="c-name"><col class="c-dock"><col class="c-agency"><col class="c-date"><col class="c-cargo"></colgroup>'+
+      list.innerHTML='<div class="auto-vessel-desktop-table"><div class="auto-vessel-table-wrap"><table class="auto-vessel-table" aria-label="Relación de Buques RoRo atracados en el Puerto de Veracruz"><colgroup><col class="c-photo"><col class="c-name"><col class="c-dock"><col class="c-agency"><col class="c-date"><col class="c-cargo"></colgroup>'+
         '<thead><tr><th colspan="2">Buque</th><th>Muelle</th><th>Agencia</th><th>Fecha</th><th>Descripción Carga</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>'+
-        '<div class="auto-vessel-mobile-list" aria-label="Buques automotrices atracados">'+cards+'</div>';
+        '<div class="auto-vessel-mobile-list" aria-label="Buques RoRo atracados">'+cards+'</div>';
       hydratePhotos(list).catch(error=>console.warn("Fotos de buques:",error));
     }catch(error){
       console.warn("Buques automotrices:",error);
