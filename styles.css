@@ -2747,3 +2747,46 @@ footer{
  #daily .day-hour-card{padding:8px 5px}
  #daily .day-row.is-expandable .day-expand-indicator{width:18px;height:18px}
 }
+
+
+/* Compactación del pronóstico de 5 días: menos altura sin perder el detalle */
+#daily{padding-top:2px!important}
+#daily .day-forecast-item{padding:0!important;margin:0!important}
+#daily .day-row{
+  grid-template-rows:29px 12px!important;
+  align-items:center!important;
+  row-gap:0!important;
+  column-gap:6px!important;
+  padding:2px 30px 2px 0!important;
+  min-height:0!important;
+}
+#daily .day-row img{width:29px!important;height:29px!important}
+#daily .day-row .d{line-height:1.05!important}
+#daily .day-row .lo,#daily .day-row .hi{line-height:1!important}
+#daily .day-row .range{align-self:center!important}
+#daily .day-row .day-wind-info{
+  grid-column:3 / 6!important;
+  grid-row:2!important;
+  align-self:start!important;
+  margin:0!important;
+  font-size:8px!important;
+  line-height:1.1!important;
+  white-space:nowrap!important;
+}
+#daily .day-row.is-expandable{padding-right:25px!important}
+#daily .day-row.is-expandable .day-expand-indicator{
+  right:2px!important;
+  top:5px!important;
+  transform:none!important;
+  width:17px!important;
+  height:17px!important;
+  font-size:13px!important;
+}
+#daily .day-forecast-item.is-open .day-expand-indicator{transform:rotate(180deg)!important}
+#daily .day-hourly-panel{padding:5px 6px 8px!important;margin-bottom:3px!important}
+#daily .day-hourly-heading{margin:1px 0 6px!important}
+@media(max-width:600px){
+  #daily .day-row{grid-template-rows:27px 11px!important;column-gap:4px!important;padding-top:1px!important;padding-bottom:1px!important}
+  #daily .day-row img{width:27px!important;height:27px!important}
+  #daily .day-row .day-wind-info{font-size:7.5px!important}
+}
