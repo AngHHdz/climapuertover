@@ -574,30 +574,30 @@
         };
         ctx.save();round(0,0,W,H,24);ctx.clip();
         const bg=ctx.createLinearGradient(0,0,W,H);
-        bg.addColorStop(0,"#102b3b");bg.addColorStop(.48,"#24536a");bg.addColorStop(1,"#315d70");
+        bg.addColorStop(0,"#ffffff");bg.addColorStop(.52,"#f0f7f7");bg.addColorStop(1,"#e8f1f2");
         ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
         const glow=ctx.createRadialGradient(545,65,8,545,65,390);
-        glow.addColorStop(0,"rgba(126,190,216,.58)");glow.addColorStop(1,"rgba(126,190,216,0)");
+        glow.addColorStop(0,"rgba(169,218,222,.34)");glow.addColorStop(1,"rgba(169,218,222,0)");
         ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
         const shade=ctx.createLinearGradient(0,0,0,H);
-        shade.addColorStop(0,"rgba(4,20,31,.05)");shade.addColorStop(1,"rgba(3,18,28,.30)");
+        shade.addColorStop(0,"rgba(255,255,255,0)");shade.addColorStop(1,"rgba(91,125,139,.05)");
         ctx.fillStyle=shade;ctx.fillRect(0,0,W,H);
         ctx.restore();
-        ctx.strokeStyle="rgba(220,243,252,.38)";ctx.lineWidth=1;round(.5,.5,W-1,H-1,24);ctx.stroke();
+        ctx.strokeStyle="rgba(190,213,220,.9)";ctx.lineWidth=1;round(.5,.5,W-1,H-1,24);ctx.stroke();
 
-        text("CLIMAPUERTO",40,50,14,"#fff",800);
-        text("⌖ Veracruz, Veracruz, México · Puerto de Veracruz",40,77,12,"rgba(240,249,255,.82)",500);
+        text("CLIMAPUERTO",40,50,14,"#29485a",800);
+        text("⌖ Veracruz, Veracruz, México · Puerto de Veracruz",40,77,12,"#607987",600);
         const date=$("share-date")?.textContent||"";
-        text(date,W-40,42,11,"rgba(240,249,255,.86)",600,"Manrope,Arial,sans-serif","right");
-        text("Hora local · "+($("veracruz-clock")?.textContent||"--"),W-40,62,10,"rgba(240,249,255,.72)",500,"Manrope,Arial,sans-serif","right");
+        text(date,W-40,42,11,"#607987",700,"Manrope,Arial,sans-serif","right");
+        text("Hora local · "+($("veracruz-clock")?.textContent||"--"),W-40,62,10,"#718894",600,"Manrope,Arial,sans-serif","right");
 
         const temp=($("share-temp-value")?.textContent||"--").trim();
-        text(temp,40,210,126,"#fff",600,'"Barlow Condensed", "Arial Narrow", Arial');
+        text(temp,40,210,126,"#29485a",700,'"Barlow Condensed", "Arial Narrow", Arial');
         const tempWidth=ctx.measureText(temp).width;
-        text("°C",40+tempWidth+4,146,39,"#fff",400,"Manrope,Arial,sans-serif");
-        text($("share-title")?.textContent||"Condiciones actuales",40,273,31,"#fff",800,'"Barlow Condensed", "Arial Narrow", Arial');
-        text($("share-feels")?.textContent||"",40,301,14,"rgba(245,251,255,.9)",500);
-        text($("share-range")?.textContent||"",40,330,12,"rgba(230,244,251,.72)",500);
+        text("°C",40+tempWidth+4,146,39,"#29485a",500,"Manrope,Arial,sans-serif");
+        text($("share-title")?.textContent||"Condiciones actuales",40,273,31,"#29485a",800,'"Barlow Condensed", "Arial Narrow", Arial');
+        text($("share-feels")?.textContent||"",40,301,14,"#526e7d",600);
+        text($("share-range")?.textContent||"",40,330,12,"#718894",600);
 
         const mascot=$("share-mascot");
         if(mascot?.complete&&mascot.naturalWidth){
@@ -614,34 +614,34 @@
         const gap=10,margin=40,boxW=(W-margin*2-gap*2)/3,boxY=352,boxH=96;
         metrics.forEach((m,i)=>{
           const x=margin+i*(boxW+gap);
-          ctx.fillStyle="rgba(5,23,36,.34)";ctx.strokeStyle="rgba(220,240,250,.27)";ctx.lineWidth=1;
+          ctx.fillStyle="rgba(255,255,255,.88)";ctx.strokeStyle="rgba(211,227,231,.95)";ctx.lineWidth=1;
           round(x,boxY,boxW,boxH,14);ctx.fill();ctx.stroke();
-          text(m[0],x+16,boxY+24,9,"rgba(232,246,253,.72)",800);
-          text(m[1]||"--",x+16,boxY+57,23,"#fff",700);
-          text(m[2]||"",x+16,boxY+80,10,"rgba(232,246,253,.76)",500);
+          text(m[0],x+16,boxY+24,9,"#607987",800);
+          text(m[1]||"--",x+16,boxY+57,23,"#29485a",800);
+          text(m[2]||"",x+16,boxY+80,10,"#607987",600);
         });
-        text($("share-fetched")?.textContent||"",40,477,10,"rgba(236,247,252,.82)",500);
-        text($("share-observed")?.textContent||"",303,477,10,"rgba(236,247,252,.82)",500);
-        ctx.strokeStyle="rgba(255,255,255,.22)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(40,493);ctx.lineTo(W-40,493);ctx.stroke();
-        text("Fuente: OPEN-METEO · CLIMAPUERTO",40,514,10,"rgba(236,247,252,.62)",700);
+        text($("share-fetched")?.textContent||"",40,477,10,"#607987",600);
+        text($("share-observed")?.textContent||"",303,477,10,"#607987",600);
+        ctx.strokeStyle="rgba(196,215,221,.9)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(40,493);ctx.lineTo(W-40,493);ctx.stroke();
+        text("Fuente: OPEN-METEO · CLIMAPUERTO",40,514,10,"#718894",700);
         const statusY=548;
-        text("ESTADO DE NAVEGACIÓN",40,statusY,11,"#fff",800);
+        text("ESTADO DE NAVEGACIÓN",40,statusY,11,"#29485a",800);
         const bayRows=[
           ["BAHÍA NORTE",getBayNavigationStatus(portLogData.bahiaNorte,"minor","north"),getBayNavigationStatus(portLogData.bahiaNorte,"major","north")],
           ["BAHÍA SUR",getBayNavigationStatus(portLogData.bahiaSur,"minor","south"),getBayNavigationStatus(portLogData.bahiaSur,"major","south")]
         ];
         const cols=[40,270,500];
-        text("BAHÍA",cols[0],statusY+26,9,"rgba(232,246,253,.68)",800);
-        text("NAVEGACIÓN MENOR",cols[1],statusY+26,9,"rgba(232,246,253,.68)",800);
-        text("NAVEGACIÓN MAYOR",cols[2],statusY+26,9,"rgba(232,246,253,.68)",800);
+        text("BAHÍA",cols[0],statusY+26,9,"#607987",800);
+        text("NAVEGACIÓN MENOR",cols[1],statusY+26,9,"#607987",800);
+        text("NAVEGACIÓN MAYOR",cols[2],statusY+26,9,"#607987",800);
         bayRows.forEach((row,index)=>{
           const y=statusY+50+index*28;
-          text(row[0],cols[0],y,12,"#fff",800);
+          text(row[0],cols[0],y,12,"#29485a",800);
           const stateText=value=>value+(value==="Cerrado"?"  🔒":value==="Abierto"?"  ✓":"");
-          text(stateText(row[1]),cols[1],y,13,row[1]==="Cerrado"?"#ffb1a8":"#c6f5d2",700);
-          text(stateText(row[2]),cols[2],y,13,row[2]==="Cerrado"?"#ffb1a8":"#c6f5d2",700);
+          text(stateText(row[1]),cols[1],y,13,row[1]==="Cerrado"?"#bd5c50":"#25845e",700);
+          text(stateText(row[2]),cols[2],y,13,row[2]==="Cerrado"?"#bd5c50":"#25845e",700);
         });
-        text(portLogData.obsoleta?"MEDI-PORT · ÚLTIMA LECTURA ANTERIOR":"Fuente: MEDI-PORT",40,650,8,"rgba(236,247,252,.62)",600);
+        text(portLogData.obsoleta?"MEDI-PORT · ÚLTIMA LECTURA ANTERIOR":"Fuente: MEDI-PORT",40,650,8,"#718894",700);
 
         const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
         if(!blob)throw new Error("No se pudo generar la imagen");
