@@ -136,9 +136,9 @@
     if(c.storm)return img("LLUVIA CON TORMENTA ELECTRICA.png");
     if(c.snow)return img("FRIO.png");
     if(c.rain)return img(c.windy?"AIRE Y LLUVIA.png":"LLUVIA.png");
-    if(c.fog)return img(c.windy?"NUBLADO CON AIRE.png.png":"NUBLADO.png");
+    if(c.fog)return img(c.windy?"NUBLADO CON AIRE.png":"NUBLADO.png");
     if(c.cold)return img("FRIO.png");
-    if(c.sky==="cloudy")return img(c.windy?"NUBLADO CON AIRE.png.png":"NUBLADO.png");
+    if(c.sky==="cloudy")return img(c.windy?"NUBLADO CON AIRE.png":"NUBLADO.png");
     if(c.windy)return img("SOLEADO CON AIRE.png");
     if(c.hot)return img("CALOR.png");
     return img(c.sky==="partly"?"NUBES Y CLAROS.png":"SOLEADO.png");
