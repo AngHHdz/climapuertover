@@ -18,6 +18,7 @@
   window.CLIMAPUERTO_SOLAR_ELEVATION=portSolarElevation;
   const isPortDay=(date=new Date())=>portSolarElevation(date)>-0.833;
   const $ = id => document.getElementById(id);
+  const esc = value => String(value ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/\x27/g,"&#39;");
   const set = (id, value) => { const el=$(id); if(el) el.textContent=value ?? "--"; };
   let portLogData={disponible:false,bahiaNorte:[],bahiaSur:[],actualizado:null};
   let portLogLoading=false;
