@@ -205,9 +205,9 @@
     if (sunIntensity>.012) drawSun(sunIntensity);
     drawClouds(dt);
     if (cfg.fog) drawFog(dt);
-    if (rain.length) drawRain(dt);
+    // Lluvia global: se dibuja en el overlay fijo de viewport.
     if (glass.length) drawGlass(dt);
-    if (streaks.length) drawStreaks(dt);
+    // Viento global: se dibuja en el overlay fijo de viewport.
     if (dust.length) drawDust(dt);
     if (cfg.storm && !reduce) drawLightning(dt);
   }
@@ -238,4 +238,27 @@
   new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(resize, 120); }).observe(board);
   new MutationObserver(() => apply()).observe(board, {attributes:true, attributeFilter:["data-weather","data-wind","data-cold","data-hot"]});
   resize(); start();
+})();
+
+/* CLIMAPUERTO · CAPA GLOBAL DE VIENTO Y LLUVIA
+   Solo partículas atmosféricas: no mueve el sol ni las nubes del panel. */
+(() => {
+  "use strict";
+  const board=document.getElementById("weather-board"); if(!board) return;
+  const canvas=document.createElement("canvas"); canvas.id="clima-global-atmosphere";
+  canvas.setAttribute("aria-hidden","true");
+  Object.assign(canvas.style,{position:"fixed",inset:"0",width:"100vw",height:"100vh",zIndex:"900",pointerEvents:"none",opacity:"1",mixBlendMode:"normal"});
+  document.body.appendChild(canvas); const ctx=canvas.getContext("2d"); if(!ctx) return;
+  const R=Math.random; let W=0,H=0,D=1,raf=0,last=0,t=0,wind=[],rain=[],mode="",reduce=!!(matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const state=()=>{const weather=board.dataset.weather||"clear-day",windLevel=+(board.dataset.wind||0),north=weather==="norte-day"||weather==="norte-night";return {weather,windy:north||windLevel>0,rainy:/rain|storm/.test(weather)||north,strong:/storm/.test(weather),windLevel};};
+  const setup=()=>{const s=state();mode=[s.weather,s.windLevel].join("|");const wc=s.windy&&!reduce?Math.round(W/(s.strong?15:24)):0,rc=s.rainy&&!reduce?Math.min(420,Math.round(W*H/(s.strong?3200:5200))):0;wind=Array.from({length:wc},()=>({x:R()*W,y:R()*H,len:35+R()*105,speed:(s.strong?210:125)+R()*180,amp:2+R()*7,phase:R()*6.283,alpha:.13+R()*.19,width:.8+R()*.8}));rain=Array.from({length:rc},()=>({x:R()*(W+180)-90,y:R()*H,len:9+R()*(s.strong?18:13),speed:(s.strong?650:430)+R()*320,width:.8+R()*.8,alpha:.17+R()*.2}));};
+  const resize=()=>{W=Math.max(1,innerWidth);H=Math.max(1,innerHeight);D=Math.min(devicePixelRatio||1,1.5);canvas.width=Math.round(W*D);canvas.height=Math.round(H*D);ctx.setTransform(D,0,0,D,0,0);setup();};
+  const draw=dt=>{ctx.clearRect(0,0,W,H);const s=state();if(s.windy&&!reduce){for(const p of wind){p.x+=p.speed*dt;p.y+=Math.sin(t*1.25+p.phase)*13*dt;if(p.x>W+p.len){p.x=-p.len;p.y=R()*H;}const g=ctx.createLinearGradient(p.x,p.y,p.x+p.len,p.y);g.addColorStop(0,"rgba(104,143,164,0)");g.addColorStop(.35,"rgba(112,151,173,"+p.alpha+")");g.addColorStop(.75,"rgba(153,181,196,"+(p.alpha*.8)+")");g.addColorStop(1,"rgba(104,143,164,0)");ctx.strokeStyle=g;ctx.lineWidth=p.width;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.bezierCurveTo(p.x+p.len*.28,p.y-p.amp,p.x+p.len*.7,p.y+p.amp,p.x+p.len,p.y);ctx.stroke();}}
+    if(s.rainy&&!reduce){ctx.lineCap="round";for(const p of rain){p.y+=p.speed*dt;p.x+=p.speed*dt*(s.strong?.19:.11);if(p.y>H+25){p.y=-p.len-R()*50;p.x=R()*(W+120)-60;}if(p.x>W+30)p.x=-30;ctx.strokeStyle="rgba(91,133,158,"+p.alpha+")";ctx.lineWidth=p.width;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+(s.strong?5:3),p.y+p.len);ctx.stroke();}}};
+  const loop=ts=>{raf=requestAnimationFrame(loop);const dt=Math.min(.04,Math.max(0,(ts-last)/1000));last=ts;t+=dt;const s=state(),next=[s.weather,s.windLevel].join("|");if(next!==mode)setup();draw(dt);};
+  const start=()=>{if(reduce){draw(0);return;}if(!raf){last=performance.now();raf=requestAnimationFrame(loop);}};
+  const stop=()=>{cancelAnimationFrame(raf);raf=0;};
+  new ResizeObserver(resize).observe(document.documentElement);
+  new MutationObserver(()=>{const s=state(),next=[s.weather,s.windLevel].join("|");if(next!==mode)setup();}).observe(board,{attributes:true,attributeFilter:["data-weather","data-wind"]});
+  document.addEventListener("visibilitychange",()=>document.hidden?stop():start());resize();start();
 })();
