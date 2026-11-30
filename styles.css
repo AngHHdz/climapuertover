@@ -2282,3 +2282,37 @@ button:focus-visible,a:focus-visible{outline:3px solid rgba(231,150,83,.55)!impo
   .weather-board{border:1px solid #e1eaed!important;box-shadow:0 12px 34px rgba(63,104,123,.1)!important}
   .board-top{color:#345365!important}
 }
+
+
+/* CONTRASTE DE TARJETAS Y TABLA · BUQUES RORO */
+#buques-automotrices .auto-vessel-table th{
+  color:#344f60!important;background:#e7f0f2!important;
+  font-weight:800!important;
+}
+#buques-automotrices .auto-vessel-table td,
+#buques-automotrices .auto-vessel-table td[data-label],
+#buques-automotrices .auto-vessel-table td.auto-vessel-name-cell strong{
+  color:#344f60!important;
+}
+#buques-automotrices .auto-vessel-table td.auto-vessel-name-cell small,
+#buques-automotrices .auto-vessel-mobile-name em{
+  color:#397b88!important;font-weight:800!important;
+}
+#buques-automotrices .auto-vessel-mobile-card small,
+#buques-automotrices .auto-vessel-mobile-photo small,
+#buques-automotrices .auto-vessel-mobile-name small,
+#buques-automotrices .auto-vessel-mobile-details small{
+  color:#587382!important;
+}
+#buques-automotrices .auto-vessel-mobile-name strong,
+#buques-automotrices .auto-vessel-mobile-details span{
+  color:#304b5c!important;
+}
+#buques-automotrices .auto-vessel-table .auto-vessel-photo-link,
+#buques-automotrices .auto-vessel-mobile-photo .auto-vessel-photo-link{
+  background:#eaf2f4!important;border:1px solid #d7e5e9!important;
+}
+#buques-automotrices .auto-vessel-table .auto-vessel-photo,
+#buques-automotrices .auto-vessel-mobile-photo .auto-vessel-photo{
+  object-fit:contain!important;object-position:center!important;
+}
