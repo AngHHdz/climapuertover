@@ -196,8 +196,9 @@
       is_day:h.is_day?.[i]??1,
       precipitation_mm:h.precipitation?.[i],
       description:refine(h.weather_code?.[i],num(h.precipitation?.[i]),num(h.cloud_cover?.[i]))
-    })).filter(item=>String(item.timestamp).slice(0,13)>=String(c.time||"").slice(0,13)).slice(0,24);
+    })).filter(item=>String(item.timestamp).slice(0,13)>=String(c.time||"").slice(0,13));
     const daily=(d.time||[]).map((date,i)=>({
+      date,
       day:new Date(date+"T12:00:00").toLocaleDateString("es-MX",{weekday:"short",day:"numeric"}),
       max_c:d.temperature_2m_max?.[i],
       min_c:d.temperature_2m_min?.[i],
@@ -312,7 +313,7 @@
     if(shareMascot&&hero)shareMascot.src=hero.src;
     renderHourly(data.hourly||[]);
     renderHourlyGusts(data.hourly||[]);
-    renderDaily(data.daily||[],temp);
+    renderDaily(data.daily||[],temp,data.hourly||[]);
     set("connection-label","EN LÍNEA · OPEN-METEO");
     const label=$("connection-label");if(label)label.style.color="#9bd6b1";
   }
@@ -369,9 +370,9 @@
     const scale=Math.max(40,Math.ceil(peak/10)*10);
     host.innerHTML=list.map((item,i)=>{const value=values[i],height=Math.max(5,value/scale*100),label=hour(item);return '<div class="gust-hour" title="'+label+':00 · '+Math.round(value)+' km/h"><span class="gust-hour-value">'+Math.round(value)+'</span><div class="gust-hour-track"><i style="height:'+height+'%;background:'+color(value)+'"></i></div><span class="gust-hour-label">'+label+'</span></div>';}).join("");
   }
-  function renderDaily(items,nowTemp){
+  function renderDaily(items,nowTemp,hourlyItems){
     const host=$("daily");if(!host)return;
-    const list=(items||[]).slice(0,7);
+    const list=(items||[]).slice(0,7),hours=hourlyItems||[];
     if(!list.length){host.innerHTML='<div class="empty-state">Pronóstico diario no disponible.</div>';return;}
     const num=v=>Number(v),lows=list.map(x=>num(x.min_c??x.min)).filter(Number.isFinite),highs=list.map(x=>num(x.max_c??x.max)).filter(Number.isFinite);
     const lo=lows.length?Math.min(...lows):0,hi=highs.length?Math.max(...highs):1,span=Math.max(1,hi-lo);
@@ -382,16 +383,37 @@
       const width=ok?Math.max(6,(mx-mn)/span*100):0,left=ok?Math.min((mn-lo)/span*100,100-width):0;
       let dot="";
       if(i===0&&ok&&Number.isFinite(num(nowTemp)))dot='<u style="left:'+Math.min(100,Math.max(0,(num(nowTemp)-lo)/span*100)).toFixed(1)+'%"></u>';
-      const parts=String(item.day||item.date||"Día").replace(/[.,]/g,"").split(/\s+/);
-      const name=i===0?"Hoy":parts[0].charAt(0).toUpperCase()+parts[0].slice(1);
-      const dn=i===0?"":(parts[1]||"");
-      const wind=Number(item.max_wind_kmh??item.wind_kmh);
-      const gust=Number(item.max_gust_kmh??item.gust_kmh);
-      const windLabel=Number.isFinite(wind)&&wind>0?'Viento máx. '+fmtWind(wind):'';
-      const gustLabel=Number.isFinite(gust)&&gust>0?'Rachas máx. '+fmtWind(gust):'';
+      const parts=String(item.day||item.date||"Día").replace(/[.,]/g,"").split(/\\s+/);
+      const name=i===0?"Hoy":parts[0].charAt(0).toUpperCase()+parts[0].slice(1),dn=i===0?"":(parts[1]||"");
+      const wind=Number(item.max_wind_kmh??item.wind_kmh),gust=Number(item.max_gust_kmh??item.gust_kmh);
+      const windLabel=Number.isFinite(wind)&&wind>0?'Viento máx. '+fmtWind(wind):'',gustLabel=Number.isFinite(gust)&&gust>0?'Rachas máx. '+fmtWind(gust):'';
       const windInfo=windLabel||gustLabel?'<small class="day-wind-info">'+[windLabel,gustLabel].filter(Boolean).join(' · ')+'</small>':'';
-      return '<div class="day-row"><b class="d">'+name+(dn?'<small>'+dn+'</small>':'')+'</b><img src="'+weatherImage(desc,Number(item.max_wind_kmh??0),item.is_day!==false,Number(item.max_gust_kmh??0),mx,mx)+'" alt="" title="'+desc+'" loading="lazy"><span class="lo">'+fmtTemp(mn)+'</span><div class="range"><i style="left:'+left.toFixed(1)+'%;width:'+width.toFixed(1)+'%"></i>'+dot+'</div><span class="hi">'+fmtTemp(mx)+'</span>'+windInfo+'</div>';
+      const date=String(item.date||""),dayHours=date?hours.filter(hour=>String(hour.timestamp||"").slice(0,10)===date):[];
+      const expandable=i>0&&dayHours.length>0;
+      const hourMarkup=dayHours.map(hour=>{
+        const hourDesc=toSpanishCondition(hour.description||"Condición variable");
+        const icon=weatherImage(hourDesc,Number(hour.wind_kmh)||0,hourIsDay(hour),Number(hour.gust_kmh)||0,hour.temperature_c,hour.feels_like_c);
+        const rain=Number(hour.precipitation_probability);
+        return '<div class="day-hour-card"><span class="day-hour-time">'+hourText(hour)+'</span><img src="'+icon+'" alt="" loading="lazy"><b>'+fmtTemp(hour.temperature_c)+'</b><small>Viento '+fmtWind(hour.wind_kmh)+' · Rachas '+fmtWind(hour.gust_kmh)+'</small>'+(Number.isFinite(rain)?'<small>Prob. lluvia '+Math.round(rain)+'%</small>':'')+'</div>';
+      }).join("");
+      const row='<div class="day-row'+(expandable?' is-expandable':'')+'"'+(expandable?' role="button" tabindex="0" aria-expanded="false" aria-controls="daily-hours-'+i+'" title="Mostrar pronóstico por hora"':'')+'><b class="d">'+name+(dn?'<small>'+dn+'</small>':'')+'</b><img src="'+weatherImage(desc,Number(item.max_wind_kmh??0),item.is_day!==false,Number(item.max_gust_kmh??0),mx,mx)+'" alt="" title="'+desc+'" loading="lazy"><span class="lo">'+fmtTemp(mn)+'</span><div class="range"><i style="left:'+left.toFixed(1)+'%;width:'+width.toFixed(1)+'%"></i>'+dot+'</div><span class="hi">'+fmtTemp(mx)+'</span>'+windInfo+(expandable?'<span class="day-expand-indicator" aria-hidden="true">⌄</span>':'')+'</div>';
+      return '<section class="day-forecast-item'+(expandable?' can-expand':'')+'">'+row+(expandable?'<div class="day-hourly-panel" id="daily-hours-'+i+'" hidden><div class="day-hourly-heading">Pronóstico por hora · '+esc(item.day||date)+'</div><div class="day-hourly-grid">'+hourMarkup+'</div></div>':'')+'</section>';
     }).join("");
+    if(!host.dataset.expandBound){
+      const toggle=row=>{
+        if(!row||!row.classList.contains("is-expandable"))return;
+        const panel=$(row.getAttribute("aria-controls"));if(!panel)return;
+        const open=row.getAttribute("aria-expanded")==="true";
+        row.setAttribute("aria-expanded",String(!open));panel.hidden=open;
+        row.closest(".day-forecast-item")?.classList.toggle("is-open",!open);
+      };
+      host.addEventListener("click",event=>toggle(event.target.closest(".day-row.is-expandable")));
+      host.addEventListener("keydown",event=>{
+        const row=event.target.closest(".day-row.is-expandable");
+        if(row&&(event.key==="Enter"||event.key===" ")){event.preventDefault();toggle(row);}
+      });
+      host.dataset.expandBound="1";
+    }
   }
   function renderNorte(current,hourly){
     const deg=Number(current.wind_direction_deg);
