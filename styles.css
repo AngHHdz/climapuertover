@@ -2316,3 +2316,49 @@ button:focus-visible,a:focus-visible{outline:3px solid rgba(231,150,83,.55)!impo
 #buques-automotrices .auto-vessel-mobile-photo .auto-vessel-photo{
   object-fit:contain!important;object-position:center!important;
 }
+
+
+/* CONTRASTE REFORZADO · TEXTOS SOBRE TARJETAS CLARAS */
+:root{
+  --cp-muted:#526b7a;
+}
+.hourly-gust-section,
+.hourly-gust-section *{
+  text-shadow:none!important;
+}
+.hourly-gust-section .hourly-gust-kicker{
+  color:#b9652e!important;font-weight:900!important;
+}
+.hourly-gust-section .hourly-gust-heading h2{
+  color:#243f50!important;font-weight:800!important;
+}
+.hourly-gust-section .hourly-gust-heading p{
+  color:#536d7c!important;opacity:1!important;font-weight:600!important;
+}
+.hourly-gust-section #hourly-gust-summary{
+  color:#29495b!important;font-weight:800!important;opacity:1!important;
+}
+.hourly-gust-section .hourly-gust-legend,
+.hourly-gust-section .hourly-gust-legend span{
+  color:#526b79!important;font-weight:700!important;opacity:1!important;
+}
+.hourly-gust-section .gust-hour-value{
+  color:#365467!important;font-weight:800!important;opacity:1!important;
+}
+.hourly-gust-section .gust-hour-label{
+  color:#526b79!important;font-weight:700!important;opacity:1!important;
+}
+.hourly-gust-section .gust-hour-track{
+  border-bottom-color:#cbd9df!important;
+  background:linear-gradient(180deg,rgba(74,111,130,.045),rgba(74,111,130,.01))!important;
+}
+/* Igualar el contraste de metadatos y textos secundarios en tarjetas claras. */
+.glass .card-head,.glass .hour-card span,.glass .hour-card small,
+.glass .day-row .d small,.glass .empty-state,
+.stat-block span,.stat-block small,
+.date-line,.live-state,.place-sub,.meta,.feels-line,.updated,
+.auto-map-title small,.auto-map-footer,.auto-vessel-source,.auto-vessels-source,
+footer{
+  color:#526b79!important;
+  opacity:1!important;
+}
