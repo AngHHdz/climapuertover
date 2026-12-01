@@ -236,7 +236,9 @@
   function applyWeatherTheme(current, description) {
     const board=$("weather-board");
     if(!board)return;
-    const isDay=isPortDay();
+    // Paleta del cielo: el cambio día→noche ocurre con el sol 6° bajo el horizonte, cuando la capa de
+    // oscuridad gradual (cielo.js) ya es casi total, para que no se note el salto.
+    const isDay=((window.CLIMAPUERTO_SOLAR_ELEVATION||portSolarElevation)())>-6;
     const wind=Number(current.wind_kmh??current.wind_speed)||0;
     const gust=Number(current.gust_kmh??current.wind_gust)||0;
     const dir=String(current.wind_direction||"").trim().toUpperCase();
@@ -711,7 +713,9 @@
   initShareWeather();
   refreshMarine();setInterval(refreshMarine,30*60*1000);
   // Recalcula el tema cada minuto para que amanecer/atardecer no dependan del ciclo de actualización meteorológica.
-  setInterval(()=>{const last=window.__CLIMAPUERTO_LAST_WEATHER;if(last)applyWeatherTheme(last.current,last.description);},60*1000);
+  const reapplyTheme=()=>{const last=window.__CLIMAPUERTO_LAST_WEATHER;if(last)applyWeatherTheme(last.current,last.description);};
+  setInterval(reapplyTheme,60*1000);
+  window.addEventListener("climapuerto:sky",reapplyTheme);
   initPortLog();
   setInterval(initPortLog,10*60*1000);
   initMobileMapLoading();

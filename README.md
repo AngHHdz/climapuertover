@@ -67,3 +67,8 @@ La estructura puede ampliarse para otras localidades agregando sus coordenadas y
 - Un respaldo con más de 2 h (estado del puerto) o 1 h (buques) **no se presenta como actual**: se muestra "Sin confirmar" / "⚠ Dato desactualizado".
 - Los cron de GitHub Actions pueden retrasarse horas. `worker/trigger-scrape.js` (Cron Trigger de Cloudflare) lanza el workflow cada 10 min de forma puntual.
 - **Fotos de buques:** se resuelven por IMO: tabla curada en `buques.js` y, si no existe, Wikimedia Commons (categoría `IMO <n>` o búsqueda que contenga el IMO). Se guardan en `localStorage` y enlazan a su ficha con autor y licencia. Sin IMO o sin foto verificada se muestra 🚢.
+
+## Cielo según la hora (cielo.js)
+- La oscuridad, las estrellas, la luna y el resplandor del atardecer/amanecer se calculan con la elevación del sol en el puerto (no con `is_day` de la API).
+- El tablero oscurece poco a poco desde que el sol baja (≈3° sobre el horizonte) hasta la noche cerrada (6° bajo el horizonte); en ese rango el texto y las tarjetas pasan a la paleta nocturna. La fotografía del puerto se mantiene visible.
+- Vista previa de cualquier hora: `index.html?simular=18:30` (sigue avanzando) o `?simular=18:30,fijo` (congelada). Hora de Veracruz.

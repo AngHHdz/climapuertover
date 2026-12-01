@@ -54,6 +54,10 @@
       if (b.sun) c.sun = b.sun * .6;
     }
     if (board.dataset.hot === "1" && b.sun) c.sun = Math.min(1.3, b.sun * 1.25);
+    // Cielo nocturno disponible también en los temas de día: se muestra según la oscuridad gradual.
+    const nightTheme = T[String(n).replace("partly-cloudy-day","cloudy-night").replace("-day","-night")];
+    c.starsNight = c.stars || (nightTheme && nightTheme.stars) || 0;
+    c.moonNight = c.moon || (nightTheme && nightTheme.moon) || 0;
     return c;
   }
   const mkGlass = init => ({x:R()*W, y:R()*H*.92, r:1.6+R()*4.2, fade:init?1:0, sl:0, vy:0, y0:0, wait:2+R()*16});
@@ -63,7 +67,9 @@
     cloudImg = cloudSprite(cfg.tone || "255,255,255");
     const k = Math.max(.55, Math.min(1.4, W / 1200));
     clouds = []; for (let i = 0, n = Math.round((cfg.clouds||0)*k); i < n; i++) clouds.push({x:R()*(W+500)-250, y:(R()*.62-.08)*H, s:.7+R()*1.1, v:.35+R()*.9, a:.45+R()*.55});
-    stars = []; if (cfg.stars) for (let i = 0, n = Math.round(W*H/7500*cfg.stars); i < n; i++) stars.push({x:R()*W, y:R()*H*.8, r:.4+R()*1.2, ph:R()*TAU, sp:.6+R()*1.8});
+    // Estrellas con semilla fija: no cambian de lugar al reconstruir la escena.
+    let seed = 7919; const SR = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    stars = []; if (cfg.starsNight) for (let i = 0, n = Math.round(W*H/7500*cfg.starsNight); i < n; i++) stars.push({x:SR()*W, y:SR()*H*.8, r:.4+SR()*1.2, ph:SR()*TAU, sp:.6+SR()*1.8});
     rain = []; if (cfg.rain && !reduce) for (let i = 0, n = Math.min(560, Math.round(W*H/4200*cfg.rain)); i < n; i++) rain.push(mkDrop(true));
     glass = []; if (cfg.glass && !reduce) for (let i = 0, n = Math.round(W*H/20000); i < n; i++) glass.push(mkGlass(true));
     streaks = []; if (cfg.wind && !reduce) for (let i = 0, n = Math.round(W/28*(cfg.wind>1?1.6:1)); i < n; i++) streaks.push(mkStreak(true));
@@ -90,8 +96,8 @@
     g.addColorStop(0,`rgba(255,250,225,${.95*s})`); g.addColorStop(.7,`rgba(255,226,150,${.8*s})`); g.addColorStop(1,"rgba(255,210,120,0)");
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x,y,44*pulse,0,TAU); ctx.fill();
   }
-  function drawMoon() {
-    const {x,y} = sky(), s = cfg.moon;
+  function drawMoon(fade = 1) {
+    const {x,y} = sky(), s = (cfg.moon || cfg.moonNight) * fade;
     let g = ctx.createRadialGradient(x,y,10,x,y,170);
     g.addColorStop(0,`rgba(190,210,255,${.3*s})`); g.addColorStop(1,"rgba(190,210,255,0)");
     ctx.fillStyle = g; ctx.fillRect(x-170,y-170,340,340);
@@ -101,9 +107,9 @@
     ctx.fillStyle = `rgba(160,175,205,${.22*s})`;
     [[-9,-4,6],[8,7,4.5],[4,-12,3.5]].forEach(([dx,dy,r]) => { ctx.beginPath(); ctx.arc(x+dx,y+dy,r,0,TAU); ctx.fill(); });
   }
-  function drawStars(dt) {
+  function drawStars(dt, fade = 1) {
     ctx.fillStyle = "#fff";
-    for (const s of stars) { ctx.globalAlpha = .3 + .7*(.5+.5*Math.sin(t*s.sp+s.ph)); ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,TAU); ctx.fill(); }
+    for (const s of stars) { ctx.globalAlpha = (.3 + .7*(.5+.5*Math.sin(t*s.sp+s.ph))) * fade; ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,TAU); ctx.fill(); }
     ctx.globalAlpha = 1;
     if (!reduce) {
       if (!shoot && R() < dt*.08) shoot = {x:W*(.25+R()*.6), y:H*R()*.25, life:0};
@@ -196,8 +202,12 @@
 
   function draw(dt) {
     ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
-    if (stars.length) drawStars(dt);
-    if (cfg.moon) drawMoon();
+    // Con la oscuridad gradual: estrellas desde el crepúsculo, luna con la noche ya cerrada.
+    const L = window.CLIMAPUERTO_SKY || { night: (cfg.stars || cfg.moon) ? 1 : 0 };
+    const starFade = cfg.stars ? 1 : Math.max(0, Math.min(1, (L.night - .35) / .5));
+    const moonFade = cfg.moon ? 1 : Math.max(0, Math.min(1, (L.night - .5) / .4));
+    if (stars.length && starFade > .01) drawStars(dt, starFade);
+    if ((cfg.moon || cfg.moonNight) && moonFade > .01) drawMoon(moonFade);
     const solarElevation=window.CLIMAPUERTO_SOLAR_ELEVATION?window.CLIMAPUERTO_SOLAR_ELEVATION(new Date()):6;
     // El resplandor solar se desvanece desde la hora dorada hasta desaparecer bajo el horizonte.
     const twilight=Math.max(0,Math.min(1,(solarElevation+6)/8));

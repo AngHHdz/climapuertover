@@ -2790,3 +2790,34 @@ footer{
   #daily .day-row img{width:27px!important;height:27px!important}
   #daily .day-row .day-wind-info{font-size:7.5px!important}
 }
+
+/* ═══ Luz del cielo continua (cielo.js): oscurece poco a poco, estrellas/luna y horizonte teñido sin tapar la foto ═══ */
+.scene-tone,.scene-glow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.scene-tone{background:linear-gradient(180deg,#02061a 0%,#061230 58%,#0b1e40 100%);opacity:var(--night,0);transition:opacity 30s linear}
+.scene-glow{opacity:var(--dusk,0);transition:opacity 30s linear;
+  background:
+   radial-gradient(125% 56% at 84% 66%,rgba(255,128,44,.66),rgba(255,92,100,.36) 40%,rgba(255,92,100,0) 74%),
+   linear-gradient(180deg,rgba(112,82,176,.38) 0%,rgba(214,108,122,.32) 46%,rgba(255,150,78,.44) 100%)}
+html[data-sunphase="rising"] .scene-glow{
+  background:
+   radial-gradient(125% 56% at 16% 66%,rgba(255,200,116,.7),rgba(255,152,124,.38) 40%,rgba(255,152,124,0) 74%),
+   linear-gradient(180deg,rgba(146,126,206,.36) 0%,rgba(236,150,150,.30) 46%,rgba(255,194,132,.42) 100%)}
+/* La fotografía del puerto se atenúa de noche pero no desaparece. */
+.weather-board .scene-photo{opacity:calc(.4 - var(--night,0)*.26)!important}
+
+/* Interfaz nocturna: con el cielo ya a medio oscurecer, texto y tarjetas pasan de claros a oscuros. */
+html[data-night="1"]{color-scheme:dark}
+html[data-night="1"] body{background:linear-gradient(145deg,#070f18,#0a1624 55%,#08111b)!important}
+html[data-night="1"] .weather-board{background:#071019!important;border-color:rgba(255,255,255,.08);box-shadow:0 24px 70px rgba(0,0,0,.45)!important}
+.board-top,.current-weather,.side,.hourly-gust-section,.wind-map-section,.auto-vessels-section,main.page>footer{transition:filter 1.8s ease}
+html[data-night="1"] :is(.board-top,.current-weather,.side,.hourly-gust-section,.wind-map-section,.auto-vessels-section,main.page>footer){filter:invert(1) hue-rotate(180deg)}
+/* Lo que no debe invertirse (fotos, mapas) se vuelve a invertir para verse natural. */
+.board-top :is(img,iframe,video),.current-weather :is(img,iframe,video),.side :is(img,iframe,video),.hourly-gust-section :is(img,iframe,video),
+.wind-map-section :is(img,iframe,video),.auto-vessels-section :is(img,iframe,video),main.page>footer :is(img,iframe,video){transition:filter 1.8s ease}
+html[data-night="1"] :is(.board-top,.current-weather,.side,.hourly-gust-section,.wind-map-section,.auto-vessels-section,main.page>footer) :is(img,iframe,video){filter:invert(1) hue-rotate(180deg)}
+.current-weather>*{transition:filter 1.8s ease}
+html[data-night="1"][data-cw="contents"] .current-weather>*{filter:invert(1) hue-rotate(180deg)}
+@media (prefers-reduced-motion:reduce){.current-weather>*{transition:none}.scene-tone,.scene-glow,.board-top,.current-weather,.side,.hourly-gust-section,.wind-map-section,.auto-vessels-section,main.page>footer{transition:none}}
+html.sky-init .scene-tone,html.sky-init .scene-glow,html.sky-init .board-top,html.sky-init .current-weather,html.sky-init .current-weather>*,
+html.sky-init .side,html.sky-init .hourly-gust-section,html.sky-init .wind-map-section,html.sky-init .auto-vessels-section,
+html.sky-init main.page>footer,html.sky-init :is(img,iframe,video){transition:none!important}
