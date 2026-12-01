@@ -721,5 +721,7 @@
   initPortLog();
   setInterval(initPortLog,10*60*1000);
   initMobileMapLoading();
-  tick();setInterval(tick,1000);refresh();setInterval(refresh,5*60*1000);\n  // Al volver a la pestaña, solicita datos recientes si han pasado más de 2 minutos.\n  document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});
+  tick();setInterval(tick,1000);refresh();setInterval(refresh,5*60*1000);
+  // Al volver a la pestaña, solicita datos recientes si han pasado más de 2 minutos.
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});
 })();
