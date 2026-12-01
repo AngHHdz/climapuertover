@@ -483,7 +483,6 @@
   const WEATHER_CACHE_KEY="climapuerto-weather-cache-v1";
   async function fetchWeatherResilient(url){
     let lastError;
-    // Reintentos escalonados para absorber respuestas 429/5xx y cortes breves del proveedor.
     const retryDelays=[1000,2200,4000];
     for(let attempt=0;attempt<4;attempt++){
       try{
@@ -493,21 +492,36 @@
         if(data?.error)throw new Error(data.reason||"Open-Meteo devolvió un error");
         if(!data?.current||!data?.hourly||!data?.daily)throw new Error("Respuesta incompleta de Open-Meteo.");
         const savedAt=Date.now();
-        try{localStorage.setItem(WEATHER_CACHE_KEY,JSON.stringify({savedAt,data}));}catch(storageError){}
-        return {data,stale:false,savedAt};
+        try{localStorage.setItem(WEATHER_CACHE_KEY,JSON.stringify({savedAt,data,source:"Open-Meteo"}));}catch(storageError){}
+        return {data,stale:false,savedAt,source:"Open-Meteo"};
       }catch(error){
         lastError=error;
+        // 503/429 indican saturación o límite del proveedor: activar respaldo sin esperar todos los reintentos.
+        if(/HTTP 503|HTTP 429|overloaded|service unavailable/i.test(String(error)))break;
         if(attempt<retryDelays.length)await new Promise(resolve=>setTimeout(resolve,retryDelays[attempt]));
       }
+    }
+    // Fuente secundaria: Worker privado de Cloudflare. Centraliza la cuota y comparte caché entre visitantes.
+    try{
+      const backupResponse=await fetch("https://climapuerto-weather-fallback.angel-hernandezzh.workers.dev/api/weather",{cache:"no-store",signal:AbortSignal.timeout(15000)});
+      const backupPayload=await backupResponse.json();
+      if(!backupResponse.ok||backupPayload?.error)throw new Error(backupPayload?.reason||"Tomorrow.io HTTP "+backupResponse.status);
+      const meta=backupPayload._meta||{};
+      const data={...backupPayload};delete data._meta;
+      const savedAt=Number(meta.savedAt)||Date.now();
+      try{localStorage.setItem(WEATHER_CACHE_KEY,JSON.stringify({savedAt,data,source:"Tomorrow.io"}));}catch(storageError){}
+      return {data,stale:Boolean(meta.stale),savedAt,source:"Tomorrow.io",error:lastError};
+    }catch(backupError){
+      lastError=new Error("Open-Meteo: "+String(lastError||"sin respuesta")+" | Tomorrow.io: "+String(backupError));
     }
     try{
       const cached=JSON.parse(localStorage.getItem(WEATHER_CACHE_KEY)||"null");
       const age=Date.now()-Number(cached?.savedAt||0);
       if(cached?.data?.current&&cached?.data?.hourly&&cached?.data?.daily&&age>=0&&age<=6*60*60*1000){
-        return {data:cached.data,stale:true,savedAt:cached.savedAt,error:lastError};
+        return {data:cached.data,stale:true,savedAt:cached.savedAt,source:cached.source||"Open-Meteo",error:lastError};
       }
     }catch(storageError){}
-    throw lastError||new Error("No fue posible consultar Open-Meteo.");
+    throw lastError||new Error("No fue posible consultar ninguna fuente meteorológica.");
   }
   const marineDirection=degrees=>{
     if(!Number.isFinite(Number(degrees)))return "--";
@@ -565,11 +579,16 @@
       if(!config.weatherApiUrl) throw new Error("No está configurada la URL de Open-Meteo.");
       const result=await fetchWeatherResilient(config.weatherApiUrl);
       renderWeather(fromOpenMeteo(result.data));
-      if(result.stale){
+      const label=$("connection-label");
+      if(result.source==="Tomorrow.io"){
+        const ageMinutes=Math.max(1,Math.round((Date.now()-result.savedAt)/60000));
+        set("connection-label",result.stale?"RESPALDO · TOMORROW.IO · "+ageMinutes+" min":"EN LÍNEA · TOMORROW.IO");
+        if(label)label.style.color="#4d9db8";
+      }else if(result.stale){
         const ageMinutes=Math.max(1,Math.round((Date.now()-result.savedAt)/60000));
         set("connection-label","DATOS ANTERIORES · "+ageMinutes+" min");
-        const label=$("connection-label");if(label)label.style.color="#b87935";
-        console.warn("Open-Meteo no respondió; se muestran datos guardados de hace "+ageMinutes+" minutos.",result.error);
+        if(label)label.style.color="#b87935";
+        console.warn("Las fuentes meteorológicas no respondieron; se muestran datos guardados de hace "+ageMinutes+" minutos.",result.error);
       }
     }catch(error){
       set("connection-label","ERROR AL CARGAR CLIMA");
