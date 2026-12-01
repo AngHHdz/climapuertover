@@ -483,10 +483,12 @@
   const WEATHER_CACHE_KEY="climapuerto-weather-cache-v1";
   async function fetchWeatherResilient(url){
     let lastError;
-    for(let attempt=0;attempt<3;attempt++){
+    // Reintentos escalonados para absorber respuestas 429/5xx y cortes breves del proveedor.
+    const retryDelays=[1000,2200,4000];
+    for(let attempt=0;attempt<4;attempt++){
       try{
-        const response=await fetch(url,{cache:"no-store",signal:AbortSignal.timeout(12000)});
-        if(!response.ok)throw new Error("HTTP "+response.status);
+        const response=await fetch(url,{cache:"no-store",headers:{"Cache-Control":"no-cache","Pragma":"no-cache"},signal:AbortSignal.timeout(15000)});
+        if(!response.ok)throw new Error("Open-Meteo HTTP "+response.status);
         const data=await response.json();
         if(data?.error)throw new Error(data.reason||"Open-Meteo devolvió un error");
         if(!data?.current||!data?.hourly||!data?.daily)throw new Error("Respuesta incompleta de Open-Meteo.");
@@ -495,7 +497,7 @@
         return {data,stale:false,savedAt};
       }catch(error){
         lastError=error;
-        if(attempt<2)await new Promise(resolve=>setTimeout(resolve,700*(attempt+1)));
+        if(attempt<retryDelays.length)await new Promise(resolve=>setTimeout(resolve,retryDelays[attempt]));
       }
     }
     try{
@@ -719,5 +721,5 @@
   initPortLog();
   setInterval(initPortLog,10*60*1000);
   initMobileMapLoading();
-  tick();setInterval(tick,1000);refresh();setInterval(refresh,10*60*1000);
+  tick();setInterval(tick,1000);refresh();setInterval(refresh,5*60*1000);\n  // Al volver a la pestaña, solicita datos recientes si han pasado más de 2 minutos.\n  document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});
 })();
