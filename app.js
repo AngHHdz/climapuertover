@@ -487,7 +487,7 @@
     const retryDelays=[1000,2200,4000];
     for(let attempt=0;attempt<4;attempt++){
       try{
-        const response=await fetch(url,{cache:"no-store",headers:{"Cache-Control":"no-cache","Pragma":"no-cache"},signal:AbortSignal.timeout(15000)});
+        const response=await fetch(url,{cache:"no-store",signal:AbortSignal.timeout(20000)});
         if(!response.ok)throw new Error("Open-Meteo HTTP "+response.status);
         const data=await response.json();
         if(data?.error)throw new Error(data.reason||"Open-Meteo devolvió un error");
