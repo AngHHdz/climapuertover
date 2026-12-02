@@ -33,22 +33,29 @@
       return event.includes(type==="minor"?"navegacion menor":"navegacion mayor") &&
         (event.includes("apertura")||event.includes("cierre"));
     });
+    // Las fechas de MEDI-PORT/CALT están expresadas en hora local de Veracruz (UTC-6).
+    // Compararlas en UTC evita depender de la zona horaria del dispositivo visitante.
     const eventTime=item=>{
       const m=String(item?.fecha||"").match(/(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})/);
       if(!m)return 0;
       let year=Number(m[3]);if(year<100)year+=2000;
       const hm=String(item?.hora||"").match(/(\d{1,2}):(\d{2})/);
-      return new Date(year,Number(m[2])-1,Number(m[1]),hm?Number(hm[1]):0,hm?Number(hm[2]):0).getTime()||0;
+      return Date.UTC(year,Number(m[2])-1,Number(m[1]),(hm?Number(hm[1]):0)+6,hm?Number(hm[2]):0)||0;
     };
     relevant.sort((a,b)=>eventTime(b)-eventTime(a)||Number(b.folio||0)-Number(a.folio||0));
     const latest=relevant[0];
+    const eventMs=latest?eventTime(latest):0;
+    const calt=portLogData.calt?.disponible?portLogData.calt?.estados?.[bay]?.[type]:null;
+    const caltValue=["Abierto","Cerrado","Parcial"].includes(calt?.estado)?calt.estado:null;
+    const caltMs=Date.parse(calt?.actualizado||"")||0;
+    // CALT publica el estado operativo vigente. Si su lectura es igual o más reciente
+    // que el último movimiento de la bitácora, debe prevalecer sobre el histórico.
+    if(caltValue&&caltMs>=eventMs)return caltValue;
     if(latest){
       const event=eventNorm(latest.evento);
       if(event.includes("apertura"))return "Abierto";
       if(event.includes("cierre"))return "Cerrado";
     }
-    const calt=portLogData.calt?.disponible?portLogData.calt?.estados?.[bay]?.[type]:null;
-    const caltValue=["Abierto","Cerrado","Parcial"].includes(calt?.estado)?calt.estado:null;
     return caltValue||"Sin dato";
   }
   function renderPortLog(){
