@@ -50,3 +50,15 @@ img.pin{width:24px;height:24px;object-fit:contain;vertical-align:middle;margin-r
 @media(max-width:700px){#weather-board{padding:12px!important}#weather-board>.wx{grid-template-columns:1fr;padding:18px!important;text-align:center}.wx-temp{justify-content:center}.wx-data{grid-template-columns:1fr 1fr;text-align:left}}
 #weather-board .wx :is(p,time,dt,dd),#weather-board .wx-updated span{color:#fff!important}
 @media(max-width:700px){#daily{grid-template-columns:repeat(7,minmax(112px,1fr))}}
+/* cristal translúcido y pronóstico por hora */
+#weather-board>.wx,#weather-board>.wx-days,#weather-board>.hourly-gust-section{background:rgba(5,30,54,.52)!important;backdrop-filter:blur(4px) saturate(1.25);border:1px solid rgba(255,255,255,.34)!important;border-radius:30px!important;text-shadow:0 1px 4px rgba(0,0,0,.55)}
+.wx-data div,#daily button{background:linear-gradient(160deg,rgba(255,255,255,.17),rgba(255,255,255,.05));box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.wx-data div{border-radius:18px 6px}
+#daily button{border-radius:999px 999px 24px 24px;padding-top:18px}
+#daily button[aria-expanded=true]{background:rgba(255,216,74,.26);border-color:#ffd84a}
+#daily small{text-shadow:none}
+#weather-board #wx-hours{gap:8px;padding:12px 2px 8px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.55) transparent}
+#weather-board #wx-hours div{flex:0 0 108px;gap:4px;padding:10px 6px;background:rgba(4,22,42,.62);border:1px solid rgba(255,255,255,.2);border-radius:22px!important}
+#weather-board #wx-hours :is(span,b,small){color:#fff!important;opacity:1}
+#weather-board #wx-hours b{font-size:1.25rem;color:#ffd84a!important}
+#weather-board #wx-hours small{font-size:.72rem}
