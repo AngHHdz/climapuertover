@@ -1,0 +1,21 @@
+#weather-board{display:flex;flex-direction:column;gap:18px;min-height:0}
+#weather-board>header,#weather-board>section,#weather-board>.wx-updated{position:relative;z-index:3;width:100%;box-sizing:border-box}
+img.pin{width:24px;height:24px;object-fit:contain;vertical-align:middle;margin-right:6px}
+.wx{display:grid;grid-template-columns:1fr 1fr .9fr;gap:20px;align-items:center;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.45)}
+.wx p,.wx h1{margin:4px 0}.wx-date{font-size:1.3rem;text-transform:capitalize}.wx-clock time{font-weight:800}
+.wx-temp{display:flex;align-items:center;gap:8px}.wx-temp img{width:74px}
+#weather-board #temperature{font:700 6.5rem/1 Manrope,sans-serif;margin:0}#temperature sup{font-size:2rem}
+.wx-sky{text-align:center}#weather-board #weather-image{width:min(100%,290px);height:auto;margin:0 auto;display:block;filter:drop-shadow(0 14px 18px rgba(0,0,0,.3))}
+#weather-board #condition{font:700 1.8rem Manrope,sans-serif}
+.wx-data{margin:0}.wx-data div{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;min-height:34px}
+.wx-data img{width:28px;height:28px;object-fit:contain}.wx-data dd{margin:0;font-weight:800}
+.wx-days{background:rgba(255,255,255,.13);border-radius:18px;padding:12px;color:#fff;backdrop-filter:blur(8px)}
+#daily{display:grid;grid-template-columns:repeat(7,minmax(92px,1fr));overflow-x:auto}
+#daily button{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;border-radius:12px;color:inherit;font:inherit;padding:8px 4px;cursor:pointer}
+#daily button:hover,#daily button[aria-expanded=true]{background:rgba(255,255,255,.18)}
+#daily img{width:68px;height:68px;object-fit:contain}#daily b{font-size:1.15rem}#daily i{font-style:normal;opacity:.75}#daily span{text-transform:capitalize}
+#wx-hours{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.3)}#wx-hours[hidden]{display:none}
+#wx-hours div{flex:0 0 96px;display:flex;flex-direction:column;align-items:center}#wx-hours img{width:44px;height:44px;object-fit:contain}
+.wx-updated{display:flex;flex-wrap:wrap;gap:16px;margin:0;font-size:.75rem;color:#fff}
+.share-weather-dialog{max-height:92vh;overflow:auto}#share-canvas{display:block;width:100%;height:auto;border-radius:16px}
+@media(max-width:800px){.wx{grid-template-columns:1fr}.wx-sky{order:-1}}
