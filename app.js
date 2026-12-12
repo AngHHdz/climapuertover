@@ -293,7 +293,7 @@
     set("share-fetched","Consulta realizada: "+timeFmt(data.updated_at));
     set("share-observed","Observación meteorológica: "+timeFmt(data.observation_at||current.time));
     set("wind",fmtWind(wind));
-    set("wind-dir","Dirección "+(current.wind_direction||direction(current.wind_direction_deg)));
+    set("wind-dir",current.wind_direction||direction(current.wind_direction_deg));
     set("gust",fmtWind(current.gust_kmh??current.wind_gust));
     set("gust-inline",gustMaxToday);
     set("gust-last",gustLast);
@@ -362,7 +362,7 @@
     const list=(items||[]).slice(0,7);
     host.innerHTML=list.map((d,i)=>{
       const desc=d.description||"Condición variable";
-      return '<button type="button" data-date="'+esc(d.date)+'" title="'+esc(desc)+'"><img src="'+weatherImage(desc)+'" alt="'+esc(desc)+'"><b>'+fmtTemp(d.max_c)+' <i>'+fmtTemp(d.min_c)+'</i></b><span>'+(i?esc(d.day):"Hoy")+'</span><small>Rachas '+fmtWind(d.max_gust_kmh)+'</small></button>';
+      return '<button type="button" data-date="'+esc(d.date)+'" title="'+esc(desc)+'"><img src="'+weatherImage(desc)+'" alt="'+esc(desc)+'"><b>'+fmtTemp(d.max_c)+' <i>'+fmtTemp(d.min_c)+'</i></b><span>'+(i?esc(d.day):"Hoy")+'</span><small class="'+(d.max_gust_kmh>=50?"r":d.max_gust_kmh>=30?"y":"")+'">Rachas '+fmtWind(d.max_gust_kmh)+'</small></button>';
     }).join("");
     const show=()=>{
       const date=host.dataset.sel||"";
