@@ -228,7 +228,7 @@
   document.addEventListener("visibilitychange", () => document.hidden ? stop() : start());
 
   function resize() {
-    const r = board.getBoundingClientRect();
+    const r = cv.getBoundingClientRect();
     W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
     dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
